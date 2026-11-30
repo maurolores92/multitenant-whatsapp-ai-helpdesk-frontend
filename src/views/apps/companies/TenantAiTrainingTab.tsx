@@ -945,7 +945,13 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                         }}
                       />
                     )}
-                    <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap' }}>
+                    <Typography
+                      variant='body2'
+                      sx={{
+                        whiteSpace: 'pre-wrap',
+                        color: msg.sender === 'user' ? 'common.white' : 'text.primary'
+                      }}
+                    >
                       {msg.text}
                     </Typography>
                   </Paper>
