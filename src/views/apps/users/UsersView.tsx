@@ -22,34 +22,22 @@ import CardStatsHorizontalWithDetails from 'src/@core/components/card-statistics
 
 // ** API, Hooks & Subcomponents
 import api from 'src/configs/api'
-import authConfig from 'src/configs/auth'
 import { useAuth } from 'src/hooks/useAuth'
 import { UserItem } from './types'
-import AddUserDrawer from './AddUserDrawer'
-import { EditUserDialog, ChangePasswordDialog, EditUserForm } from './UserModals'
+import AddUserDialog from './AddUserDialog'
+import { EditUserDialog, ChangePasswordDialog } from './UserModals'
 import { buildUserColumns } from './UsersTableColumns'
-import { isUserAccessValid, toUserAccessValue } from './UserAccessFields'
+import { useUserEditing } from './useUserEditing'
 
 const UsersView = () => {
-  const { user: sessionUser, setUser } = useAuth()
+  const { user: sessionUser } = useAuth()
   const [users, setUsers] = useState<UserItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'SUPER_ADMIN' | 'ADMIN' | 'OPERATOR'>('ALL')
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
 
-  const [addDrawerOpen, setAddDrawerOpen] = useState(false)
-
-  const [editingUser, setEditingUser] = useState<UserItem | null>(null)
-  const [editForm, setEditForm] = useState<EditUserForm>({
-    name: '',
-    email: '',
-    role: 'OPERATOR',
-    areas: [],
-    isActive: true,
-    permissions: []
-  })
-  const [isSubmittingEdit, setIsSubmittingEdit] = useState(false)
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
 
   const [passwordModalUser, setPasswordModalUser] = useState<UserItem | null>(null)
   const [newPassword, setNewPassword] = useState('')
@@ -69,6 +57,9 @@ const UsersView = () => {
       setIsLoading(false)
     }
   }
+
+  const { editingUser, editForm, setEditForm, isSubmittingEdit, openEditDialog, closeEditDialog, handleEditSubmit } =
+    useUserEditing(fetchUsers)
 
   useEffect(() => {
     fetchUsers()
@@ -92,50 +83,6 @@ const UsersView = () => {
       fetchUsers()
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'No se pudo cambiar el estado')
-    }
-  }
-
-  const handleEditSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!editingUser) return
-    if (editingUser.role !== 'SUPER_ADMIN' && !isUserAccessValid(editForm)) {
-      toast.error('Asigná al menos un módulo al operador')
-
-      return
-    }
-    setIsSubmittingEdit(true)
-    try {
-      const payload =
-        editingUser.role === 'SUPER_ADMIN'
-          ? {
-              name: editForm.name,
-              email: editForm.email
-            }
-          : editForm
-
-      const res = await api.patch(`/users/${editingUser.id}`, payload)
-      if (sessionUser?.id === editingUser.id) {
-        const updatedSessionUser = {
-          ...sessionUser,
-          name: res.data?.name ?? editForm.name,
-          fullName: res.data?.name ?? editForm.name,
-          email: res.data?.email ?? editForm.email,
-          permissions: Array.isArray(res.data?.permissions) ? res.data.permissions : sessionUser.permissions,
-          areas: Array.isArray(res.data?.areas) && res.data.role === 'OPERATOR' ? res.data.areas : sessionUser.areas
-        }
-        setUser(updatedSessionUser)
-        if (typeof window !== 'undefined') {
-          window.localStorage.setItem(authConfig.storageUserKeyName, JSON.stringify(updatedSessionUser))
-          window.localStorage.setItem('userData', JSON.stringify(updatedSessionUser))
-        }
-      }
-      toast.success(`Usuario ${editForm.name} actualizado`)
-      setEditingUser(null)
-      fetchUsers()
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Error al actualizar usuario')
-    } finally {
-      setIsSubmittingEdit(false)
     }
   }
 
@@ -164,17 +111,6 @@ const UsersView = () => {
     } finally {
       setIsSubmittingPassword(false)
     }
-  }
-
-  const openEditDialog = (row: UserItem) => {
-    setEditingUser(row)
-    setEditForm({
-      name: row.name,
-      email: row.email,
-      ...toUserAccessValue(row.role, row.areas),
-      isActive: row.isActive,
-      permissions: row.permissions || []
-    })
   }
 
   const columns = buildUserColumns({
@@ -248,7 +184,7 @@ const UsersView = () => {
               <Button
                 variant='contained'
                 startIcon={<Icon icon='tabler:plus' />}
-                onClick={() => setAddDrawerOpen(true)}
+                onClick={() => setIsAddDialogOpen(true)}
               >
                 Nuevo Usuario
               </Button>
@@ -303,14 +239,14 @@ const UsersView = () => {
         </Card>
       </Grid>
 
-      <AddUserDrawer open={addDrawerOpen} onClose={() => setAddDrawerOpen(false)} onSuccess={fetchUsers} />
+      <AddUserDialog open={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} onSuccess={fetchUsers} />
 
       <EditUserDialog
         user={editingUser}
         currentUserId={sessionUser?.id}
         form={editForm}
         isSubmitting={isSubmittingEdit}
-        onClose={() => setEditingUser(null)}
+        onClose={closeEditDialog}
         onChangeForm={setEditForm}
         onSubmit={handleEditSubmit}
       />

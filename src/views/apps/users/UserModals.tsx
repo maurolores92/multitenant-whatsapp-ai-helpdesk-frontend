@@ -18,16 +18,16 @@ import Icon from 'src/@core/components/icon'
 import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** Types & Subcomponents
-import { ROLE_DEFAULT_PERMISSIONS } from 'src/configs/permissions'
+import { AssignableRole } from 'src/configs/userAccess'
 import { UserItem } from './types'
+import UserRoleField from './UserRoleField'
 import UserPermissionsSelector from './UserPermissionsSelector'
-import UserAccessFields, { UserAccessValue } from './UserAccessFields'
+import { defaultPermissionsFor } from './userAccessForm'
 
 export interface EditUserForm {
   name: string
   email: string
-  role: UserAccessValue['role']
-  areas: string[]
+  role: AssignableRole
   isActive: boolean
   permissions: string[]
 }
@@ -78,14 +78,14 @@ export const EditUserDialog = ({
           />
           {user.role !== 'SUPER_ADMIN' && (
             <>
-              <UserAccessFields
-                value={{ role: form.role, areas: form.areas }}
+              <UserRoleField
+                role={form.role}
                 disabled={isSubmitting}
-                onChange={access =>
+                onChange={role =>
                   onChangeForm({
                     ...form,
-                    ...access,
-                    permissions: access.role === form.role ? form.permissions : [...ROLE_DEFAULT_PERMISSIONS[access.role]]
+                    role,
+                    permissions: role === form.role ? form.permissions : defaultPermissionsFor(role)
                   })
                 }
               />

@@ -2,6 +2,10 @@ export const PERMISSIONS = {
   ACCESS_TECHNICAL_SERVICE: 'ACCESS_TECHNICAL_SERVICE',
   MANAGE_TECHNICAL_AI: 'MANAGE_TECHNICAL_AI',
 
+  ACCESS_ACCOUNTING_CHATS: 'ACCESS_ACCOUNTING_CHATS',
+  MANAGE_ACCOUNTING_CLIENTS: 'MANAGE_ACCOUNTING_CLIENTS',
+  MANAGE_ACCOUNTING_AI: 'MANAGE_ACCOUNTING_AI',
+
   READ_CHATS: 'READ_CHATS',
   SEND_CHAT_MESSAGE: 'SEND_CHAT_MESSAGE',
   ASSIGN_CONVERSATION: 'ASSIGN_CONVERSATION',
@@ -47,9 +51,17 @@ export const TECHNICAL_TICKET_PERMISSIONS: PermissionCode[] = [
   PERMISSIONS.UPDATE_TICKET
 ]
 
-/** Operador de módulo: chats y tickets de sus áreas, sin configuración de IA. */
-export const OPERATOR_BUNDLE: PermissionCode[] = TECHNICAL_SERVICE_BUNDLE.filter(
-  code => code !== PERMISSIONS.MANAGE_TECHNICAL_AI
+export const ACCOUNTING_BUNDLE: PermissionCode[] = [
+  PERMISSIONS.ACCESS_ACCOUNTING_CHATS,
+  PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS,
+  PERMISSIONS.MANAGE_ACCOUNTING_AI
+]
+
+const AI_TRAINING_PERMISSIONS: PermissionCode[] = [PERMISSIONS.MANAGE_TECHNICAL_AI, PERMISSIONS.MANAGE_ACCOUNTING_AI]
+
+/** Operador de módulo: chats, tickets y clientes de sus áreas, sin configuración de IA. Igual que en el backend. */
+export const OPERATOR_BUNDLE: PermissionCode[] = [...TECHNICAL_SERVICE_BUNDLE, ...ACCOUNTING_BUNDLE].filter(
+  code => !AI_TRAINING_PERMISSIONS.includes(code)
 )
 
 export const ROLE_DEFAULT_PERMISSIONS: Record<'ADMIN' | 'OPERATOR', PermissionCode[]> = {
@@ -60,6 +72,9 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<'ADMIN' | 'OPERATOR', PermissionCo
 export const PERMISSION_LABELS: Record<string, string> = {
   ACCESS_TECHNICAL_SERVICE: 'Acceso Servicio Técnico',
   MANAGE_TECHNICAL_AI: 'Entrenar / Configurar IA Técnica',
+  ACCESS_ACCOUNTING_CHATS: 'Chats de Contadores',
+  MANAGE_ACCOUNTING_CLIENTS: 'Clientes Contadores',
+  MANAGE_ACCOUNTING_AI: 'Entrenar / Configurar IA Contadores',
   READ_CHATS: 'Ver Chats de IA',
   SEND_CHAT_MESSAGE: 'Responder Chats de WhatsApp',
   ASSIGN_CONVERSATION: 'Asignar Conversaciones',

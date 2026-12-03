@@ -35,17 +35,22 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   can('read', 'acl-page')
 
   const userAreas = resolveUserAreas(role, areas)
-  const hasChats = perms.includes(PERMISSIONS.ACCESS_TECHNICAL_SERVICE) || perms.includes(PERMISSIONS.READ_CHATS)
+  const hasTechnicalModule = userAreas.includes('TECHNICAL_SERVICE')
+  const hasAccountingModule = userAreas.includes('ACCOUNTING')
 
-  // Chats de IA: cualquier módulo asignado (cada usuario ve solo las líneas de sus módulos)
-  if (hasChats && userAreas.length > 0) can('manage', 'chat')
+  // Cada módulo habilita sus chats con su propio permiso (igual que el backend)
+  const hasTechnicalChats = hasTechnicalModule && perms.includes(PERMISSIONS.READ_CHATS)
+  const hasAccountingChats = hasAccountingModule && perms.includes(PERMISSIONS.ACCESS_ACCOUNTING_CHATS)
+  if (hasTechnicalChats || hasAccountingChats) can('manage', 'chat')
 
-  // Clientes Contadores: solo usuarios con el módulo Contadores
-  if (userAreas.includes('ACCOUNTING')) can('manage', 'accounting-clients')
+  // Contadores: listado de clientes e IA, cada uno con su permiso
+  if (hasAccountingModule && perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS)) can('manage', 'accounting-clients')
+  if (hasAccountingModule && perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_AI)) can('manage', 'accounting-ai')
 
   // Tickets e IA de Soporte Técnico pertenecen solo al módulo de Soporte Técnico
-  if (userAreas.includes('TECHNICAL_SERVICE')) {
-    const hasTickets = hasChats || perms.includes(PERMISSIONS.CREATE_TICKET) || perms.includes(PERMISSIONS.UPDATE_TICKET)
+  if (hasTechnicalModule) {
+    const hasTickets =
+      hasTechnicalChats || perms.includes(PERMISSIONS.CREATE_TICKET) || perms.includes(PERMISSIONS.UPDATE_TICKET)
 
     if (hasTickets) can('manage', 'tickets')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')

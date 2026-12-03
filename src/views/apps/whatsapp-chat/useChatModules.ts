@@ -15,7 +15,7 @@ export interface ChatModuleLine {
 
 /**
  * Líneas de WhatsApp (módulos) visibles para el usuario en el chat.
- * El backend ya devuelve solo los módulos habilitados para el usuario.
+ * El backend devuelve solo los módulos cuyos chats el usuario puede ver (área asignada + permiso del módulo).
  * Con un único módulo el selector queda fijo (isLocked).
  */
 export const useChatModules = () => {
@@ -26,7 +26,7 @@ export const useChatModules = () => {
   const loadModules = useCallback(async () => {
     setIsLoading(true)
     try {
-      const res = await api.get('/agents')
+      const res = await api.get('/agents', { params: { scope: 'chat' } })
       const list: ChatModuleLine[] = Array.isArray(res.data) ? res.data.filter((m: { isActive?: boolean }) => m.isActive !== false) : []
       setModules(list)
       setSelectedModuleId(prev => (list.some(m => m.id === prev) ? prev : list[0]?.id || ''))
