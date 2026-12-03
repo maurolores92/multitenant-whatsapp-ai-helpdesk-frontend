@@ -17,7 +17,6 @@ import MenuItem from '@mui/material/MenuItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import InputAdornment from '@mui/material/InputAdornment'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // ** Third Party Imports
@@ -32,7 +31,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import api from 'src/configs/api'
 import {
   AgentArea,
-  TenantItem,
+  TenantRef,
   WhatsAppAgentItem,
   AiRuleItem,
   AiKnowledgeItem,
@@ -40,9 +39,10 @@ import {
   AiRuleCategory
 } from './types'
 import { AI_RULE_CATEGORIES, AiRuleDialog, AiKnowledgeDialog, AiExampleDialog } from './TenantAiModals'
+import { hasConversationMemory } from './moduleMeta'
 
 interface Props {
-  tenant: Pick<TenantItem, 'id' | 'name'>
+  tenant: TenantRef
   agentArea?: AgentArea
 }
 
@@ -106,7 +106,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
   >([])
 
   const simStorageKey = `helpdesk_sim_${tenant.id}_${selectedAgentId || agentArea || 'default'}`
-  const isTechnicalAgent = aiConfig.currentAgentArea === 'TECHNICAL_SERVICE'
+  const hasMemory = hasConversationMemory(aiConfig.currentAgentArea)
 
   const filterRecentSimHistory = (
     items: Array<{ sender: 'user' | 'bot'; text: string; imageDataUrl?: string; timestamp?: string; meta?: any }>,
@@ -122,11 +122,11 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
     })
   }
 
+  // Con área fija se envía siempre el área: el backend rechaza una línea de otro módulo
+  const areaQuery = agentArea ? `area=${agentArea}` : ''
   const agentQuery = selectedAgentId
-    ? `agentId=${selectedAgentId}`
-    : agentArea
-      ? `area=${agentArea}`
-      : ''
+    ? [`agentId=${selectedAgentId}`, areaQuery].filter(Boolean).join('&')
+    : areaQuery
   const withScope = (url: string) => (agentQuery ? `${url}${url.includes('?') ? '&' : '?'}${agentQuery}` : url)
 
   useEffect(() => {
@@ -135,9 +135,11 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
         const res = await api.get(`/agents?tenantId=${tenant.id}`)
         const list: WhatsAppAgentItem[] = Array.isArray(res.data) ? res.data : []
         setAgents(list)
-        if (list.length > 0) {
-          const preferred = agentArea ? list.find(a => a.area === agentArea) || list[0] : list[0]
-          setSelectedAgentId(prev => (prev && list.some(a => a.id === prev) ? prev : preferred.id))
+
+        // Con área fija solo se consideran líneas de ese módulo (nunca otra como respaldo)
+        const candidates = agentArea ? list.filter(a => a.area === agentArea) : list
+        if (candidates.length > 0) {
+          setSelectedAgentId(prev => (prev && candidates.some(a => a.id === prev) ? prev : candidates[0].id))
         }
       } catch {
         // Fallback silencioso: el backend resolverá el agente por área/defecto
@@ -171,7 +173,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
           hasCustomApiKey: Boolean(configRes.data.hasCustomApiKey),
           maskedApiKey: configRes.data.maskedApiKey || ''
         })
-        if (typeof window !== 'undefined' && loadedArea === 'TECHNICAL_SERVICE') {
+        if (typeof window !== 'undefined' && hasConversationMemory(loadedArea)) {
           try {
             const raw = window.localStorage.getItem(simStorageKey)
             if (raw) {
@@ -210,10 +212,9 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
       const body: any = {
         geminiModel: aiConfig.geminiModel,
         aiTemperature: aiConfig.aiTemperature,
-        aiSystemPrompt: aiConfig.aiSystemPrompt,
-        aiEnabled: aiConfig.aiEnabled
+        aiSystemPrompt: aiConfig.aiSystemPrompt
       }
-      if (isTechnicalAgent) {
+      if (hasMemory) {
         body.aiContextHours = Number(aiConfig.aiContextHours) || 24
         body.aiResponseDelaySeconds = Math.max(0, Number(aiConfig.aiResponseDelaySeconds ?? 60))
       }
@@ -313,7 +314,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
   const persistSimHistory = (
     items: Array<{ sender: 'user' | 'bot'; text: string; imageDataUrl?: string; timestamp?: string; meta?: any }>,
   ) => {
-    if (typeof window === 'undefined' || !isTechnicalAgent) return
+    if (typeof window === 'undefined' || !hasMemory) return
     try {
       // Guardar en localStorage omitiendo imageDataUrl pesado para no saturar la cuota del navegador
       const lightweight = items.slice(-30).map(item => ({
@@ -374,7 +375,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
     const msg = simInput.trim() || '[Imagen enviada por el cliente]'
     const attachedImage = simImage
     const nowIso = new Date().toISOString()
-    const activeHistory = isTechnicalAgent ? filterRecentSimHistory(simHistory, aiConfig.aiContextHours) : []
+    const activeHistory = hasMemory ? filterRecentSimHistory(simHistory, aiConfig.aiContextHours) : []
     const userTurn = {
       sender: 'user' as const,
       text: msg,
@@ -395,7 +396,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
         payload.imageBase64 = attachedImage.base64
         payload.imageMimeType = attachedImage.mimeType
       }
-      if (isTechnicalAgent && activeHistory.length > 0) {
+      if (hasMemory && activeHistory.length > 0) {
         payload.history = activeHistory.map(item => ({
           sender: item.sender,
           text: item.text,
@@ -468,16 +469,6 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
             </Typography>
           </Alert>
 
-          <FormControlLabel
-            control={
-              <Switch
-                checked={aiConfig.aiEnabled}
-                onChange={e => setAiConfig({ ...aiConfig, aiEnabled: e.target.checked })}
-                color='primary'
-              />
-            }
-            label='Asistente de IA Activo para responder automáticamente por WhatsApp'
-          />
 
           <CustomTextField
             fullWidth
@@ -525,7 +516,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
             </Box>
           </Box>
 
-          {isTechnicalAgent && (
+          {hasMemory && (
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3 }}>
               <CustomTextField
                 type='number'
@@ -534,7 +525,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                 value={aiConfig.aiContextHours}
                 inputProps={{ min: 1, max: 168 }}
                 onChange={e => setAiConfig({ ...aiConfig, aiContextHours: Number(e.target.value) || 24 })}
-                helperText='Historial por 24 h (solo Servicio Técnico; chats con técnicos no se interrumpen).'
+                helperText='Horas de historial que la IA recuerda; los chats atendidos por una persona no se interrumpen.'
               />
               <CustomTextField
                 type='number'
@@ -911,7 +902,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
             <strong>{rules.filter(r => r.isActive).length} reglas</strong>,{' '}
             <strong>{knowledge.filter(k => k.isActive).length} conocimientos</strong> y{' '}
             <strong>{examples.length} ejemplos</strong>
-            {isTechnicalAgent ? ` (memoria multi-turno activa por ${aiConfig.aiContextHours} h)` : ''}.
+            {hasMemory ? ` (memoria multi-turno activa por ${aiConfig.aiContextHours} h)` : ''}.
           </Alert>
           <Paper variant='outlined' sx={{ height: 320, overflowY: 'auto', p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {simHistory.length === 0 ? (

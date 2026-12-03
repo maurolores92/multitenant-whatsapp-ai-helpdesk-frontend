@@ -47,17 +47,14 @@ export const TECHNICAL_TICKET_PERMISSIONS: PermissionCode[] = [
   PERMISSIONS.UPDATE_TICKET
 ]
 
-export const ROLE_DEFAULT_PERMISSIONS: Record<'ADMIN' | 'TECHNICIAN' | 'AGENT', PermissionCode[]> = {
+/** Operador de módulo: chats y tickets de sus áreas, sin configuración de IA. */
+export const OPERATOR_BUNDLE: PermissionCode[] = TECHNICAL_SERVICE_BUNDLE.filter(
+  code => code !== PERMISSIONS.MANAGE_TECHNICAL_AI
+)
+
+export const ROLE_DEFAULT_PERMISSIONS: Record<'ADMIN' | 'OPERATOR', PermissionCode[]> = {
   ADMIN: Object.values(PERMISSIONS),
-  TECHNICIAN: [...TECHNICAL_SERVICE_BUNDLE],
-  AGENT: [
-    PERMISSIONS.ACCESS_TECHNICAL_SERVICE,
-    PERMISSIONS.READ_CHATS,
-    PERMISSIONS.SEND_CHAT_MESSAGE,
-    PERMISSIONS.RESOLVE_CONVERSATION,
-    PERMISSIONS.VIEW_EQUIPMENT,
-    PERMISSIONS.CREATE_TICKET
-  ]
+  OPERATOR: [...OPERATOR_BUNDLE]
 }
 
 export const PERMISSION_LABELS: Record<string, string> = {
@@ -74,36 +71,4 @@ export const PERMISSION_LABELS: Record<string, string> = {
   MANAGE_WHATSAPP_CONFIG: 'Configurar WhatsApp y ERP',
   MANAGE_USERS_ROLES: 'Administrar Usuarios y Permisos',
   VIEW_AUDIT_LOGS: 'Ver Auditoría'
-}
-
-export function getPermissionModuleBadges(permissions: string[] = [], role?: string) {
-  if (role === 'SUPER_ADMIN') {
-    return [{ label: 'Acceso Total', color: 'error' as const }]
-  }
-
-  const badges: Array<{ label: string; color: 'primary' | 'success' | 'warning' | 'info' | 'secondary' }> = []
-
-  const hasTechModule =
-    permissions.includes(PERMISSIONS.ACCESS_TECHNICAL_SERVICE) ||
-    permissions.includes(PERMISSIONS.READ_CHATS) ||
-    permissions.includes(PERMISSIONS.CREATE_TICKET) ||
-    permissions.includes(PERMISSIONS.UPDATE_TICKET)
-
-  if (hasTechModule) {
-    badges.push({ label: 'Servicio Técnico', color: 'warning' })
-  }
-
-  if (permissions.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) {
-    badges.push({ label: 'IA Técnica', color: 'primary' })
-  }
-
-  if (permissions.includes(PERMISSIONS.MANAGE_USERS_ROLES) || permissions.includes(PERMISSIONS.MANAGE_WHATSAPP_CONFIG)) {
-    badges.push({ label: 'Admin', color: 'info' })
-  }
-
-  if (badges.length === 0) {
-    badges.push({ label: 'Sin módulos asignados', color: 'secondary' })
-  }
-
-  return badges
 }

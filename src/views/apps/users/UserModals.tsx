@@ -5,7 +5,6 @@ import { FormEvent } from 'react'
 import Dialog from '@mui/material/Dialog'
 import Button from '@mui/material/Button'
 import Switch from '@mui/material/Switch'
-import MenuItem from '@mui/material/MenuItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -22,14 +21,24 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import { ROLE_DEFAULT_PERMISSIONS } from 'src/configs/permissions'
 import { UserItem } from './types'
 import UserPermissionsSelector from './UserPermissionsSelector'
+import UserAccessFields, { UserAccessValue } from './UserAccessFields'
+
+export interface EditUserForm {
+  name: string
+  email: string
+  role: UserAccessValue['role']
+  areas: string[]
+  isActive: boolean
+  permissions: string[]
+}
 
 interface EditUserDialogProps {
   user: UserItem | null
   currentUserId?: string
-  form: { name: string; email: string; role: UserItem['role']; isActive: boolean; permissions: string[] }
+  form: EditUserForm
   isSubmitting: boolean
   onClose: () => void
-  onChangeForm: (form: any) => void
+  onChangeForm: (form: EditUserForm) => void
   onSubmit: (e: FormEvent) => void
 }
 
@@ -69,25 +78,17 @@ export const EditUserDialog = ({
           />
           {user.role !== 'SUPER_ADMIN' && (
             <>
-              <CustomTextField
-                select
-                fullWidth
-                required
-                label='Rol Base en la Empresa'
-                value={form.role}
-                onChange={e => {
-                  const nextRole = e.target.value as 'ADMIN' | 'TECHNICIAN' | 'AGENT'
+              <UserAccessFields
+                value={{ role: form.role, areas: form.areas }}
+                disabled={isSubmitting}
+                onChange={access =>
                   onChangeForm({
                     ...form,
-                    role: nextRole,
-                    permissions: [...ROLE_DEFAULT_PERMISSIONS[nextRole]]
+                    ...access,
+                    permissions: access.role === form.role ? form.permissions : [...ROLE_DEFAULT_PERMISSIONS[access.role]]
                   })
-                }}
-              >
-                <MenuItem value='ADMIN'>Administrador</MenuItem>
-                <MenuItem value='TECHNICIAN'>Técnico Especialista</MenuItem>
-                <MenuItem value='AGENT'>Operador Soporte</MenuItem>
-              </CustomTextField>
+                }
+              />
 
               <UserPermissionsSelector
                 permissions={form.permissions}
@@ -194,61 +195,6 @@ export const ChangePasswordDialog = ({
           </Button>
         </DialogActions>
       </form>
-    )}
-  </Dialog>
-)
-
-interface QuickRoleDialogProps {
-  user: UserItem | null
-  selectedRole: 'ADMIN' | 'TECHNICIAN' | 'AGENT'
-  isSubmitting: boolean
-  onClose: () => void
-  onChangeRole: (role: 'ADMIN' | 'TECHNICIAN' | 'AGENT') => void
-  onSave: () => void
-}
-
-export const QuickRoleDialog = ({
-  user,
-  selectedRole,
-  isSubmitting,
-  onClose,
-  onChangeRole,
-  onSave
-}: QuickRoleDialogProps) => (
-  <Dialog open={Boolean(user)} onClose={() => !isSubmitting && onClose()} maxWidth='xs' fullWidth>
-    {user && (
-      <>
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>Cambiar Rol</span>
-          <IconButton size='small' onClick={onClose}>
-            <Icon icon='tabler:x' />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: '8px !important' }}>
-          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-            Selecciona el nuevo rol para <strong>{user.name}</strong>:
-          </Typography>
-          <CustomTextField
-            select
-            fullWidth
-            label='Rol en la Empresa'
-            value={selectedRole}
-            onChange={e => onChangeRole(e.target.value as any)}
-          >
-            <MenuItem value='ADMIN'>Administrador</MenuItem>
-            <MenuItem value='TECHNICIAN'>Técnico Especialista</MenuItem>
-            <MenuItem value='AGENT'>Operador Soporte</MenuItem>
-          </CustomTextField>
-        </DialogContent>
-        <DialogActions sx={{ p: 4 }}>
-          <Button onClick={onClose} color='secondary' variant='tonal'>
-            Cancelar
-          </Button>
-          <Button onClick={onSave} variant='contained' disabled={isSubmitting}>
-            {isSubmitting ? 'Guardando...' : 'Guardar Rol'}
-          </Button>
-        </DialogActions>
-      </>
     )}
   </Dialog>
 )

@@ -46,21 +46,21 @@ const ALL_ROUTES: SearchRouteItem[] = [
     subtitle: 'KPIs en vivo y tickets escalados por IA',
     url: '/dashboard',
     icon: 'tabler:smart-home',
-    roles: ['ADMIN', 'TECHNICIAN', 'AGENT']
+    roles: ['ADMIN', 'OPERATOR']
   },
   {
     title: 'WhatsApp Chat',
     subtitle: 'Consola de conversaciones en vivo y control humano / IA',
     url: '/chat',
     icon: 'tabler:brand-whatsapp',
-    roles: ['ADMIN', 'TECHNICIAN', 'AGENT']
+    roles: ['ADMIN', 'OPERATOR']
   },
   {
     title: 'Tickets & Órdenes de Servicio',
     subtitle: 'Triaje técnico, diagnóstico IA y órdenes Tango ERP',
     url: '/tickets',
     icon: 'tabler:ticket',
-    roles: ['ADMIN', 'TECHNICIAN', 'AGENT']
+    roles: ['ADMIN', 'OPERATOR']
   },
   {
     title: 'Usuarios del Equipo',
@@ -70,10 +70,17 @@ const ALL_ROUTES: SearchRouteItem[] = [
     roles: ['SUPER_ADMIN', 'ADMIN']
   },
   {
-    title: 'Compañías (Multi-Tenant)',
-    subtitle: 'Gestión de empresas, WhatsApp Cloud API y entrenamiento IA',
+    title: 'IA Contadores',
+    subtitle: 'Configuración y entrenamiento del agente IA de Contadores',
+    url: '/accounting-ai',
+    icon: 'tabler:calculator',
+    roles: ['SUPER_ADMIN']
+  },
+  {
+    title: 'Módulos',
+    subtitle: 'Líneas de WhatsApp por área (Soporte Técnico, Contadores) y sincronización ERP',
     url: '/companies',
-    icon: 'tabler:building',
+    icon: 'tabler:apps',
     roles: ['SUPER_ADMIN']
   }
 ]

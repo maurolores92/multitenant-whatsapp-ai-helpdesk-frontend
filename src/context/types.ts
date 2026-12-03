@@ -17,7 +17,7 @@ export type TenantSummaryType = {
 
 export type UserDataType = {
   id: string
-  role: 'SUPER_ADMIN' | 'ADMIN' | 'TECHNICIAN' | 'AGENT' | string
+  role: 'SUPER_ADMIN' | 'ADMIN' | 'OPERATOR' | string
   email: string
   name: string
   fullName?: string
@@ -25,6 +25,9 @@ export type UserDataType = {
   tenantId?: string | null
   tenant?: TenantSummaryType | null
   permissions?: string[]
+
+  /** Módulos efectivos (administradores: todos) */
+  areas?: string[]
   avatar?: string | null
 }
 

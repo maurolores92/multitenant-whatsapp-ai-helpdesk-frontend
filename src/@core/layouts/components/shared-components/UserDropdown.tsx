@@ -48,8 +48,7 @@ const MenuItemStyled = styled(MenuItem)<MenuItemProps>(({ theme }) => ({
 const roleLabels: Record<string, string> = {
   SUPER_ADMIN: 'Super Administrador',
   ADMIN: 'Administrador',
-  TECHNICIAN: 'Técnico Especialista',
-  AGENT: 'Operador Soporte'
+  OPERATOR: 'Operador'
 }
 
 const UserDropdown = (props: Props) => {

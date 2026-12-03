@@ -1,40 +1,7 @@
-export interface TenantUser {
+/** Referencia a la compañía interna (contenedor único de datos del sistema). */
+export interface TenantRef {
   id: string
   name: string
-  email: string
-  role: string
-  isActive: boolean
-  useCustomPermissions?: boolean
-  permissions?: string[]
-  createdAt?: string
-}
-
-export interface TenantItem {
-  id: string
-  name: string
-  slug: string
-  isActive: boolean
-  isSystem?: boolean
-  whatsappPhone?: string
-  whatsappPhoneNumberId?: string
-  whatsappWabaId?: string
-  whatsappAccessToken?: string
-  whatsappStatus: string
-  geminiApiKey?: string
-  geminiModel?: string
-  aiTemperature?: number
-  aiSystemPrompt?: string
-  aiEnabled?: boolean
-  createdAt: string
-  _count: {
-    users: number
-    customers: number
-    tickets: number
-    conversations: number
-    aiRules?: number
-    aiKnowledgeItems?: number
-  }
-  users: TenantUser[]
 }
 
 export type AgentArea = 'TECHNICAL_SERVICE' | 'ACCOUNTING' | 'GENERAL'

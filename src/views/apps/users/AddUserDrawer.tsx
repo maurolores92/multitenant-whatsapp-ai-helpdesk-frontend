@@ -5,7 +5,6 @@ import { useState, FormEvent } from 'react'
 import Box from '@mui/material/Box'
 import Drawer from '@mui/material/Drawer'
 import Button from '@mui/material/Button'
-import MenuItem from '@mui/material/MenuItem'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -22,6 +21,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import api from 'src/configs/api'
 import { ROLE_DEFAULT_PERMISSIONS } from 'src/configs/permissions'
 import UserPermissionsSelector from './UserPermissionsSelector'
+import UserAccessFields, { UserAccessValue, isUserAccessValid } from './UserAccessFields'
 
 interface Props {
   open: boolean
@@ -36,20 +36,17 @@ const Header = styled(Box)(({ theme }) => ({
   justifyContent: 'space-between'
 }))
 
+const buildEmptyForm = () => ({
+  name: '',
+  email: '',
+  password: '',
+  role: 'OPERATOR' as UserAccessValue['role'],
+  areas: ['TECHNICAL_SERVICE'],
+  permissions: [...ROLE_DEFAULT_PERMISSIONS.OPERATOR] as string[]
+})
+
 const AddUserDrawer = ({ open, onClose, onSuccess }: Props) => {
-  const [form, setForm] = useState<{
-    name: string
-    email: string
-    password: string
-    role: 'ADMIN' | 'TECHNICIAN' | 'AGENT'
-    permissions: string[]
-  }>({
-    name: '',
-    email: '',
-    password: '',
-    role: 'TECHNICIAN',
-    permissions: [...ROLE_DEFAULT_PERMISSIONS.TECHNICIAN]
-  })
+  const [form, setForm] = useState(buildEmptyForm)
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -65,18 +62,17 @@ const AddUserDrawer = ({ open, onClose, onSuccess }: Props) => {
 
       return
     }
+    if (!isUserAccessValid(form)) {
+      toast.error('Asigná al menos un módulo al operador')
+
+      return
+    }
 
     setIsSubmitting(true)
     try {
       const res = await api.post('/users', form)
       toast.success(`Usuario ${res.data.name} creado exitosamente`)
-      setForm({
-        name: '',
-        email: '',
-        password: '',
-        role: 'TECHNICIAN',
-        permissions: [...ROLE_DEFAULT_PERMISSIONS.TECHNICIAN]
-      })
+      setForm(buildEmptyForm())
       onClose()
       onSuccess()
     } catch (err: any) {
@@ -136,25 +132,17 @@ const AddUserDrawer = ({ open, onClose, onSuccess }: Props) => {
           onChange={e => setForm({ ...form, email: e.target.value })}
         />
 
-        <CustomTextField
-          select
-          fullWidth
-          required
-          label='Rol Base'
-          value={form.role}
-          onChange={e => {
-            const nextRole = e.target.value as 'ADMIN' | 'TECHNICIAN' | 'AGENT'
+        <UserAccessFields
+          value={{ role: form.role, areas: form.areas }}
+          disabled={isSubmitting}
+          onChange={access =>
             setForm({
               ...form,
-              role: nextRole,
-              permissions: [...ROLE_DEFAULT_PERMISSIONS[nextRole]]
+              ...access,
+              permissions: access.role === form.role ? form.permissions : [...ROLE_DEFAULT_PERMISSIONS[access.role]]
             })
-          }}
-        >
-          <MenuItem value='ADMIN'>Administrador (Acceso completo)</MenuItem>
-          <MenuItem value='TECHNICIAN'>Técnico Especialista (Servicio Técnico)</MenuItem>
-          <MenuItem value='AGENT'>Operador Soporte (Atención)</MenuItem>
-        </CustomTextField>
+          }
+        />
 
         <CustomTextField
           fullWidth

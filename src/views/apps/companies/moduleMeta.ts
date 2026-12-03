@@ -1,0 +1,25 @@
+import { AgentArea, WhatsAppAgentItem } from './types'
+
+type ChipColor = 'warning' | 'info' | 'secondary'
+
+export const MODULE_AREA_META: Record<AgentArea, { label: string; color: ChipColor; icon: string }> = {
+  TECHNICAL_SERVICE: { label: 'Soporte Técnico', color: 'warning', icon: 'tabler:tool' },
+  ACCOUNTING: { label: 'Contadores', color: 'info', icon: 'tabler:calculator' },
+  GENERAL: { label: 'General', color: 'secondary', icon: 'tabler:apps' }
+}
+
+/**
+ * Módulos cuya IA usa memoria de conversación (ventana en horas y demora de respuesta).
+ * Debe coincidir con CONVERSATION_MEMORY_AREAS del backend.
+ */
+const CONVERSATION_MEMORY_AREAS: AgentArea[] = ['TECHNICAL_SERVICE', 'ACCOUNTING']
+
+export const hasConversationMemory = (area: AgentArea) => CONVERSATION_MEMORY_AREAS.includes(area)
+
+export const getModuleAreaMeta = (area: AgentArea) => MODULE_AREA_META[area] ?? MODULE_AREA_META.GENERAL
+
+/** La sincronización con el ERP de HelpCopies es exclusiva de Soporte Técnico. */
+export const hasErpSync = (module: WhatsAppAgentItem) => module.area === 'TECHNICAL_SERVICE'
+
+export const countTrainingItems = (module: WhatsAppAgentItem) =>
+  (module._count?.aiRules || 0) + (module._count?.aiKnowledgeItems || 0) + (module._count?.aiTrainingExamples || 0)

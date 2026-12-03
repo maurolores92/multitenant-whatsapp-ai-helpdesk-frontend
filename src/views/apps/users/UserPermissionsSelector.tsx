@@ -1,5 +1,4 @@
 // ** MUI Imports
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Checkbox from '@mui/material/Checkbox'
 import Divider from '@mui/material/Divider'
@@ -89,7 +88,7 @@ const UserPermissionsSelector = ({ permissions, onChange, disabled = false }: Pr
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
-        Permisos por Módulo (Personalizado por Usuario)
+        Permisos detallados (personalizado por usuario)
       </Typography>
 
       {/* Módulo Servicio Técnico */}
@@ -172,12 +171,6 @@ const UserPermissionsSelector = ({ permissions, onChange, disabled = false }: Pr
           ))}
         </Box>
       </Paper>
-
-      <Alert severity='info' sx={{ py: 1 }}>
-        <Typography variant='caption'>
-          Próximamente podrás habilitar aquí el módulo <strong>Contadores</strong> (línea y envíos mensuales).
-        </Typography>
-      </Alert>
     </Box>
   )
 }

@@ -26,10 +26,10 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 // ** API & Types
 import api from 'src/configs/api'
 import { useSocket } from 'src/hooks/useSocket'
-import { TenantItem } from './types'
+import { TenantRef } from './types'
 
 interface Props {
-  tenant: TenantItem
+  tenant: TenantRef
   onRefresh?: () => void
 }
 

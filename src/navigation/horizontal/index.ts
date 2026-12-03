@@ -36,8 +36,15 @@ const navigation = (): HorizontalNavItemsType => {
           subject: 'technical-ai'
         },
         {
-          title: 'Empresa & Agentes',
-          icon: 'tabler:building',
+          title: 'IA Contadores',
+          icon: 'tabler:calculator',
+          path: '/accounting-ai',
+          action: 'manage',
+          subject: 'accounting-ai'
+        },
+        {
+          title: 'Módulos',
+          icon: 'tabler:apps',
           path: '/companies',
           action: 'manage',
           subject: 'companies'

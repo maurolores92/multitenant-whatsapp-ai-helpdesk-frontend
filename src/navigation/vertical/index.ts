@@ -11,16 +11,16 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'dashboard'
     },
     {
-      sectionTitle: 'Servicio Técnico',
-      action: 'read',
-      subject: 'tickets'
-    },
-    {
       title: 'Chats de IA',
       icon: 'tabler:brand-whatsapp',
       path: '/chat',
       action: 'read',
       subject: 'chat'
+    },
+    {
+      sectionTitle: 'Servicio Técnico',
+      action: 'read',
+      subject: 'tickets'
     },
     {
       title: 'Tickets',
@@ -41,8 +41,15 @@ const navigation = (): VerticalNavItemsType => {
           subject: 'technical-ai'
         },
         {
-          title: 'Empresa & Agentes',
-          icon: 'tabler:building',
+          title: 'IA Contadores',
+          icon: 'tabler:calculator',
+          path: '/accounting-ai',
+          action: 'manage',
+          subject: 'accounting-ai'
+        },
+        {
+          title: 'Módulos',
+          icon: 'tabler:apps',
           path: '/companies',
           action: 'manage',
           subject: 'companies'

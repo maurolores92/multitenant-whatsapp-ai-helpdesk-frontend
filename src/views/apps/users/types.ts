@@ -2,7 +2,8 @@ export interface UserItem {
   id: string
   name: string
   email: string
-  role: 'SUPER_ADMIN' | 'ADMIN' | 'TECHNICIAN' | 'AGENT'
+  role: 'SUPER_ADMIN' | 'ADMIN' | 'OPERATOR'
+  areas?: string[]
   isActive: boolean
   useCustomPermissions?: boolean
   permissions?: string[]

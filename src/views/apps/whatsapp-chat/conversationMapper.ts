@@ -1,0 +1,72 @@
+// ** Utils
+import { getInitials } from 'src/@core/utils/get-initials'
+
+// ** Types
+import { ChatMessage, ConversationItem } from './types'
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const SENDER_LABELS: Record<string, string> = {
+  BOT: 'Asistente IA Oficial',
+  SYSTEM: 'Sistema'
+}
+
+export const formatChatTime = (value?: string | Date) =>
+  new Date(value || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+const resolveSenderName = (m: any, fallbackCustomerName: string) => {
+  if (SENDER_LABELS[m.senderType]) return SENDER_LABELS[m.senderType]
+  if (m.senderType === 'AGENT') return m.senderUser?.name || 'Operador'
+
+  return fallbackCustomerName
+}
+
+export const mapBackendMessage = (m: any, fallbackCustomerName = 'Cliente'): ChatMessage => ({
+  id: m.id,
+  senderType: m.senderType,
+  senderName: resolveSenderName(m, fallbackCustomerName),
+  content: m.content,
+  mediaUrl: m.mediaUrl || null,
+  mediaType: m.mediaType || null,
+  time: formatChatTime(m.createdAt)
+})
+
+export const mapConversation = (c: any): ConversationItem => {
+  const customerName = c.customer?.name || 'Cliente WhatsApp'
+  const lastMsg = c.messages?.[0]
+  const latestTicket = c.tickets?.[0]
+
+  return {
+    id: c.id,
+    customer: {
+      id: c.customer?.id,
+      name: customerName,
+      company: c.customer?.companyName || c.customer?.company || customerName,
+      phone: c.customer?.phone || '',
+      address: c.customer?.address || 'Sin dirección',
+      initials: getInitials(customerName)
+    },
+    status: c.status,
+    assignedUser: c.assignedUser || null,
+    ticket: latestTicket
+      ? {
+          id: latestTicket.id,
+          title: latestTicket.title,
+          serviceType: latestTicket.serviceType,
+          priority: latestTicket.priority,
+          serviceOrderNumber: latestTicket.serviceOrderNumber,
+          aiDiagnostic: latestTicket.aiDiagnostic || ''
+        }
+      : null,
+    equipments: (c.customer?.equipments || []).map((eq: any) => ({
+      id: eq.id,
+      name: eq.name,
+      brandModel: `${eq.brand || ''} ${eq.model || ''}`.trim() || 'Modelo estándar',
+      serialNumber: eq.serialNumber || 'S/N',
+      status: eq.status || 'OPERATIONAL'
+    })),
+    messages: lastMsg ? [mapBackendMessage(lastMsg, customerName)] : [],
+    lastMessageTime: formatChatTime(c.lastMessageAt || c.updatedAt),
+    lastMessagePreview: lastMsg?.content || 'Sin mensajes recientes'
+  }
+}
