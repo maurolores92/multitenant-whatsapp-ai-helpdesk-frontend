@@ -1,0 +1,104 @@
+// ** MUI Imports
+import Grid from '@mui/material/Grid'
+import Alert from '@mui/material/Alert'
+
+// ** Shared
+import DashboardHeader, { HeaderAction } from '../shared/DashboardHeader'
+import DashboardStatus from '../shared/DashboardStatus'
+import AttentionAlerts from '../shared/AttentionAlerts'
+import { buildLineAlerts } from '../shared/lineAlerts'
+import { useDashboardSummary } from '../shared/useDashboardSummary'
+
+// ** Subcomponents & Types
+import TechnicalMetrics from './TechnicalMetrics'
+import WaitingChatsCard from './WaitingChatsCard'
+import ConversationsChartCard from './ConversationsChartCard'
+import TicketsByReasonCard from './TicketsByReasonCard'
+import TicketListCard from './TicketListCard'
+import { TechnicalDashboardSummary } from './types'
+
+/** Dashboard del módulo Soporte Técnico: chats con IA, derivaciones y tickets. */
+const TechnicalDashboardView = () => {
+  const { data, isLoading, error, reload } = useDashboardSummary<TechnicalDashboardSummary>(
+    '/dashboard/technical-service'
+  )
+
+  const alerts = buildLineAlerts(data?.lines ?? null, { expectsAi: true })
+
+  const actions: HeaderAction[] = [
+    ...(data?.chats ? [{ label: 'Chats', href: '/chat', icon: 'tabler:brand-whatsapp' }] : []),
+    ...(data?.tickets ? [{ label: 'Tickets', href: '/tickets', icon: 'tabler:ticket' }] : [])
+  ]
+
+  return (
+    <Grid container spacing={6}>
+      <Grid item xs={12}>
+        <DashboardHeader
+          title='Dashboard Soporte Técnico'
+          subtitle='Chats con IA, derivaciones a personas y tickets'
+          icon='tabler:headset'
+          color='warning'
+          updatedAt={data?.generatedAt}
+          isLoading={isLoading}
+          onRefresh={reload}
+          actions={actions}
+        />
+      </Grid>
+
+      {!data ? (
+        <Grid item xs={12}>
+          <DashboardStatus isLoading={isLoading} error={error} onRetry={reload} />
+        </Grid>
+      ) : (
+        <>
+          {alerts.length > 0 && (
+            <Grid item xs={12}>
+              <AttentionAlerts alerts={alerts} />
+            </Grid>
+          )}
+          {!data.chats && !data.tickets && (
+            <Grid item xs={12}>
+              <Alert severity='info'>No tenés permisos para ver chats ni tickets de Soporte Técnico.</Alert>
+            </Grid>
+          )}
+          <TechnicalMetrics chats={data.chats} tickets={data.tickets} />
+          {data.chats && (
+            <>
+              <Grid item xs={12} md={5}>
+                <WaitingChatsCard chats={data.chats.waiting} />
+              </Grid>
+              <Grid item xs={12} md={7}>
+                <ConversationsChartCard series={data.chats.series} />
+              </Grid>
+            </>
+          )}
+          {data.tickets && (
+            <>
+              <Grid item xs={12} md={6}>
+                <TicketListCard
+                  title='Tickets urgentes'
+                  subheader='Prioridad crítica o alta sin resolver'
+                  tickets={data.tickets.urgent}
+                  emptyText='No hay tickets urgentes pendientes.'
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <TicketsByReasonCard byReason={data.tickets.byReason} />
+              </Grid>
+              <Grid item xs={12}>
+                <TicketListCard
+                  title='Últimos tickets'
+                  subheader='Los más recientes de Soporte Técnico'
+                  tickets={data.tickets.recent}
+                  emptyText='Todavía no hay tickets.'
+                />
+              </Grid>
+            </>
+          )}
+        </>
+      )}
+    </Grid>
+  )
+}
+
+export default TechnicalDashboardView

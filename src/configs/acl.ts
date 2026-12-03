@@ -38,6 +38,10 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   const hasTechnicalModule = userAreas.includes('TECHNICAL_SERVICE')
   const hasAccountingModule = userAreas.includes('ACCOUNTING')
 
+  // Un dashboard por módulo asignado (cada sección interna depende de los permisos)
+  if (hasTechnicalModule) can('read', 'technical-dashboard')
+  if (hasAccountingModule) can('read', 'accounting-dashboard')
+
   // Cada módulo habilita sus chats con su propio permiso (igual que el backend)
   const hasTechnicalChats = hasTechnicalModule && perms.includes(PERMISSIONS.READ_CHATS)
   const hasAccountingChats = hasAccountingModule && perms.includes(PERMISSIONS.ACCESS_ACCOUNTING_CHATS)

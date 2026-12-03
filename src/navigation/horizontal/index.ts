@@ -4,11 +4,24 @@ import { HorizontalNavItemsType } from 'src/@core/layouts/types'
 const navigation = (): HorizontalNavItemsType => {
   return [
     {
-      title: 'Dashboard',
+      title: 'Dashboards',
       icon: 'tabler:smart-home',
-      path: '/dashboard',
-      action: 'read',
-      subject: 'dashboard'
+      children: [
+        {
+          title: 'Soporte Técnico',
+          icon: 'tabler:headset',
+          path: '/dashboard/technical-service',
+          action: 'read',
+          subject: 'technical-dashboard'
+        },
+        {
+          title: 'Contadores',
+          icon: 'tabler:calculator',
+          path: '/dashboard/accounting',
+          action: 'read',
+          subject: 'accounting-dashboard'
+        }
+      ]
     },
     {
       title: 'Chats de IA',

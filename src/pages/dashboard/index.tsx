@@ -1,8 +1,6 @@
-import DashboardView from 'src/views/dashboard/DashboardView'
+import DashboardLandingView from 'src/views/dashboard/DashboardLandingView'
 
-const DashboardPage = () => {
-  return <DashboardView />
-}
+const DashboardPage = () => <DashboardLandingView />
 
 DashboardPage.acl = {
   action: 'read',
