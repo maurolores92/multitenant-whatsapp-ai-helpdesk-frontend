@@ -40,6 +40,9 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   // Chats de IA: cualquier módulo asignado (cada usuario ve solo las líneas de sus módulos)
   if (hasChats && userAreas.length > 0) can('manage', 'chat')
 
+  // Clientes Contadores: solo usuarios con el módulo Contadores
+  if (userAreas.includes('ACCOUNTING')) can('manage', 'accounting-clients')
+
   // Tickets e IA de Soporte Técnico pertenecen solo al módulo de Soporte Técnico
   if (userAreas.includes('TECHNICAL_SERVICE')) {
     const hasTickets = hasChats || perms.includes(PERMISSIONS.CREATE_TICKET) || perms.includes(PERMISSIONS.UPDATE_TICKET)

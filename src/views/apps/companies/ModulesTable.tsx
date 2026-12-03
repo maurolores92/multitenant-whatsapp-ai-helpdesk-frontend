@@ -20,7 +20,7 @@ import CustomAvatar from 'src/@core/components/mui/avatar'
 import { WhatsAppAgentItem } from './types'
 import { countTrainingItems, getModuleAreaMeta, hasErpSync } from './moduleMeta'
 
-export type ModuleAction = 'whatsapp' | 'erp'
+export type ModuleAction = 'whatsapp' | 'erp' | 'outreach'
 
 interface Props {
   modules: WhatsAppAgentItem[]
@@ -112,6 +112,18 @@ const ModulesTable = ({ modules, isLoading, onAction }: Props) => (
                       <Icon icon='tabler:brand-whatsapp' fontSize='1.125rem' />
                     </IconButton>
                   </Tooltip>
+                  {module.area === 'ACCOUNTING' && (
+                    <Tooltip title='Envíos programados'>
+                      <IconButton
+                        size='small'
+                        color='info'
+                        aria-label='Envíos programados'
+                        onClick={() => onAction('outreach', module)}
+                      >
+                        <Icon icon='tabler:calendar-time' fontSize='1.125rem' />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   {hasErpSync(module) && (
                     <Tooltip title='Sincronización HelpCopies ERP'>
                       <IconButton

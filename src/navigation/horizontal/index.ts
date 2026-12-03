@@ -25,6 +25,13 @@ const navigation = (): HorizontalNavItemsType => {
       subject: 'tickets'
     },
     {
+      title: 'Clientes Contadores',
+      icon: 'tabler:address-book',
+      path: '/accounting-clients',
+      action: 'read',
+      subject: 'accounting-clients'
+    },
+    {
       title: 'Configuración',
       icon: 'tabler:settings',
       children: [

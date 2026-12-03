@@ -1,0 +1,161 @@
+// ** React Imports
+import { useMemo, useState } from 'react'
+
+// ** MUI Imports
+import Card from '@mui/material/Card'
+import Grid from '@mui/material/Grid'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Divider from '@mui/material/Divider'
+import MenuItem from '@mui/material/MenuItem'
+import CardHeader from '@mui/material/CardHeader'
+import CardContent from '@mui/material/CardContent'
+import InputAdornment from '@mui/material/InputAdornment'
+import { DataGrid } from '@mui/x-data-grid'
+
+// ** Custom Components
+import Icon from 'src/@core/components/icon'
+import CustomTextField from 'src/@core/components/mui/text-field'
+
+// ** Hooks & Subcomponents
+import { useAccountingClients } from './useAccountingClients'
+import { buildAccountingClientColumns } from './AccountingClientsTableColumns'
+import AccountingClientFormDialog from './AccountingClientFormDialog'
+import DeleteAccountingClientDialog from './DeleteAccountingClientDialog'
+import ImportAccountingClientsDialog from './ImportAccountingClientsDialog'
+import { AccountingClientItem, RepliedFilter, StatusFilter } from './types'
+
+/**
+ * Clientes Contadores: destinatarios de los mensajes mensuales por WhatsApp del módulo Contadores.
+ */
+const AccountingClientsView = () => {
+  const list = useAccountingClients()
+  const [formState, setFormState] = useState<{ open: boolean; client: AccountingClientItem | null }>({
+    open: false,
+    client: null
+  })
+  const [clientToDelete, setClientToDelete] = useState<AccountingClientItem | null>(null)
+  const [isImportOpen, setIsImportOpen] = useState(false)
+
+  const columns = useMemo(
+    () =>
+      buildAccountingClientColumns({
+        onToggleStatus: list.toggleStatus,
+        onEdit: client => setFormState({ open: true, client }),
+        onDelete: setClientToDelete
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+
+  return (
+    <Grid container spacing={6}>
+      <Grid item xs={12}>
+        <Card>
+          <CardHeader
+            title='Clientes Contadores'
+            subheader='Clientes que reciben los mensajes mensuales por WhatsApp y el seguimiento de sus respuestas.'
+            action={
+              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                <Button
+                  variant='outlined'
+                  startIcon={<Icon icon='tabler:file-import' />}
+                  onClick={() => setIsImportOpen(true)}
+                >
+                  Importar Excel
+                </Button>
+                <Button
+                  variant='contained'
+                  startIcon={<Icon icon='tabler:plus' />}
+                  onClick={() => setFormState({ open: true, client: null })}
+                >
+                  Nuevo cliente
+                </Button>
+              </Box>
+            }
+          />
+          <CardContent>
+            <Grid container spacing={4}>
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  value={list.search}
+                  onChange={e => list.setSearch(e.target.value)}
+                  placeholder='Buscar por nombre o teléfono...'
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position='start'>
+                        <Icon icon='tabler:search' fontSize='1.125rem' />
+                      </InputAdornment>
+                    )
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={3}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  value={list.status}
+                  onChange={e => list.setStatus(e.target.value as StatusFilter)}
+                  SelectProps={{ displayEmpty: true }}
+                >
+                  <MenuItem value='ALL'>Estado: todos</MenuItem>
+                  <MenuItem value='active'>Estado: activos</MenuItem>
+                  <MenuItem value='inactive'>Estado: inactivos</MenuItem>
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={12} sm={3}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  value={list.replied}
+                  onChange={e => list.setReplied(e.target.value as RepliedFilter)}
+                  SelectProps={{ displayEmpty: true }}
+                >
+                  <MenuItem value='ALL'>Respondió: todos</MenuItem>
+                  <MenuItem value='yes'>Respondió: sí</MenuItem>
+                  <MenuItem value='no'>Respondió: no</MenuItem>
+                </CustomTextField>
+              </Grid>
+            </Grid>
+          </CardContent>
+          <Divider sx={{ m: '0 !important' }} />
+          <DataGrid
+            autoHeight
+            rowHeight={56}
+            loading={list.isLoading}
+            rows={list.clients}
+            columns={columns}
+            rowCount={list.total}
+            paginationMode='server'
+            disableColumnMenu
+            disableRowSelectionOnClick
+            pageSizeOptions={[10, 25, 50, 100]}
+            paginationModel={list.paginationModel}
+            onPaginationModelChange={list.setPaginationModel}
+            localeText={{ noRowsLabel: 'Todavía no hay clientes cargados' }}
+          />
+        </Card>
+      </Grid>
+
+      <AccountingClientFormDialog
+        open={formState.open}
+        client={formState.client}
+        onClose={() => setFormState({ open: false, client: null })}
+        onSubmit={values => list.saveClient(values, formState.client)}
+      />
+      <ImportAccountingClientsDialog
+        open={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        onImported={list.loadClients}
+      />
+      <DeleteAccountingClientDialog
+        client={clientToDelete}
+        onClose={() => setClientToDelete(null)}
+        onConfirm={list.deleteClient}
+      />
+    </Grid>
+  )
+}
+
+export default AccountingClientsView

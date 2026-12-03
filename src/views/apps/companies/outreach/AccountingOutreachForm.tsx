@@ -1,0 +1,132 @@
+// ** React Imports
+import { useEffect } from 'react'
+
+// ** MUI Imports
+import Box from '@mui/material/Box'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import Switch from '@mui/material/Switch'
+import Divider from '@mui/material/Divider'
+import Typography from '@mui/material/Typography'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import CircularProgress from '@mui/material/CircularProgress'
+
+// ** Third Party Imports
+import { Controller, Resolver, useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+
+// ** Hooks, Helpers & Subcomponents
+import { useAccountingOutreachConfig } from './useAccountingOutreachConfig'
+import { outreachSchema } from './outreachSchema'
+import OutreachScheduleFields from './OutreachScheduleFields'
+import { OutreachFinalMessageField, OutreachTemplateFields } from './OutreachMessageFields'
+import { emptyTemplateMessage, MAX_SEND_DAYS, OutreachConfig, OutreachFormValues } from './types'
+
+const toFormValues = (config: OutreachConfig): OutreachFormValues => ({
+  isEnabled: config.isEnabled,
+  firstSendDay: config.firstSendDay,
+  sendDays: config.sendDays,
+  sendTimes: config.sendTimes,
+  messages: config.messages
+})
+
+const formatRunDate = (value?: string | null) =>
+  value ? new Date(value).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hourCycle: 'h23' }) : ''
+
+/**
+ * Envíos programados del módulo Contadores: cuándo se escribe (día, horas, insistencias) y qué se envía.
+ * Solo reglas: la IA no genera los textos.
+ */
+const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
+  const { config, isLoading, saveConfig } = useAccountingOutreachConfig(agentId)
+  const {
+    control,
+    reset,
+    handleSubmit,
+    formState: { errors, isSubmitting, isDirty }
+  } = useForm<OutreachFormValues>({ resolver: yupResolver(outreachSchema) as unknown as Resolver<OutreachFormValues> })
+  const { fields, append, remove } = useFieldArray({ control, name: 'messages.insistences' })
+  const sendDays = useWatch({ control, name: 'sendDays' })
+
+  useEffect(() => {
+    if (config) reset(toFormValues(config))
+  }, [config, reset])
+
+  // Un nivel de insistencia por cada día de campaña después del primero
+  useEffect(() => {
+    const target = Math.min(Math.max((Number(sendDays) || 1) - 1, 0), MAX_SEND_DAYS - 1)
+    if (fields.length < target) append(Array.from({ length: target - fields.length }, emptyTemplateMessage))
+    if (fields.length > target) remove(Array.from({ length: fields.length - target }, (_, i) => target + i))
+  }, [sendDays, fields.length, append, remove])
+
+  if (isLoading || !config) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+        <CircularProgress size={32} />
+      </Box>
+    )
+  }
+
+  const submit = async (values: OutreachFormValues) => {
+    const ok = await saveConfig(values)
+    if (ok) reset(values)
+  }
+
+  return (
+    <Box component='form' noValidate onSubmit={handleSubmit(submit)} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <Alert severity='info'>
+        El primer mensaje y las insistencias inician la conversación, por eso WhatsApp exige que sean{' '}
+        <strong>plantillas aprobadas en Meta</strong>: cargá el nombre exacto con el que figuran allí. Cuando el cliente
+        responde se le envía el mensaje final y no se le escribe más en el mes. Al principio de cada mes se reinicia
+        "Respondió" de todos los clientes. Los clientes inactivos no reciben mensajes.
+      </Alert>
+
+      <Controller
+        name='isEnabled'
+        control={control}
+        render={({ field }) => (
+          <FormControlLabel
+            control={<Switch checked={Boolean(field.value)} onChange={e => field.onChange(e.target.checked)} />}
+            label={<Typography sx={{ fontWeight: 600 }}>Envíos automáticos activos</Typography>}
+          />
+        )}
+      />
+      {config.lastRunSummary && (
+        <Alert severity={config.lastRunSummary.includes('Error') ? 'warning' : 'success'}>
+          Última ejecución ({formatRunDate(config.lastRunAt)}): {config.lastRunSummary}
+        </Alert>
+      )}
+
+      <Divider textAlign='left'>Programación</Divider>
+      <OutreachScheduleFields control={control} errors={errors} />
+
+      <Divider textAlign='left'>Mensajes</Divider>
+      <OutreachTemplateFields
+        control={control}
+        errors={errors}
+        path='messages.initial'
+        title='Mensaje inicial (día 1)'
+        description='Se envía en cada horario del primer día de campaña a cada cliente activo que no respondió.'
+      />
+      {fields.map((field, index) => (
+        <OutreachTemplateFields
+          key={field.id}
+          control={control}
+          errors={errors}
+          path={`messages.insistences.${index}`}
+          title={`Insistencia nivel ${index + 1} (día ${index + 2})`}
+          description={`Se envía en cada horario del día ${index + 2} de campaña si el cliente sigue sin responder.`}
+        />
+      ))}
+      <OutreachFinalMessageField control={control} errors={errors} />
+
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Button type='submit' variant='contained' disabled={isSubmitting || !isDirty}>
+          {isSubmitting ? 'Guardando...' : 'Guardar configuración'}
+        </Button>
+      </Box>
+    </Box>
+  )
+}
+
+export default AccountingOutreachForm

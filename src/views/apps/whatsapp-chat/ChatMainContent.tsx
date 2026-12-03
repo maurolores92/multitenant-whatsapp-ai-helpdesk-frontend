@@ -22,6 +22,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** Types
 import { ConversationItem } from './types'
+import MessageAttachment from './MessageAttachment'
 
 interface Props {
   activeConv: ConversationItem | undefined
@@ -242,24 +243,12 @@ const ChatMainContent = (props: Props) => {
                     </Typography>
                   </Stack>
 
-                  {msg.mediaUrl && (msg.mediaType?.startsWith('image/') || msg.mediaUrl.startsWith('data:image/')) && (
-                    <Box
-                      component='img'
-                      src={msg.mediaUrl}
-                      alt='Imagen adjunta de WhatsApp'
-                      onClick={() => setPreviewImageUrl(msg.mediaUrl || null)}
-                      sx={{
-                        display: 'block',
-                        maxWidth: '100%',
-                        maxHeight: 260,
-                        borderRadius: 1.5,
-                        mb: 1.5,
-                        cursor: 'zoom-in',
-                        objectFit: 'contain',
-                        border: theme => `1px solid ${theme.palette.divider}`
-                      }}
-                    />
-                  )}
+                  <MessageAttachment
+                    mediaUrl={msg.mediaUrl}
+                    mediaType={msg.mediaType}
+                    isAgent={isAgent}
+                    onPreviewImage={setPreviewImageUrl}
+                  />
 
                   <Typography
                     variant='body2'

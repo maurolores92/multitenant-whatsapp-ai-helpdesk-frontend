@@ -39,6 +39,9 @@ const ModuleAiView = ({ area, defaultModuleName }: Props) => {
   const areaMeta = getModuleAreaMeta(area)
   const moduleExists = modules.some(m => m.area === area)
 
+  // Contadores no responde con IA: solo envía mensajes programados (Módulos > Envíos programados).
+  const hasAiActivation = area !== 'ACCOUNTING'
+
   const handleCreateModule = async () => {
     setIsCreating(true)
     await createModule({ name: defaultModuleName, area, whatsappPhone: '' })
@@ -97,7 +100,7 @@ const ModuleAiView = ({ area, defaultModuleName }: Props) => {
             }
             subheader={`Configuración, reglas, base de conocimiento y simulador del agente de WhatsApp de ${areaMeta.label}`}
             action={
-              !isLoading && moduleExists && tenant.id ? (
+              hasAiActivation && !isLoading && moduleExists && tenant.id ? (
                 <AiActivationControl tenantId={tenant.id} area={area} moduleLabel={areaMeta.label} />
               ) : null
             }
