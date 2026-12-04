@@ -4,7 +4,7 @@
 
 FROM node:26-slim AS builder
 
-RUN corepack enable && corepack prepare pnpm@11.25.0 --activate
+RUN npm install -g pnpm@11.25.0
 
 WORKDIR /app
 
@@ -29,7 +29,7 @@ RUN pnpm build
 # ------------------------------------------------------------
 FROM node:26-slim AS runner
 
-RUN corepack enable && corepack prepare pnpm@11.25.0 --activate
+RUN npm install -g pnpm@11.25.0
 
 WORKDIR /app
 
