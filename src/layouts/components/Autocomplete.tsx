@@ -23,6 +23,7 @@ import Icon from 'src/@core/components/icon'
 
 // ** Hook
 import { useAuth } from 'src/hooks/useAuth'
+import { useIsClient } from 'src/hooks/useIsClient'
 
 // ** Types Imports
 import { Settings } from 'src/@core/context/settingsContext'
@@ -98,7 +99,7 @@ const Dialog = styled(MuiDialog)({
 })
 
 const AutocompleteComponent = ({ hidden, settings }: Props) => {
-  const [isMounted, setIsMounted] = useState<boolean>(false)
+  const isClient = useIsClient()
   const [searchValue, setSearchValue] = useState<string>('')
   const [openDialog, setOpenDialog] = useState<boolean>(false)
 
@@ -124,17 +125,11 @@ const AutocompleteComponent = ({ hidden, settings }: Props) => {
     )
   }, [allowedRoutes, searchValue])
 
-  useEffect(() => {
-    if (!openDialog) {
-      setSearchValue('')
-    }
-  }, [openDialog])
-
-  useEffect(() => {
-    setIsMounted(true)
-
-    return () => setIsMounted(false)
-  }, [])
+  // Al cerrar el buscador se limpia el texto
+  const closeDialog = () => {
+    setOpenDialog(false)
+    setSearchValue('')
+  }
 
   const handleOptionClick = (url: string) => {
     setSearchValue('')
@@ -159,7 +154,7 @@ const AutocompleteComponent = ({ hidden, settings }: Props) => {
     }
   }, [handleKeydown])
 
-  if (!isMounted) {
+  if (!isClient) {
     return null
   }
 
@@ -176,7 +171,7 @@ const AutocompleteComponent = ({ hidden, settings }: Props) => {
         <Typography sx={{ userSelect: 'none', color: 'text.disabled' }}>Buscar módulo (Ctrl+/)</Typography>
       ) : null}
       {openDialog && (
-        <Dialog fullWidth open={openDialog} fullScreen={fullScreenDialog} onClose={() => setOpenDialog(false)}>
+        <Dialog fullWidth open={openDialog} fullScreen={fullScreenDialog} onClose={closeDialog}>
           <Box sx={{ p: 4, borderBottom: `1px solid ${theme.palette.divider}` }}>
             <TextField
               fullWidth
@@ -195,7 +190,7 @@ const AutocompleteComponent = ({ hidden, settings }: Props) => {
                 endAdornment: (
                   <InputAdornment
                     position='end'
-                    onClick={() => setOpenDialog(false)}
+                    onClick={closeDialog}
                     sx={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
                   >
                     {!hidden ? <Typography sx={{ mr: 2.5, color: 'text.disabled' }}>[esc]</Typography> : null}

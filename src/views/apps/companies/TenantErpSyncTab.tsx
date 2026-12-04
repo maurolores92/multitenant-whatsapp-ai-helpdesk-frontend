@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 
 // ** MUI Imports
 import Box from '@mui/material/Box'
@@ -27,45 +27,20 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import api from 'src/configs/api'
 import { useSocket } from 'src/hooks/useSocket'
 import { TenantRef } from './types'
+import { ErpAuthType, useErpSyncConfig } from './useErpSyncConfig'
 
 interface Props {
   tenant: TenantRef
   onRefresh?: () => void
 }
 
-interface ErpProblemPreview {
-  id: string
-  externalCode?: string | null
-  name: string
-  defaultReason: string
-}
-
 const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
-  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
   const [syncing, setSyncing] = useState(false)
 
-  const [form, setForm] = useState({
-    baseUrl: 'https://api.helpcopies.com/api',
-    authType: 'BEARER_TOKEN' as 'NONE' | 'BEARER_TOKEN' | 'API_KEY' | 'LOGIN_CREDENTIALS',
-    apiKey: '',
-    apiKeyHeader: 'x-api-key',
-    loginEndpoint: '/auth/login',
-    username: '',
-    password: '',
-    customersEndpoint: '/clients',
-    equipmentsEndpoint: '/machines',
-    problemsEndpoint: '/problems',
-    autoSyncMonthly: true,
-    isActive: false
-  })
-
-  const [stats, setStats] = useState({ customersCount: 0, equipmentsCount: 0, problemsCount: 0 })
-  const [lastSyncAt, setLastSyncAt] = useState<string | null>(null)
-  const [lastSyncStatus, setLastSyncStatus] = useState<string | null>(null)
-  const [lastSyncSummary, setLastSyncSummary] = useState<any>(null)
-  const [problems, setProblems] = useState<ErpProblemPreview[]>([])
+  const { form, setForm, isLoading: loading, reload: loadConfig, stats, problems, lastSyncAt, lastSyncStatus, lastSyncSummary } =
+    useErpSyncConfig(tenant.id)
   const [testResult, setTestResult] = useState<any>(null)
   const [syncProgress, setSyncProgress] = useState<number>(0)
   const [syncLogs, setSyncLogs] = useState<
@@ -90,48 +65,6 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
       }
     }
   })
-
-  const loadConfig = useCallback(async () => {
-    setLoading(true)
-    try {
-      const [cfgRes, probRes] = await Promise.all([
-        api.get(`/tenants/${tenant.id}/erp-sync/config`),
-        api.get(`/tenants/${tenant.id}/erp-sync/problems`).catch(() => ({ data: [] }))
-      ])
-
-      const cfg = cfgRes.data?.config
-      if (cfg) {
-        setForm({
-          baseUrl: cfg.baseUrl || 'https://api.helpcopies.com/api',
-          authType: cfg.authType || 'BEARER_TOKEN',
-          apiKey: cfg.apiKey || '',
-          apiKeyHeader: cfg.apiKeyHeader || 'x-api-key',
-          loginEndpoint: cfg.loginEndpoint || '/auth/login',
-          username: cfg.username || '',
-          password: cfg.password || '',
-          customersEndpoint: cfg.customersEndpoint || '/clients',
-          equipmentsEndpoint: cfg.equipmentsEndpoint || '/machines',
-          problemsEndpoint: cfg.problemsEndpoint || '/problems',
-          autoSyncMonthly: cfg.autoSyncMonthly ?? true,
-          isActive: cfg.isActive ?? false
-        })
-        setLastSyncAt(cfg.lastSyncAt || null)
-        setLastSyncStatus(cfg.lastSyncStatus || null)
-        setLastSyncSummary(cfg.lastSyncSummary || null)
-      }
-
-      setStats(cfgRes.data?.stats || { customersCount: 0, equipmentsCount: 0, problemsCount: 0 })
-      setProblems(Array.isArray(probRes.data) ? probRes.data : [])
-    } catch {
-      toast.error('No se pudo cargar la configuración ERP')
-    } finally {
-      setLoading(false)
-    }
-  }, [tenant.id])
-
-  useEffect(() => {
-    loadConfig()
-  }, [loadConfig])
 
   const handleSave = async () => {
     setSaving(true)
@@ -253,7 +186,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             fullWidth
             label='Autenticación ERP'
             value={form.authType}
-            onChange={e => setForm({ ...form, authType: e.target.value as any })}
+            onChange={e => setForm({ ...form, authType: e.target.value as ErpAuthType })}
           >
             <MenuItem value='BEARER_TOKEN'>Token Bearer (JWT / API)</MenuItem>
             <MenuItem value='API_KEY'>Header API Key</MenuItem>

@@ -1,5 +1,5 @@
 // ** React Imports
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 
 // ** Third Party Imports
 import toast from 'react-hot-toast'
@@ -7,6 +7,15 @@ import toast from 'react-hot-toast'
 // ** Configs & Types
 import api from 'src/configs/api'
 import { AgentArea } from 'src/views/apps/companies/types'
+import { useRemoteData } from 'src/hooks/useRemoteData'
+
+const fetchAiEnabled = async (configUrl: string): Promise<boolean | null> => {
+  try {
+    return Boolean((await api.get(configUrl)).data?.aiEnabled)
+  } catch {
+    return null
+  }
+}
 
 /**
  * Estado de la IA de un módulo: si responde (o no) los chats de WhatsApp de su línea.
@@ -17,19 +26,7 @@ export const useModuleAiStatus = (tenantId: string, area: AgentArea) => {
   const [isSaving, setIsSaving] = useState<boolean>(false)
   const configUrl = `/tenants/${tenantId}/ai-training/config?area=${area}`
 
-  const loadStatus = useCallback(async () => {
-    if (!tenantId) return
-    try {
-      const res = await api.get(configUrl)
-      setAiEnabled(Boolean(res.data?.aiEnabled))
-    } catch {
-      setAiEnabled(null)
-    }
-  }, [configUrl, tenantId])
-
-  useEffect(() => {
-    loadStatus()
-  }, [loadStatus])
+  useRemoteData(tenantId ? configUrl : null, () => fetchAiEnabled(configUrl), setAiEnabled)
 
   const changeStatus = async (enabled: boolean) => {
     setIsSaving(true)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 import { io, Socket } from 'socket.io-client'
 import authConfig from 'src/configs/auth'
 
@@ -24,8 +24,27 @@ const EVENT_HANDLERS: Record<string, keyof SocketHandlers> = {
   'erp:sync_progress': 'onErpSyncProgress'
 }
 
+/** Eventos que cambian el estado de conexión ('connected' lo emite el servidor tras autenticar). */
+const STATUS_EVENTS = ['connect', 'connected', 'disconnect', 'connect_error'] as const
+
 let globalSocket: Socket | null = null
 let currentSocketToken: string | null = null
+
+// ** Estado de conexión como store externo (useSyncExternalStore): avisa a los suscriptores
+// cuando el socket global se conecta, se desconecta o se reemplaza.
+const statusListeners = new Set<() => void>()
+const notifyStatus = () => statusListeners.forEach(listener => listener())
+
+const subscribeStatus = (listener: () => void) => {
+  statusListeners.add(listener)
+
+  return () => {
+    statusListeners.delete(listener)
+  }
+}
+
+const getConnectedSnapshot = () => Boolean(globalSocket?.connected)
+const getServerConnectedSnapshot = () => false
 
 export function disconnectGlobalSocket() {
   if (globalSocket) {
@@ -33,6 +52,7 @@ export function disconnectGlobalSocket() {
     globalSocket.disconnect()
     globalSocket = null
     currentSocketToken = null
+    notifyStatus()
   }
 }
 
@@ -55,6 +75,8 @@ const ensureGlobalSocket = (wsUrl: string, activeToken: string): Socket => {
     if (reason === 'io server disconnect') globalSocket?.disconnect()
   })
   globalSocket.on('auth_error', () => disconnectGlobalSocket())
+  STATUS_EVENTS.forEach(event => globalSocket?.on(event, notifyStatus))
+  notifyStatus()
 
   return globalSocket
 }
@@ -65,59 +87,33 @@ const ensureGlobalSocket = (wsUrl: string, activeToken: string): Socket => {
  */
 export function useSocket(options: UseSocketOptions = {}) {
   const { token, ...handlers } = options
-  const [socket, setSocket] = useState<Socket | null>(globalSocket)
-  const [isConnected, setIsConnected] = useState<boolean>(() => Boolean(globalSocket?.connected))
+  const isConnected = useSyncExternalStore(subscribeStatus, getConnectedSnapshot, getServerConnectedSnapshot)
 
-  const handlersRef = useRef<SocketHandlers>(handlers)
-  useEffect(() => {
-    handlersRef.current = handlers
-  })
+  // Siempre invoca los callbacks del último render, sin volver a suscribir el socket
+  const dispatch = useEffectEvent((key: keyof SocketHandlers, data: any) => handlers[key]?.(data))
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
-
     const wsUrl = process.env.NEXT_PUBLIC_WS_URL
     const activeToken = token || window.localStorage.getItem(authConfig.storageTokenKeyName)
 
     if (!wsUrl || !activeToken) {
       if (!activeToken) disconnectGlobalSocket()
-      setSocket(null)
-      setIsConnected(false)
 
       return
     }
 
     const shared = ensureGlobalSocket(wsUrl, activeToken)
-    setSocket(shared)
-    setIsConnected(shared.connected)
-
-    const markConnected = () => setIsConnected(true)
-    const markDisconnected = () => setIsConnected(false)
     const listeners = Object.entries(EVENT_HANDLERS).map(([event, key]) => {
-      const listener = (data: any) => handlersRef.current[key]?.(data)
+      const listener = (data: any) => dispatch(key, data)
       shared.on(event, listener)
 
       return [event, listener] as const
     })
 
-    shared.on('connect', markConnected)
-    shared.on('connected', markConnected)
-    shared.on('disconnect', markDisconnected)
-    shared.on('connect_error', markDisconnected)
-    shared.on('auth_error', markDisconnected)
-
     return () => {
       listeners.forEach(([event, listener]) => shared.off(event, listener))
-      shared.off('connect', markConnected)
-      shared.off('connected', markConnected)
-      shared.off('disconnect', markDisconnected)
-      shared.off('connect_error', markDisconnected)
-      shared.off('auth_error', markDisconnected)
     }
   }, [token])
 
-  return {
-    socket,
-    isConnected
-  }
+  return { isConnected }
 }

@@ -31,7 +31,7 @@ interface Props {
 
 const UserLayout = ({ children, contentHeightFixed }: Props) => {
   // ** Hooks
-  const { settings, saveSettings } = useSettings()
+  const { settings: savedSettings, saveSettings } = useSettings()
 
   // ** Vars for server side navigation
   // const { menuItems: verticalMenuItems } = ServerSideVerticalNavItems()
@@ -47,9 +47,9 @@ const UserLayout = ({ children, contentHeightFixed }: Props) => {
    */
   const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))
 
-  if (hidden && settings.layout === 'horizontal') {
-    settings.layout = 'vertical'
-  }
+  // En pantallas chicas el menú horizontal se muestra como vertical (sin modificar la configuración guardada)
+  const settings =
+    hidden && savedSettings.layout === 'horizontal' ? { ...savedSettings, layout: 'vertical' as const } : savedSettings
 
   return (
     <Layout

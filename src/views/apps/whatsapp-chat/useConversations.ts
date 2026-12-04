@@ -1,5 +1,5 @@
 // ** React Imports
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** Third Party Imports
 import toast from 'react-hot-toast'
@@ -8,45 +8,47 @@ import toast from 'react-hot-toast'
 import api from 'src/configs/api'
 import { AppArea } from 'src/configs/userAccess'
 import { useSocket } from 'src/hooks/useSocket'
+import { useRemoteData } from 'src/hooks/useRemoteData'
 
 // ** Helpers & Types
 import { applyMessageStatus, mapBackendMessage, mapConversation } from './conversationMapper'
 import { ConversationItem, MessageStatusEvent } from './types'
 
+const NO_CONVERSATIONS: ConversationItem[] = []
+
+const fetchConversations = async (area: AppArea): Promise<ConversationItem[]> => {
+  try {
+    const res = await api.get(`/chat/conversations?area=${area}`)
+
+    return (Array.isArray(res.data) ? res.data : []).map(mapConversation)
+  } catch {
+    toast.error('No se pudieron cargar las conversaciones')
+
+    return []
+  }
+}
+
 /**
  * Conversaciones reales de la línea (área) seleccionada. Sin módulo o sin chats, la lista queda vacía.
  */
 export const useConversations = (area: AppArea | null) => {
-  const [conversations, setConversations] = useState<ConversationItem[]>([])
-  const [selectedConvId, setSelectedConvId] = useState<string>('')
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false)
+  const [loadedConversations, setConversations] = useState<ConversationItem[]>([])
+  const [loadedSelectedConvId, setSelectedConvId] = useState<string>('')
 
-  const loadConversations = useCallback(async () => {
-    if (!area) {
-      setConversations([])
-      setSelectedConvId('')
+  const applyConversations = (list: ConversationItem[]) => {
+    setConversations(list)
+    setSelectedConvId(prev => (list.some(item => item.id === prev) ? prev : list[0]?.id || ''))
+  }
 
-      return
-    }
+  const { isLoading: isRefreshing, reload: loadConversations } = useRemoteData(
+    area,
+    () => fetchConversations(area as AppArea),
+    applyConversations
+  )
 
-    setIsRefreshing(true)
-    try {
-      const res = await api.get(`/chat/conversations?area=${area}`)
-      const mapped = (Array.isArray(res.data) ? res.data : []).map(mapConversation)
-      setConversations(mapped)
-      setSelectedConvId(prev => (mapped.some(item => item.id === prev) ? prev : mapped[0]?.id || ''))
-    } catch {
-      setConversations([])
-      setSelectedConvId('')
-      toast.error('No se pudieron cargar las conversaciones')
-    } finally {
-      setIsRefreshing(false)
-    }
-  }, [area])
-
-  useEffect(() => {
-    loadConversations()
-  }, [loadConversations])
+  // Sin área (sin módulo) no hay bandeja
+  const conversations = area ? loadedConversations : NO_CONVERSATIONS
+  const selectedConvId = area ? loadedSelectedConvId : ''
 
   // Historial completo de la conversación seleccionada
   useEffect(() => {

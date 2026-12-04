@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, useEffect, useMemo, FormEvent } from 'react'
+import { useState } from 'react'
 
 // ** MUI Imports
 import Card from '@mui/material/Card'
@@ -12,127 +12,43 @@ import CardContent from '@mui/material/CardContent'
 import InputAdornment from '@mui/material/InputAdornment'
 import { DataGrid } from '@mui/x-data-grid'
 
-// ** Third Party Imports
-import toast from 'react-hot-toast'
-
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import CardStatsHorizontalWithDetails from 'src/@core/components/card-statistics/card-stats-horizontal-with-details'
 
 // ** API, Hooks & Subcomponents
-import api from 'src/configs/api'
 import { useAuth } from 'src/hooks/useAuth'
-import { UserItem } from './types'
 import AddUserDialog from './AddUserDialog'
 import { EditUserDialog, ChangePasswordDialog } from './UserModals'
 import { buildUserColumns } from './UsersTableColumns'
 import { useUserEditing } from './useUserEditing'
+import { UserRoleFilter, useUsers } from './useUsers'
+import { useUserPasswordChange } from './useUserPasswordChange'
 
 const UsersView = () => {
   const { user: sessionUser } = useAuth()
-  const [users, setUsers] = useState<UserItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [roleFilter, setRoleFilter] = useState<'ALL' | 'SUPER_ADMIN' | 'ADMIN' | 'OPERATOR'>('ALL')
+  const { filteredUsers, counts, isLoading, reloadUsers, searchQuery, setSearchQuery, roleFilter, setRoleFilter, toggleStatus } =
+    useUsers()
+  const password = useUserPasswordChange()
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
-
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
 
-  const [passwordModalUser, setPasswordModalUser] = useState<UserItem | null>(null)
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [showNewPassword, setShowNewPassword] = useState(false)
-  const [isSubmittingPassword, setIsSubmittingPassword] = useState(false)
-
-
-  const fetchUsers = async () => {
-    try {
-      setIsLoading(true)
-      const res = await api.get('/users')
-      setUsers(Array.isArray(res.data) ? res.data : [])
-    } catch {
-      toast.error('Error al cargar el listado de usuarios')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
   const { editingUser, editForm, setEditForm, isSubmittingEdit, openEditDialog, closeEditDialog, handleEditSubmit } =
-    useUserEditing(fetchUsers)
-
-  useEffect(() => {
-    fetchUsers()
-  }, [])
-
-  const filteredUsers = useMemo(() => {
-    return users.filter(u => {
-      const matchesSearch =
-        u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        u.email.toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesRole = roleFilter === 'ALL' || u.role === roleFilter
-
-      return matchesSearch && matchesRole
-    })
-  }, [users, searchQuery, roleFilter])
-
-  const handleToggleStatus = async (user: UserItem) => {
-    try {
-      const res = await api.patch(`/users/${user.id}/toggle-status`)
-      toast.success(`Usuario ${user.name} ${res.data.isActive ? 'activado' : 'inactivado'}`)
-      fetchUsers()
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'No se pudo cambiar el estado')
-    }
-  }
-
-  const handlePasswordSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!passwordModalUser) return
-    if (newPassword.length < 6) {
-      toast.error('La contraseña debe tener al menos 6 caracteres')
-
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error('Las contraseñas no coinciden')
-
-      return
-    }
-    setIsSubmittingPassword(true)
-    try {
-      await api.patch(`/users/${passwordModalUser.id}/password`, { newPassword })
-      toast.success(`Contraseña actualizada para ${passwordModalUser.name}`)
-      setPasswordModalUser(null)
-      setNewPassword('')
-      setConfirmPassword('')
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'No se pudo actualizar la contraseña')
-    } finally {
-      setIsSubmittingPassword(false)
-    }
-  }
+    useUserEditing(reloadUsers)
 
   const columns = buildUserColumns({
     sessionUserId: sessionUser?.id,
     onEdit: openEditDialog,
-    onChangePassword: row => {
-      setPasswordModalUser(row)
-      setNewPassword('')
-      setConfirmPassword('')
-    },
-    onToggleStatus: handleToggleStatus
+    onChangePassword: password.openPasswordDialog,
+    onToggleStatus: toggleStatus
   })
-
-  const activeCount = users.filter(u => u.isActive).length
-  const operatorCount = users.filter(u => u.role === 'OPERATOR').length
-  const adminCount = users.filter(u => u.role === 'ADMIN' || u.role === 'SUPER_ADMIN').length
 
   return (
     <Grid container spacing={6}>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
-          stats={String(users.length)}
+          stats={String(counts.total)}
           trend='positive'
           trendDiff='+100'
           title='Total Usuarios'
@@ -143,7 +59,7 @@ const UsersView = () => {
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
-          stats={String(activeCount)}
+          stats={String(counts.active)}
           trend='positive'
           trendDiff='Activos'
           title='Cuentas Activas'
@@ -154,7 +70,7 @@ const UsersView = () => {
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
-          stats={String(operatorCount)}
+          stats={String(counts.operators)}
           trend='positive'
           trendDiff='Módulos'
           title='Operadores'
@@ -165,7 +81,7 @@ const UsersView = () => {
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
-          stats={String(adminCount)}
+          stats={String(counts.admins)}
           trend='positive'
           trendDiff='Gestión'
           title='Administradores'
@@ -212,7 +128,7 @@ const UsersView = () => {
                   select
                   fullWidth
                   value={roleFilter}
-                  onChange={e => setRoleFilter(e.target.value as any)}
+                  onChange={e => setRoleFilter(e.target.value as UserRoleFilter)}
                 >
                   <MenuItem value='ALL'>Todos los Roles</MenuItem>
                   {sessionUser?.role === 'SUPER_ADMIN' && (
@@ -239,7 +155,7 @@ const UsersView = () => {
         </Card>
       </Grid>
 
-      <AddUserDialog open={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} onSuccess={fetchUsers} />
+      <AddUserDialog open={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} onSuccess={reloadUsers} />
 
       <EditUserDialog
         user={editingUser}
@@ -252,16 +168,16 @@ const UsersView = () => {
       />
 
       <ChangePasswordDialog
-        user={passwordModalUser}
-        newPassword={newPassword}
-        confirmPassword={confirmPassword}
-        showPassword={showNewPassword}
-        isSubmitting={isSubmittingPassword}
-        onClose={() => setPasswordModalUser(null)}
-        onChangeNewPassword={setNewPassword}
-        onChangeConfirmPassword={setConfirmPassword}
-        onToggleShowPassword={() => setShowNewPassword(!showNewPassword)}
-        onSubmit={handlePasswordSubmit}
+        user={password.passwordUser}
+        newPassword={password.newPassword}
+        confirmPassword={password.confirmPassword}
+        showPassword={password.showPassword}
+        isSubmitting={password.isSubmitting}
+        onClose={password.closePasswordDialog}
+        onChangeNewPassword={password.setNewPassword}
+        onChangeConfirmPassword={password.setConfirmPassword}
+        onToggleShowPassword={password.toggleShowPassword}
+        onSubmit={password.submitPassword}
       />
     </Grid>
   )

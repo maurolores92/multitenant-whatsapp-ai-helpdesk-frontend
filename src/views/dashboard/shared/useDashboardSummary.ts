@@ -1,31 +1,15 @@
-// ** React Imports
-import { useCallback, useEffect, useState } from 'react'
-
 // ** Config
 import api from 'src/configs/api'
 
+// ** Hooks
+import { useRemoteData } from 'src/hooks/useRemoteData'
+
+const getDashboardError = (error: unknown) =>
+  (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 'No se pudo cargar el dashboard'
+
 /** Resumen de un dashboard de módulo (una sola consulta; el backend ya filtra por permisos). */
 export const useDashboardSummary = <T>(url: string) => {
-  const [data, setData] = useState<T | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data, error, isLoading, reload } = useRemoteData(url, async () => (await api.get<T>(url)).data)
 
-  const load = useCallback(async () => {
-    setIsLoading(true)
-    setError('')
-    try {
-      const res = await api.get<T>(url)
-      setData(res.data)
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'No se pudo cargar el dashboard')
-    } finally {
-      setIsLoading(false)
-    }
-  }, [url])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  return { data, isLoading, error, reload: load }
+  return { data: data ?? null, isLoading, error: error ? getDashboardError(error) : '', reload }
 }

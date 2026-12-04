@@ -1,6 +1,3 @@
-// ** React Imports
-import { useState, useEffect, useCallback } from 'react'
-
 // ** Third Party Imports
 import toast from 'react-hot-toast'
 
@@ -8,6 +5,20 @@ import toast from 'react-hot-toast'
 import api from 'src/configs/api'
 import { useAuth } from 'src/hooks/useAuth'
 import { AgentArea, TenantRef, WhatsAppAgentItem } from './types'
+import { useRemoteData } from 'src/hooks/useRemoteData'
+
+const NO_MODULES: WhatsAppAgentItem[] = []
+
+const fetchModules = async (): Promise<WhatsAppAgentItem[]> => {
+  try {
+    const res = await api.get('/agents')
+
+    return Array.isArray(res.data) ? res.data : []
+  } catch (error) {
+    toast.error('No se pudieron cargar los módulos')
+    throw error
+  }
+}
 
 export interface CreateModuleInput {
   name: string
@@ -21,27 +32,10 @@ export interface CreateModuleInput {
  */
 export const useModules = () => {
   const { user } = useAuth()
-  const [modules, setModules] = useState<WhatsAppAgentItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { data: modules = NO_MODULES, isLoading, reload: loadModules } = useRemoteData('agents', fetchModules)
 
   const tenantId = user?.tenantId || user?.tenant?.id || ''
   const tenant: TenantRef = { id: tenantId, name: user?.tenant?.name || 'HelpCopies' }
-
-  const loadModules = useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const res = await api.get('/agents')
-      setModules(Array.isArray(res.data) ? res.data : [])
-    } catch {
-      toast.error('No se pudieron cargar los módulos')
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    loadModules()
-  }, [loadModules])
 
   const createModule = async (input: CreateModuleInput): Promise<boolean> => {
     try {

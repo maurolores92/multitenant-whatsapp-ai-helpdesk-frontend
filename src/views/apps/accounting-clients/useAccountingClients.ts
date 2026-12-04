@@ -1,5 +1,5 @@
 // ** React Imports
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** Third Party Imports
 import toast from 'react-hot-toast'
@@ -14,56 +14,67 @@ import {
   RepliedFilter,
   StatusFilter
 } from './types'
+import { useRemoteData } from 'src/hooks/useRemoteData'
 
 const SEARCH_DEBOUNCE_MS = 400
+
+const EMPTY_PAGE: AccountingClientsPage = { items: [], total: 0 }
+
+const fetchClientsPage = async (query: string): Promise<AccountingClientsPage> => {
+  try {
+    const res = await api.get(`/accounting-clients?${query}`)
+
+    return { items: res.data?.items ?? [], total: res.data?.total ?? 0 }
+  } catch (error) {
+    toast.error(getErrorMessage(error, 'No se pudo cargar el listado de clientes'))
+
+    return EMPTY_PAGE
+  }
+}
 
 /**
  * Listado paginado de Clientes Contadores (paginación y filtros en el servidor) y sus acciones.
  */
 export const useAccountingClients = () => {
-  const [data, setData] = useState<AccountingClientsPage>({ items: [], total: 0 })
-  const [isLoading, setIsLoading] = useState(true)
+  const [data, setData] = useState<AccountingClientsPage>(EMPTY_PAGE)
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [replied, setReplied] = useState<RepliedFilter>('ALL')
-  const [status, setStatus] = useState<StatusFilter>('ALL')
+  const [replied, setRepliedFilter] = useState<RepliedFilter>('ALL')
+  const [status, setStatusFilter] = useState<StatusFilter>('ALL')
+
+  // Al cambiar un filtro se vuelve a la primera página
+  const resetPage = () => setPaginationModel(prev => (prev.page === 0 ? prev : { ...prev, page: 0 }))
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim())
+      resetPage()
+    }, SEARCH_DEBOUNCE_MS)
 
     return () => clearTimeout(timer)
   }, [search])
 
-  // Al cambiar un filtro se vuelve a la primera página
-  useEffect(() => {
-    setPaginationModel(prev => ({ ...prev, page: 0 }))
-  }, [debouncedSearch, replied, status])
+  const setReplied = (value: RepliedFilter) => {
+    setRepliedFilter(value)
+    resetPage()
+  }
 
-  const loadClients = useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const params = new URLSearchParams({
-        page: String(paginationModel.page + 1),
-        pageSize: String(paginationModel.pageSize)
-      })
-      if (debouncedSearch) params.set('search', debouncedSearch)
-      if (replied !== 'ALL') params.set('replied', replied)
-      if (status !== 'ALL') params.set('status', status)
+  const setStatus = (value: StatusFilter) => {
+    setStatusFilter(value)
+    resetPage()
+  }
 
-      const res = await api.get(`/accounting-clients?${params.toString()}`)
-      setData({ items: res.data?.items ?? [], total: res.data?.total ?? 0 })
-    } catch (error) {
-      setData({ items: [], total: 0 })
-      toast.error(getErrorMessage(error, 'No se pudo cargar el listado de clientes'))
-    } finally {
-      setIsLoading(false)
-    }
-  }, [paginationModel, debouncedSearch, replied, status])
+  const params = new URLSearchParams({
+    page: String(paginationModel.page + 1),
+    pageSize: String(paginationModel.pageSize)
+  })
+  if (debouncedSearch) params.set('search', debouncedSearch)
+  if (replied !== 'ALL') params.set('replied', replied)
+  if (status !== 'ALL') params.set('status', status)
+  const query = params.toString()
 
-  useEffect(() => {
-    loadClients()
-  }, [loadClients])
+  const { isLoading, reload: loadClients } = useRemoteData(query, () => fetchClientsPage(query), setData)
 
   const saveClient = async (values: AccountingClientFormValues, editing: AccountingClientItem | null) => {
     try {

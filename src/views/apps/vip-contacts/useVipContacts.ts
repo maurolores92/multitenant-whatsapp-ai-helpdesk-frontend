@@ -1,5 +1,5 @@
 // ** React Imports
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 // ** Third Party Imports
 import toast from 'react-hot-toast'
@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import api from 'src/configs/api'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { VipContactFormValues, VipContactItem } from './types'
+import { useRemoteData } from 'src/hooks/useRemoteData'
 
 const matchesSearch = (contact: VipContactItem, search: string) => {
   const term = search.trim().toLowerCase()
@@ -17,31 +18,26 @@ const matchesSearch = (contact: VipContactItem, search: string) => {
   return contact.name.toLowerCase().includes(term) || (digits !== '' && contact.phone.includes(digits))
 }
 
+const fetchVipContacts = async (): Promise<VipContactItem[]> => {
+  try {
+    const res = await api.get('/vip-contacts')
+
+    return Array.isArray(res.data) ? res.data : []
+  } catch (error) {
+    toast.error(getErrorMessage(error, 'No se pudo cargar el listado de Clientes VIP'))
+
+    return []
+  }
+}
+
 /**
  * Listado de Clientes VIP de Soporte Técnico (la IA no les responde) y sus acciones.
  * La lista es corta: se carga completa y se filtra en el navegador.
  */
 export const useVipContacts = () => {
   const [contacts, setContacts] = useState<VipContactItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
   const [search, setSearch] = useState('')
-
-  const loadContacts = useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const res = await api.get('/vip-contacts')
-      setContacts(Array.isArray(res.data) ? res.data : [])
-    } catch (error) {
-      setContacts([])
-      toast.error(getErrorMessage(error, 'No se pudo cargar el listado de Clientes VIP'))
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    loadContacts()
-  }, [loadContacts])
+  const { isLoading, reload: loadContacts } = useRemoteData('vip-contacts', fetchVipContacts, setContacts)
 
   const filteredContacts = useMemo(() => contacts.filter(c => matchesSearch(c, search)), [contacts, search])
 

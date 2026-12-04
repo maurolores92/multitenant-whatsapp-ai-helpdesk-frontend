@@ -1,5 +1,5 @@
 // ** React Imports
-import { SyntheticEvent, useState, useEffect, Fragment } from 'react'
+import { SyntheticEvent, useState, Fragment } from 'react'
 
 // ** Next Import
 import { useRouter } from 'next/router'
@@ -132,9 +132,12 @@ const HorizontalNavGroup = (props: Props) => {
     }
   }
 
-  useEffect(() => {
+  // Al navegar se cierra el submenú (ajuste de estado durante el render, sin efecto)
+  const [openedAtPath, setOpenedAtPath] = useState(currentURL)
+  if (openedAtPath !== currentURL) {
+    setOpenedAtPath(currentURL)
     handleGroupClose()
-  }, [router.asPath])
+  }
 
   const icon = item.icon ? item.icon : navSubItemIcon
   const toggleIcon = direction === 'rtl' ? 'tabler:chevron-left' : 'tabler:chevron-right'
