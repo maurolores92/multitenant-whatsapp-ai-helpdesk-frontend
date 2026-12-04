@@ -8,3 +8,5 @@ allowBuilds:
 overrides:
   # socket.io-client > engine.io-client: DoS por memoria en ws < 8.23.0
   ws: ^8.23.0
+  # next 15 fija postcss 8.4.31 (lectura de archivos vía sourceMappingURL); parche dentro de la v8
+  postcss: ^8.5.23
