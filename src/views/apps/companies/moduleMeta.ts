@@ -23,3 +23,12 @@ export const hasErpSync = (module: WhatsAppAgentItem) => module.area === 'TECHNI
 
 export const countTrainingItems = (module: WhatsAppAgentItem) =>
   (module._count?.aiRules || 0) + (module._count?.aiKnowledgeItems || 0) + (module._count?.aiTrainingExamples || 0)
+
+/**
+ * Página de IA de cada módulo y la regla CASL que habilita la acción "IA" en Módulos
+ * (debe coincidir con la ACL de pages/technical-ai y pages/accounting-ai).
+ */
+export const MODULE_AI_ACCESS: Partial<Record<AgentArea, { path: string; action: 'read' | 'manage'; subject: string }>> = {
+  TECHNICAL_SERVICE: { path: '/technical-ai', action: 'read', subject: 'technical-ai' },
+  ACCOUNTING: { path: '/accounting-ai', action: 'manage', subject: 'accounting-ai' }
+}

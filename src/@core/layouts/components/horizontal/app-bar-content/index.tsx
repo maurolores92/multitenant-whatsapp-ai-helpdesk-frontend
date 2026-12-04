@@ -3,15 +3,14 @@ import Link from 'next/link'
 
 // ** MUI Imports
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import { styled } from '@mui/material/styles'
 
 // ** Type Import
 import { LayoutProps } from 'src/@core/layouts/types'
 
 // ** Theme Config & Logo Import
-import themeConfig from 'src/configs/themeConfig'
 import AppLogo from 'src/layouts/components/AppLogo'
+import AppBrandName from 'src/layouts/components/AppBrandName'
 
 interface Props {
   hidden: LayoutProps['hidden']
@@ -39,9 +38,7 @@ const AppBarContent = (props: Props) => {
       ) : (
         <LinkStyled href='/'>
           <AppLogo size={36} />
-          <Typography variant='h4' sx={{ ml: 2.5, fontWeight: 700, lineHeight: '24px' }}>
-            {themeConfig.templateName}
-          </Typography>
+          <AppBrandName sx={{ ml: 2.5 }} />
         </LinkStyled>
       )}
       {userAppBarContent ? userAppBarContent(props) : null}

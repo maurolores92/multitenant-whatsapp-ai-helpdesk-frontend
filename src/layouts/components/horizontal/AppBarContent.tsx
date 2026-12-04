@@ -17,7 +17,6 @@ import { Settings } from 'src/@core/context/settingsContext'
 // ** Components
 import CustomChip from 'src/@core/components/mui/chip'
 import Autocomplete from 'src/layouts/components/Autocomplete'
-import ModeToggler from 'src/@core/layouts/components/shared-components/ModeToggler'
 import UserDropdown from 'src/@core/layouts/components/shared-components/UserDropdown'
 import NotificationDropdown, {
   NotificationsType
@@ -36,7 +35,7 @@ interface Props {
 
 const AppBarContent = (props: Props) => {
   // ** Props
-  const { hidden, settings, saveSettings } = props
+  const { hidden, settings } = props
 
   // ** Hook
   const auth = useAuth()
@@ -105,7 +104,6 @@ const AppBarContent = (props: Props) => {
           }
         />
       )}
-      <ModeToggler settings={settings} saveSettings={saveSettings} />
       {auth.user && (
         <>
           <ShortcutsDropdown settings={settings} shortcuts={shortcuts} />

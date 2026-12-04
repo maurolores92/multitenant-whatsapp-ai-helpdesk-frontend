@@ -28,6 +28,7 @@ type ThemeConfig = {
   appBarBlur: boolean
   direction: Direction
   templateName: string
+  companyName: string
   navCollapsed: boolean
   routingLoader: boolean
   disableRipple: boolean
@@ -49,8 +50,9 @@ type ThemeConfig = {
 
 const themeConfig: ThemeConfig = {
   // ** Layout Configs
-  templateName: 'HelpDesk IA' /* App Name */,
-  layout: 'horizontal' /* vertical | horizontal */,
+  templateName: 'HelpDesk' /* App Name */,
+  companyName: 'HelpCopies SRL' /* Se muestra debajo del nombre: "by: HelpCopies SRL" */,
+  layout: 'vertical' /* vertical | horizontal */,
   mode: 'light' as Mode /* light | dark | semi-dark /*! Note: semi-dark value will only work for Vertical Layout */,
   direction: 'ltr' /* ltr | rtl */,
   skin: 'default' /* default | bordered */,
@@ -80,7 +82,7 @@ const themeConfig: ThemeConfig = {
   // ** Other Configs
   responsiveFontSizes: false /* true | false */,
   disableRipple: false /* true | false */,
-  disableCustomizer: false /* true | false */,
+  disableCustomizer: true /* true | false: el estilo es fijo, sin engranaje de configuración */,
   toastPosition: 'top-right' /* top-left | top-center | top-right | bottom-left | bottom-center | bottom-right */
 }
 

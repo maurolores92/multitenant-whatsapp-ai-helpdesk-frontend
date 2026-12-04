@@ -1,3 +1,6 @@
+/** Estado de entrega que informa WhatsApp para los mensajes que enviamos (tildes). */
+export type MessageDeliveryStatus = 'SENT' | 'DELIVERED' | 'READ' | 'FAILED'
+
 export interface ChatMessage {
   id: string
   senderType: 'CUSTOMER' | 'BOT' | 'AGENT' | 'SYSTEM'
@@ -6,6 +9,15 @@ export interface ChatMessage {
   mediaUrl?: string | null
   mediaType?: string | null
   time: string
+  deliveryStatus: MessageDeliveryStatus | null
+  deliveryError: string | null
+}
+
+export interface MessageStatusEvent {
+  conversationId: string
+  messageId: string
+  deliveryStatus: MessageDeliveryStatus
+  deliveryError: string | null
 }
 
 export interface TicketInfo {

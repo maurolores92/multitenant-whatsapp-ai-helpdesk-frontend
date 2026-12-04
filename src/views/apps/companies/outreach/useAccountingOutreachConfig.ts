@@ -6,13 +6,8 @@ import toast from 'react-hot-toast'
 
 // ** Configs & Types
 import api from 'src/configs/api'
+import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { OutreachConfig, OutreachFormValues } from './types'
-
-const getErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message
-
-  return Array.isArray(message) ? message[0] : message || fallback
-}
 
 /** Carga y guarda los envíos programados de un módulo de Contadores. */
 export const useAccountingOutreachConfig = (agentId: string) => {

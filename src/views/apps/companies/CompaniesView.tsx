@@ -1,6 +1,9 @@
 // ** React Imports
 import { useState } from 'react'
 
+// ** Next Import
+import { useRouter } from 'next/router'
+
 // ** MUI Imports
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid'
@@ -9,79 +12,80 @@ import CardHeader from '@mui/material/CardHeader'
 
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
-import CardStatsHorizontalWithDetails from 'src/@core/components/card-statistics/card-stats-horizontal-with-details'
 
 // ** Hooks & Subcomponents
 import { useModules } from './useModules'
+import { useModuleAccess } from './useModuleAccess'
 import { WhatsAppAgentItem } from './types'
-import { countTrainingItems } from './moduleMeta'
-import ModulesTable, { ModuleAction } from './ModulesTable'
+import { MODULE_AI_ACCESS } from './moduleMeta'
+import { ModuleAction, ModuleDialogAction } from './ModuleRowActions'
+import ModulesTable from './ModulesTable'
+import ModulesStatsCards from './ModulesStatsCards'
 import ModuleActionDialog from './ModuleActionDialog'
 import CreateModuleDialog from './CreateModuleDialog'
 
 /**
  * Configuración > Módulos. Cada módulo (Soporte Técnico, Contadores...) es una línea de
  * WhatsApp con su propia IA. Reutiliza la ruta /companies del antiguo modo empresa.
+ * Cada usuario ve sus módulos; la configuración de cada uno es exclusiva del superadmin.
  */
 const CompaniesView = () => {
   const { tenant, modules, isLoading, loadModules, createModule } = useModules()
-  const [active, setActive] = useState<{ action: ModuleAction; module: WhatsAppAgentItem } | null>(null)
+  const { canConfigure, showStats, canOpenAi } = useModuleAccess()
+  const [active, setActive] = useState<{ action: ModuleDialogAction; module: WhatsAppAgentItem } | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const router = useRouter()
 
-  const connectedCount = modules.filter(m => m.whatsappStatus === 'CONNECTED').length
-  const totalChats = modules.reduce((acc, m) => acc + (m._count?.conversations || 0), 0)
-  const totalTraining = modules.reduce((acc, m) => acc + countTrainingItems(m), 0)
+  // IA y Clientes VIP son pantallas propias; las demás acciones se abren en un modal
+  const handleAction = (action: ModuleAction, module: WhatsAppAgentItem) => {
+    if (action === 'ai') {
+      const aiPath = MODULE_AI_ACCESS[module.area]?.path
+      if (aiPath) router.push(aiPath)
 
-  const stats = [
-    { stats: modules.length, title: 'Módulos', subtitle: 'Áreas con línea propia', color: 'info', icon: 'tabler:apps' },
-    {
-      stats: connectedCount,
-      title: 'Líneas Conectadas',
-      subtitle: 'Meta Cloud API activa',
-      color: 'success',
-      icon: 'tabler:brand-whatsapp'
-    },
-    { stats: totalChats, title: 'Conversaciones', subtitle: 'Todos los módulos', color: 'warning', icon: 'tabler:messages' },
-    { stats: totalTraining, title: 'Entrenamiento IA', subtitle: 'Reglas, conocimiento y ejemplos', color: 'primary', icon: 'tabler:robot' }
-  ] as const
+      return
+    }
+    if (action === 'vip') {
+      router.push('/vip-contacts')
+
+      return
+    }
+    setActive({ action, module })
+  }
 
   return (
     <Grid container spacing={6}>
-      {stats.map(card => (
-        <Grid key={card.title} item xs={12} sm={6} md={3}>
-          <CardStatsHorizontalWithDetails
-            stats={String(card.stats)}
-            trend='positive'
-            trendDiff=''
-            title={card.title}
-            subtitle={card.subtitle}
-            avatarColor={card.color}
-            icon={card.icon}
-          />
-        </Grid>
-      ))}
+      {showStats && <ModulesStatsCards modules={modules} />}
 
       <Grid item xs={12}>
         <Card>
           <CardHeader
             title='Módulos'
-            subheader='Cada módulo tiene su propia línea de WhatsApp y su propia IA. El entrenamiento se gestiona desde Configuración > IA.'
+            subheader='Cada módulo tiene su propia línea de WhatsApp y su propia IA. Entrená la IA desde la acción "Agente IA" de cada módulo.'
             action={
-              <Button variant='contained' startIcon={<Icon icon='tabler:plus' />} onClick={() => setIsCreateOpen(true)}>
-                Nuevo Módulo
-              </Button>
+              canConfigure ? (
+                <Button variant='contained' startIcon={<Icon icon='tabler:plus' />} onClick={() => setIsCreateOpen(true)}>
+                  Nuevo Módulo
+                </Button>
+              ) : null
             }
           />
           <ModulesTable
             modules={modules}
             isLoading={isLoading}
-            onAction={(action, module) => setActive({ action, module })}
+            canConfigure={canConfigure}
+            showStats={showStats}
+            canOpenAi={canOpenAi}
+            onAction={handleAction}
           />
         </Card>
       </Grid>
 
-      <ModuleActionDialog active={active} tenant={tenant} onClose={() => setActive(null)} onRefresh={loadModules} />
-      <CreateModuleDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={createModule} />
+      {canConfigure && (
+        <>
+          <ModuleActionDialog active={active} tenant={tenant} onClose={() => setActive(null)} onRefresh={loadModules} />
+          <CreateModuleDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={createModule} />
+        </>
+      )}
     </Grid>
   )
 }

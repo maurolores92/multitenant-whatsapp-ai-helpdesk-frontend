@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 
 // ** Configs & Types
 import api from 'src/configs/api'
+import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import {
   AccountingClientFormValues,
   AccountingClientItem,
@@ -15,12 +16,6 @@ import {
 } from './types'
 
 const SEARCH_DEBOUNCE_MS = 400
-
-export const getErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message
-
-  return Array.isArray(message) ? message[0] : message || fallback
-}
 
 /**
  * Listado paginado de Clientes Contadores (paginación y filtros en el servidor) y sus acciones.

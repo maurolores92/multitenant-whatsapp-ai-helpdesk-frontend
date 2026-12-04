@@ -2,12 +2,16 @@
 import { OwnerStateThemeType } from './'
 import { Skin } from 'src/@core/layouts/types'
 
+// Esquinas de las cards más redondeadas que el resto de los componentes (shape.borderRadius = 6)
+const CARD_BORDER_RADIUS = 14
+
 const Card = (skin: Skin) => {
   return {
     MuiCard: {
       styleOverrides: {
         root: ({ theme }: OwnerStateThemeType) => ({
           ...(skin === 'bordered' && { border: `1px solid ${theme.palette.divider}` }),
+          borderRadius: CARD_BORDER_RADIUS,
           '& .card-more-options': {
             marginTop: theme.spacing(-1),
             marginRight: theme.spacing(-3)

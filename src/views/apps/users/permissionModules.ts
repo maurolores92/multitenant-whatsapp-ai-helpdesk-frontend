@@ -42,7 +42,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     items: [
       { label: 'Chats de IA (/chat)', codes: TECHNICAL_CHAT_PERMISSIONS },
       { label: 'Tickets y Equipos (/tickets)', codes: TECHNICAL_TICKET_PERMISSIONS },
-      { label: 'Configurar y Entrenar IA Técnica (/technical-ai)', codes: [PERMISSIONS.MANAGE_TECHNICAL_AI] }
+      { label: 'Configurar y Entrenar IA Técnica (Módulos → IA)', codes: [PERMISSIONS.MANAGE_TECHNICAL_AI] }
     ]
   },
   {
@@ -56,7 +56,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     items: [
       { label: 'Chats de Contadores (/chat)', codes: [PERMISSIONS.ACCESS_ACCOUNTING_CHATS] },
       { label: 'Clientes Contadores (/accounting-clients)', codes: [PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS] },
-      { label: 'Configurar y Entrenar IA Contadores (/accounting-ai)', codes: [PERMISSIONS.MANAGE_ACCOUNTING_AI] }
+      { label: 'Configurar y Entrenar IA Contadores (Módulos → IA)', codes: [PERMISSIONS.MANAGE_ACCOUNTING_AI] }
     ]
   }
 ]

@@ -113,12 +113,12 @@ const App = (props: ExtendedAppProps) => {
   return (
     <CacheProvider value={emotionCache}>
       <Head>
-        <title>{`${themeConfig.templateName} - CRM WhatsApp Multi-Tenant & Soporte Técnico`}</title>
+        <title>{`${themeConfig.templateName} by ${themeConfig.companyName} - CRM WhatsApp Multi-Tenant & Soporte Técnico`}</title>
         <meta
           name='description'
           content={`${themeConfig.templateName} – Plataforma CRM Multi-Tenant de WhatsApp Cloud API con Inteligencia Artificial y gestión de Órdenes de Servicio.`}
         />
-        <meta name='keywords' content='HelpDesk IA, WhatsApp CRM, Soporte Técnico, Multi-Tenant, Vuexy' />
+        <meta name='keywords' content='HelpDesk, HelpCopies SRL, WhatsApp CRM, Soporte Técnico, Multi-Tenant, Vuexy' />
         <meta name='viewport' content='initial-scale=1, width=device-width' />
       </Head>
 

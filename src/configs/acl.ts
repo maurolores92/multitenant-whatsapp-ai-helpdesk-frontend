@@ -38,6 +38,9 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   const hasTechnicalModule = userAreas.includes('TECHNICAL_SERVICE')
   const hasAccountingModule = userAreas.includes('ACCOUNTING')
 
+  // Módulos: cada usuario ve los suyos (y desde ahí, la IA de cada uno si tiene el permiso)
+  if (userAreas.length > 0) can('read', 'companies')
+
   // Un dashboard por módulo asignado (cada sección interna depende de los permisos)
   if (hasTechnicalModule) can('read', 'technical-dashboard')
   if (hasAccountingModule) can('read', 'accounting-dashboard')

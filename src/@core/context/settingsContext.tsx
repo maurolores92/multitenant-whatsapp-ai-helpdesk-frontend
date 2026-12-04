@@ -70,7 +70,11 @@ const initialSettings: Settings = {
   appBar: themeConfig.layout === 'horizontal' && themeConfig.appBar === 'hidden' ? 'fixed' : themeConfig.appBar
 }
 
+// Valores fijos de la app: se imponen siempre, aunque el navegador tenga otros guardados
 const staticSettings = {
+  mode: initialSettings.mode,
+  skin: initialSettings.skin,
+  contentWidth: initialSettings.contentWidth,
   appBar: initialSettings.appBar,
   footer: initialSettings.footer,
   layout: initialSettings.layout,
@@ -79,7 +83,7 @@ const staticSettings = {
   toastPosition: initialSettings.toastPosition
 }
 
-const THEME_SETTINGS_VERSION = 'helpdesk-horizontal-light-v2'
+const THEME_SETTINGS_VERSION = 'helpdesk-vertical-light-boxed-v3'
 
 const restoreSettings = (): Settings | null => {
   let settings = null
@@ -107,8 +111,11 @@ const restoreSettings = (): Settings | null => {
 
 // set settings in localStorage
 const storeSettings = (settings: Settings) => {
-  const initSettings = Object.assign({}, settings, { themeVersion: THEME_SETTINGS_VERSION })
+  const initSettings: Partial<Settings> & { themeVersion: string } = { ...settings, themeVersion: THEME_SETTINGS_VERSION }
 
+  delete initSettings.mode
+  delete initSettings.skin
+  delete initSettings.contentWidth
   delete initSettings.appBar
   delete initSettings.footer
   delete initSettings.layout

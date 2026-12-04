@@ -10,8 +10,8 @@ import { AppArea } from 'src/configs/userAccess'
 import { useSocket } from 'src/hooks/useSocket'
 
 // ** Helpers & Types
-import { mapBackendMessage, mapConversation } from './conversationMapper'
-import { ConversationItem } from './types'
+import { applyMessageStatus, mapBackendMessage, mapConversation } from './conversationMapper'
+import { ConversationItem, MessageStatusEvent } from './types'
 
 /**
  * Conversaciones reales de la línea (área) seleccionada. Sin módulo o sin chats, la lista queda vacía.
@@ -87,6 +87,10 @@ export const useConversations = (area: AppArea | null) => {
             : c
         )
       )
+    },
+    onMessageStatus: (data: MessageStatusEvent) => {
+      if (!data?.conversationId || !data?.messageId) return
+      setConversations(prev => applyMessageStatus(prev, data))
     },
     onConversationUpdated: data => {
       if (!data?.conversationId) return

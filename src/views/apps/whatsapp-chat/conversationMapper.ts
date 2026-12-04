@@ -2,7 +2,7 @@
 import { getInitials } from 'src/@core/utils/get-initials'
 
 // ** Types
-import { ChatMessage, ConversationItem } from './types'
+import { ChatMessage, ConversationItem, MessageStatusEvent } from './types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -28,7 +28,9 @@ export const mapBackendMessage = (m: any, fallbackCustomerName = 'Cliente'): Cha
   content: m.content,
   mediaUrl: m.mediaUrl || null,
   mediaType: m.mediaType || null,
-  time: formatChatTime(m.createdAt)
+  time: formatChatTime(m.createdAt),
+  deliveryStatus: m.deliveryStatus || null,
+  deliveryError: m.deliveryError || null
 })
 
 export const mapConversation = (c: any): ConversationItem => {
@@ -43,7 +45,7 @@ export const mapConversation = (c: any): ConversationItem => {
       name: customerName,
       company: c.customer?.companyName || c.customer?.company || customerName,
       phone: c.customer?.phone || '',
-      address: c.customer?.address || 'Sin dirección',
+      address: c.customer?.address || '—',
       initials: getInitials(customerName)
     },
     status: c.status,
@@ -61,8 +63,8 @@ export const mapConversation = (c: any): ConversationItem => {
     equipments: (c.customer?.equipments || []).map((eq: any) => ({
       id: eq.id,
       name: eq.name,
-      brandModel: `${eq.brand || ''} ${eq.model || ''}`.trim() || 'Modelo estándar',
-      serialNumber: eq.serialNumber || 'S/N',
+      brandModel: `${eq.brand || ''} ${eq.model || ''}`.trim() || '—',
+      serialNumber: eq.serialNumber || '—',
       status: eq.status || 'OPERATIONAL'
     })),
     messages: lastMsg ? [mapBackendMessage(lastMsg, customerName)] : [],
@@ -70,3 +72,18 @@ export const mapConversation = (c: any): ConversationItem => {
     lastMessagePreview: lastMsg?.content || 'Sin mensajes recientes'
   }
 }
+
+/** Actualiza los tildes de un mensaje cuando WhatsApp informa un nuevo estado de entrega. */
+export const applyMessageStatus = (conversations: ConversationItem[], event: MessageStatusEvent): ConversationItem[] =>
+  conversations.map(c =>
+    c.id !== event.conversationId
+      ? c
+      : {
+          ...c,
+          messages: c.messages.map(m =>
+            m.id === event.messageId
+              ? { ...m, deliveryStatus: event.deliveryStatus, deliveryError: event.deliveryError }
+              : m
+          )
+        }
+  )

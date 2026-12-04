@@ -2,13 +2,28 @@ import { useEffect, useRef, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 import authConfig from 'src/configs/auth'
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 export interface UseSocketOptions {
   token?: string
   onNewMessage?: (data: any) => void
   onMessageSent?: (data: any) => void
+  onMessageStatus?: (data: any) => void
   onNotification?: (data: any) => void
   onConversationUpdated?: (data: any) => void
   onErpSyncProgress?: (data: any) => void
+}
+
+type SocketHandlers = Omit<UseSocketOptions, 'token'>
+
+/** Evento del servidor → callback de quien usa el hook. */
+const EVENT_HANDLERS: Record<string, keyof SocketHandlers> = {
+  'chat:new_message': 'onNewMessage',
+  'chat:message_sent': 'onMessageSent',
+  'chat:message_status': 'onMessageStatus',
+  'notification:new': 'onNotification',
+  'chat:conversation_updated': 'onConversationUpdated',
+  'erp:sync_progress': 'onErpSyncProgress'
 }
 
 let globalSocket: Socket | null = null
@@ -23,101 +38,88 @@ export function disconnectGlobalSocket() {
   }
 }
 
+const ensureGlobalSocket = (wsUrl: string, activeToken: string): Socket => {
+  if (globalSocket && currentSocketToken !== activeToken) disconnectGlobalSocket()
+  if (globalSocket) return globalSocket
+
+  currentSocketToken = activeToken
+  globalSocket = io(wsUrl, {
+    transports: ['polling', 'websocket'],
+    upgrade: true,
+    auth: { token: activeToken },
+    autoConnect: true,
+    reconnection: true,
+    reconnectionAttempts: 3,
+    reconnectionDelay: 5000,
+    timeout: 10000
+  })
+  globalSocket.on('disconnect', reason => {
+    if (reason === 'io server disconnect') globalSocket?.disconnect()
+  })
+  globalSocket.on('auth_error', () => disconnectGlobalSocket())
+
+  return globalSocket
+}
+
+/**
+ * Socket compartido de toda la app. Cada componente que usa el hook se suscribe con sus propios
+ * callbacks y se desuscribe al desmontarse, así todos reciben los eventos sin importar el orden de montaje.
+ */
 export function useSocket(options: UseSocketOptions = {}) {
-  const { token, onNewMessage, onMessageSent, onNotification, onConversationUpdated, onErpSyncProgress } = options
+  const { token, ...handlers } = options
+  const [socket, setSocket] = useState<Socket | null>(globalSocket)
   const [isConnected, setIsConnected] = useState<boolean>(() => Boolean(globalSocket?.connected))
 
-  const onNewMessageRef = useRef(onNewMessage)
-  const onMessageSentRef = useRef(onMessageSent)
-  const onNotificationRef = useRef(onNotification)
-  const onConversationUpdatedRef = useRef(onConversationUpdated)
-  const onErpSyncProgressRef = useRef(onErpSyncProgress)
-
+  const handlersRef = useRef<SocketHandlers>(handlers)
   useEffect(() => {
-    onNewMessageRef.current = onNewMessage
-    onMessageSentRef.current = onMessageSent
-    onNotificationRef.current = onNotification
-    onConversationUpdatedRef.current = onConversationUpdated
-    onErpSyncProgressRef.current = onErpSyncProgress
+    handlersRef.current = handlers
   })
 
   useEffect(() => {
     if (typeof window === 'undefined') return
 
     const wsUrl = process.env.NEXT_PUBLIC_WS_URL
-    if (!wsUrl) return
-
     const activeToken = token || window.localStorage.getItem(authConfig.storageTokenKeyName)
 
-    if (!activeToken) {
-      if (globalSocket) {
-        disconnectGlobalSocket()
-        setIsConnected(false)
-      }
+    if (!wsUrl || !activeToken) {
+      if (!activeToken) disconnectGlobalSocket()
+      setSocket(null)
+      setIsConnected(false)
 
       return
     }
 
-    if (globalSocket && currentSocketToken && currentSocketToken !== activeToken) {
-      disconnectGlobalSocket()
-    }
+    const shared = ensureGlobalSocket(wsUrl, activeToken)
+    setSocket(shared)
+    setIsConnected(shared.connected)
 
-    if (!globalSocket) {
-      currentSocketToken = activeToken
+    const markConnected = () => setIsConnected(true)
+    const markDisconnected = () => setIsConnected(false)
+    const listeners = Object.entries(EVENT_HANDLERS).map(([event, key]) => {
+      const listener = (data: any) => handlersRef.current[key]?.(data)
+      shared.on(event, listener)
 
-      globalSocket = io(wsUrl, {
-        transports: ['polling', 'websocket'],
-        upgrade: true,
-        auth: {
-          token: activeToken
-        },
-        autoConnect: true,
-        reconnection: true,
-        reconnectionAttempts: 3,
-        reconnectionDelay: 5000,
-        timeout: 10000
-      })
+      return [event, listener] as const
+    })
 
-      globalSocket.on('connect', () => {
-        setIsConnected(true)
-      })
+    shared.on('connect', markConnected)
+    shared.on('connected', markConnected)
+    shared.on('disconnect', markDisconnected)
+    shared.on('connect_error', markDisconnected)
+    shared.on('auth_error', markDisconnected)
 
-      globalSocket.on('connected', () => {
-        setIsConnected(true)
-      })
-
-      globalSocket.on('disconnect', reason => {
-        setIsConnected(false)
-        if (reason === 'io server disconnect') {
-          globalSocket?.disconnect()
-        }
-      })
-
-      globalSocket.on('auth_error', () => {
-        setIsConnected(false)
-        disconnectGlobalSocket()
-      })
-
-      globalSocket.on('connect_error', () => {
-        setIsConnected(false)
-      })
-
-      globalSocket.on('chat:new_message', data => onNewMessageRef.current?.(data))
-      globalSocket.on('chat:message_sent', data => onMessageSentRef.current?.(data))
-      globalSocket.on('notification:new', data => onNotificationRef.current?.(data))
-      globalSocket.on('chat:conversation_updated', data => onConversationUpdatedRef.current?.(data))
-      globalSocket.on('erp:sync_progress', data => onErpSyncProgressRef.current?.(data))
-    } else {
-      setIsConnected(Boolean(globalSocket.connected))
-    }
-
-    if (globalSocket?.connected) {
-      setIsConnected(true)
+    return () => {
+      listeners.forEach(([event, listener]) => shared.off(event, listener))
+      shared.off('connect', markConnected)
+      shared.off('connected', markConnected)
+      shared.off('disconnect', markDisconnected)
+      shared.off('connect_error', markDisconnected)
+      shared.off('auth_error', markDisconnected)
     }
   }, [token])
 
   return {
-    socket: globalSocket,
+    socket,
     isConnected
   }
 }

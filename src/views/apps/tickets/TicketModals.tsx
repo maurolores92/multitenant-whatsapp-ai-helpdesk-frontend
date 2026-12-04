@@ -1,6 +1,3 @@
-// ** Next Imports
-import Link from 'next/link'
-
 // ** MUI Imports
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
@@ -17,7 +14,6 @@ import DialogActions from '@mui/material/DialogActions'
 
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
-import CustomChip from 'src/@core/components/mui/chip'
 import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** Types
@@ -25,14 +21,12 @@ import {
   TicketItem,
   CatalogCustomer,
   CatalogProblemType,
-  TicketPriority,
   TicketReason,
-  TicketServiceType,
   TicketStatus,
   TICKET_REASON_META,
-  TICKET_SOURCE_META,
   TICKET_STATUS_META
 } from './types'
+import { QuickEditState, TicketEditForm } from './hooks/useTicketActions'
 
 interface OrderModalProps {
   ticket: TicketItem | null
@@ -124,210 +118,12 @@ export const TicketOrderModal = (props: OrderModalProps) => {
   )
 }
 
-interface DetailModalProps {
-  ticket: TicketItem | null
-  onClose: () => void
-  onQuickEdit: (
-    ticket: TicketItem,
-    field: 'serviceType' | 'priority' | 'status' | 'reason'
-  ) => void
-}
-
-export const TicketDetailModal = ({ ticket, onClose, onQuickEdit }: DetailModalProps) => {
-  return (
-    <Dialog open={Boolean(ticket)} onClose={onClose} maxWidth='sm' fullWidth>
-      {ticket && (
-        <>
-          <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Icon icon='tabler:ticket' />
-              <span>Detalle del Ticket #{ticket.id}</span>
-            </Box>
-            <IconButton size='small' onClick={onClose}>
-              <Icon icon='tabler:x' />
-            </IconButton>
-          </DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: '8px !important' }}>
-            <Box
-              sx={{
-                p: 3,
-                borderRadius: 1,
-                bgcolor: 'action.hover',
-                borderLeft: theme =>
-                  `4px solid ${
-                    ticket.serviceType === 'ONSITE_PHYSICAL' ? theme.palette.warning.main : theme.palette.success.main
-                  }`
-              }}
-            >
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
-                  {ticket.title}
-                </Typography>
-                <CustomChip
-                  rounded
-                  skin='light'
-                  size='small'
-                  color={TICKET_SOURCE_META[ticket.source].color}
-                  icon={<Icon icon={TICKET_SOURCE_META[ticket.source].icon} fontSize='0.9rem' />}
-                  label={TICKET_SOURCE_META[ticket.source].label}
-                />
-              </Box>
-              <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap' }}>
-                {ticket.aiDiagnostic}
-              </Typography>
-              <Box sx={{ display: 'flex', gap: 1.5, mt: 2.5, flexWrap: 'wrap' }}>
-                <CustomChip
-                  rounded
-                  skin='light'
-                  size='small'
-                  color={TICKET_REASON_META[ticket.reason].color}
-                  label={TICKET_REASON_META[ticket.reason].label}
-                  onClick={() => onQuickEdit(ticket, 'reason')}
-                  sx={{ cursor: 'pointer' }}
-                />
-                <CustomChip
-                  rounded
-                  skin='light'
-                  size='small'
-                  color={ticket.serviceType === 'ONSITE_PHYSICAL' ? 'error' : 'info'}
-                  label={ticket.serviceType === 'ONSITE_PHYSICAL' ? 'Visita Presencial' : 'Remoto WhatsApp'}
-                  onClick={() => onQuickEdit(ticket, 'serviceType')}
-                  sx={{ cursor: 'pointer' }}
-                />
-                <CustomChip
-                  rounded
-                  skin='light'
-                  size='small'
-                  label={`Prioridad: ${ticket.priority}`}
-                  onClick={() => onQuickEdit(ticket, 'priority')}
-                  sx={{ cursor: 'pointer' }}
-                />
-                <CustomChip
-                  rounded
-                  skin='light'
-                  size='small'
-                  color={TICKET_STATUS_META[ticket.status].color}
-                  label={TICKET_STATUS_META[ticket.status].label}
-                  onClick={() => onQuickEdit(ticket, 'status')}
-                  sx={{ cursor: 'pointer' }}
-                />
-              </Box>
-            </Box>
-
-            <Paper variant='outlined' sx={{ p: 3 }}>
-              <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 1.5 }}>
-                Datos del Cliente
-              </Typography>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    Contacto
-                  </Typography>
-                  <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                    {ticket.customerName}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    Razón Social {ticket.customerCode ? `(${ticket.customerCode})` : ''}
-                  </Typography>
-                  <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                    {ticket.companyName}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    WhatsApp
-                  </Typography>
-                  <Typography variant='body2' sx={{ color: 'success.main', fontWeight: 600 }}>
-                    {ticket.phone}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    Dirección
-                  </Typography>
-                  <Typography variant='body2'>{ticket.address}</Typography>
-                </Grid>
-              </Grid>
-            </Paper>
-
-            <Paper variant='outlined' sx={{ p: 3 }}>
-              <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 1.5 }}>
-                Equipo & Clasificación ERP
-              </Typography>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    Equipo
-                  </Typography>
-                  <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                    {ticket.equipmentName}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    Número de Serie
-                  </Typography>
-                  <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                    {ticket.equipmentSn}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    Problema ERP Asociado
-                  </Typography>
-                  <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                    {ticket.problemTypeName || TICKET_REASON_META[ticket.reason]?.label || 'General'}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                    Orden ERP / Fecha Visita
-                  </Typography>
-                  <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                    {ticket.serviceOrderNumber || 'Sin orden'}
-                    {ticket.scheduledDate
-                      ? ` • ${new Date(ticket.scheduledDate).toLocaleDateString('es-AR')}`
-                      : ''}
-                  </Typography>
-                </Grid>
-              </Grid>
-            </Paper>
-
-            {ticket.resolutionNotes && <Alert severity='success'>{ticket.resolutionNotes}</Alert>}
-          </DialogContent>
-          <DialogActions sx={{ p: 4, justifyContent: 'space-between' }}>
-            <Button component={Link} href='/chat' variant='outlined' color='success' startIcon={<Icon icon='tabler:brand-whatsapp' />}>
-              Ir a WhatsApp Chat
-            </Button>
-            <Button onClick={onClose} color='secondary' variant='tonal'>
-              Cerrar
-            </Button>
-          </DialogActions>
-        </>
-      )}
-    </Dialog>
-  )
-}
-
 interface EditModalProps {
   ticket: TicketItem | null
   customers: CatalogCustomer[]
   problemTypes: CatalogProblemType[]
-  editForm: {
-    customerId: string
-    equipmentId: string
-    status: TicketStatus
-    priority: TicketPriority
-    serviceType: TicketServiceType
-    reason: TicketReason
-    problemTypeId: string
-    serviceOrderNumber: string
-    scheduledDate: string
-    resolutionNotes: string
-  }
-  onChangeForm: (form: any) => void
+  editForm: TicketEditForm
+  onChangeForm: (form: TicketEditForm) => void
   onClose: () => void
   onSave: () => void
 }
@@ -408,7 +204,7 @@ export const TicketEditModal = ({
                   fullWidth
                   label='Estado de la Orden'
                   value={editForm.status}
-                  onChange={e => onChangeForm({ ...editForm, status: e.target.value })}
+                  onChange={e => onChangeForm({ ...editForm, status: e.target.value as TicketEditForm['status'] })}
                 >
                   {(Object.keys(TICKET_STATUS_META) as TicketStatus[]).map(s => (
                     <MenuItem key={s} value={s}>
@@ -423,7 +219,7 @@ export const TicketEditModal = ({
                   fullWidth
                   label='Categoría de Motivo'
                   value={editForm.reason}
-                  onChange={e => onChangeForm({ ...editForm, reason: e.target.value })}
+                  onChange={e => onChangeForm({ ...editForm, reason: e.target.value as TicketEditForm['reason'] })}
                 >
                   {(Object.keys(TICKET_REASON_META) as TicketReason[]).map(r => (
                     <MenuItem key={r} value={r}>
@@ -466,7 +262,7 @@ export const TicketEditModal = ({
                   fullWidth
                   label='Modalidad'
                   value={editForm.serviceType}
-                  onChange={e => onChangeForm({ ...editForm, serviceType: e.target.value })}
+                  onChange={e => onChangeForm({ ...editForm, serviceType: e.target.value as TicketEditForm['serviceType'] })}
                 >
                   <MenuItem value='ONSITE_PHYSICAL'>Visita Presencial en Local</MenuItem>
                   <MenuItem value='REMOTE_WHATSAPP'>Soporte Remoto WhatsApp</MenuItem>
@@ -478,7 +274,7 @@ export const TicketEditModal = ({
                   fullWidth
                   label='Prioridad'
                   value={editForm.priority}
-                  onChange={e => onChangeForm({ ...editForm, priority: e.target.value })}
+                  onChange={e => onChangeForm({ ...editForm, priority: e.target.value as TicketEditForm['priority'] })}
                 >
                   <MenuItem value='CRITICAL'>Crítica</MenuItem>
                   <MenuItem value='HIGH'>Alta</MenuItem>
@@ -530,11 +326,7 @@ export const TicketEditModal = ({
 }
 
 interface QuickEditModalProps {
-  quickEdit: {
-    ticket: TicketItem
-    field: 'serviceType' | 'priority' | 'status' | 'reason'
-    selectedValue: string
-  } | null
+  quickEdit: QuickEditState | null
   isSaving: boolean
   onClose: () => void
   onChangeValue: (val: string) => void

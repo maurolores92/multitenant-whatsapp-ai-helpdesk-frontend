@@ -1,0 +1,70 @@
+// ** React Imports
+import { useMemo, useState } from 'react'
+
+// ** Types & Helpers
+import { CustomerRegistrationFilter, TicketItem, TicketReason, TicketSource } from '../types'
+import { matchesRegistrationFilter, matchesTicketSearch } from '../ticketMapper'
+
+const isClosed = (t: TicketItem) => t.status === 'RESOLVED' || t.status === 'CANCELLED'
+const isWorkshopOrParts = (t: TicketItem) => t.status === 'WORKSHOP' || t.status === 'WAITING_PARTS'
+
+/** Pestañas en orden: Todos, Pendientes, Visita, Taller/Repuestos, Remoto, Resueltos. */
+const TAB_PREDICATES: ((t: TicketItem) => boolean)[] = [
+  () => true,
+  t => !isClosed(t),
+  t => t.serviceType === 'ONSITE_PHYSICAL',
+  isWorkshopOrParts,
+  t => t.serviceType === 'REMOTE_WHATSAPP',
+  t => t.status === 'RESOLVED'
+]
+
+/** Pestañas, buscador y filtros del listado de Tickets, con los contadores de cada grupo. */
+export const useTicketFilters = (tickets: TicketItem[]) => {
+  const [currentTab, setCurrentTab] = useState(0)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [reasonFilter, setReasonFilter] = useState<'ALL' | TicketReason>('ALL')
+  const [sourceFilter, setSourceFilter] = useState<'ALL' | TicketSource>('ALL')
+  const [registrationFilter, setRegistrationFilter] = useState<CustomerRegistrationFilter>('ALL')
+
+  const counts = useMemo(
+    () => ({
+      total: tickets.length,
+      pending: tickets.filter(t => !isClosed(t)).length,
+      onsite: tickets.filter(TAB_PREDICATES[2]).length,
+      workshopParts: tickets.filter(isWorkshopOrParts).length,
+      remote: tickets.filter(TAB_PREDICATES[4]).length,
+      unregistered: tickets.filter(t => t.isUnregistered).length
+    }),
+    [tickets]
+  )
+
+  const filteredTickets = useMemo(
+    () =>
+      tickets.filter(
+        t =>
+          TAB_PREDICATES[currentTab](t) &&
+          (reasonFilter === 'ALL' || t.reason === reasonFilter) &&
+          (sourceFilter === 'ALL' || t.source === sourceFilter) &&
+          matchesRegistrationFilter(t, registrationFilter) &&
+          matchesTicketSearch(t, searchQuery)
+      ),
+    [tickets, currentTab, reasonFilter, sourceFilter, registrationFilter, searchQuery]
+  )
+
+  return {
+    counts,
+    filteredTickets,
+    currentTab,
+    setCurrentTab,
+    searchQuery,
+    setSearchQuery,
+    reasonFilter,
+    setReasonFilter,
+    sourceFilter,
+    setSourceFilter,
+    registrationFilter,
+    setRegistrationFilter
+  }
+}
+
+export type TicketFiltersState = ReturnType<typeof useTicketFilters>

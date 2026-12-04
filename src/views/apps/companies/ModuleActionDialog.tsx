@@ -14,20 +14,20 @@ import CustomAvatar from 'src/@core/components/mui/avatar'
 
 // ** Subcomponents & Types
 import { TenantRef, WhatsAppAgentItem } from './types'
-import { ModuleAction } from './ModulesTable'
+import { ModuleDialogAction } from './ModuleRowActions'
 import { getModuleAreaMeta } from './moduleMeta'
 import ModuleWhatsAppForm from './ModuleWhatsAppForm'
 import TenantErpSyncTab from './TenantErpSyncTab'
 import AccountingOutreachForm from './outreach/AccountingOutreachForm'
 
 interface Props {
-  active: { action: ModuleAction; module: WhatsAppAgentItem } | null
+  active: { action: ModuleDialogAction; module: WhatsAppAgentItem } | null
   tenant: TenantRef
   onClose: () => void
   onRefresh: () => Promise<void>
 }
 
-const ACTION_META: Record<ModuleAction, { title: string; icon: string; color: 'success' | 'warning' | 'info' }> = {
+const ACTION_META: Record<ModuleDialogAction, { title: string; icon: string; color: 'success' | 'warning' | 'info' }> = {
   whatsapp: { title: 'Línea WhatsApp', icon: 'tabler:brand-whatsapp', color: 'success' },
   erp: { title: 'Sincronización HelpCopies ERP', icon: 'tabler:database-import', color: 'warning' },
   outreach: { title: 'Envíos programados', icon: 'tabler:calendar-time', color: 'info' }

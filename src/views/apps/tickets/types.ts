@@ -79,7 +79,17 @@ export interface TicketItem {
   aiDiagnostic: string
   time: string
   resolutionNotes?: string
+
+  /** Cliente sin código del ERP (TyM). */
+  isUnregistered: boolean
+
+  /** Marca/modelo que informó el cliente cuando no hay equipo identificado. */
+  reportedEquipment?: string
 }
+
+export type CustomerRegistrationFilter = 'ALL' | 'REGISTERED' | 'UNREGISTERED'
+
+export type TicketQuickEditField = 'serviceType' | 'priority' | 'status' | 'reason'
 
 export const TICKET_STATUS_META: Record<
   TicketStatus,

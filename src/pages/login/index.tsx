@@ -32,6 +32,7 @@ import { useAuth } from 'src/hooks/useAuth'
 // ** Configs & Logo
 import themeConfig from 'src/configs/themeConfig'
 import AppLogo from 'src/layouts/components/AppLogo'
+import AppBrandName from 'src/layouts/components/AppBrandName'
 
 // ** Layout Import
 import BlankLayout from 'src/@core/layouts/BlankLayout'
@@ -141,7 +142,7 @@ const LoginPage = () => {
           }}
         >
           <LoginIllustration
-            alt='HelpDesk IA: atención por WhatsApp, tickets y supervisión técnica'
+            alt='HelpDesk by HelpCopies SRL: atención por WhatsApp, tickets y supervisión técnica'
             src='/images/login-helpdesk-ia.jpg'
           />
         </Box>
@@ -159,9 +160,7 @@ const LoginPage = () => {
           <Box sx={{ width: '100%', maxWidth: 400 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <AppLogo size={44} />
-              <Typography variant='h4' sx={{ fontWeight: 700 }}>
-                {themeConfig.templateName}
-              </Typography>
+              <AppBrandName />
             </Box>
 
             <Box sx={{ my: 6 }}>

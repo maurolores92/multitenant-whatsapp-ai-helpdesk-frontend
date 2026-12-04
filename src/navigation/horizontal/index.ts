@@ -49,24 +49,10 @@ const navigation = (): HorizontalNavItemsType => {
       icon: 'tabler:settings',
       children: [
         {
-          title: 'IA Servicio Técnico',
-          icon: 'tabler:robot',
-          path: '/technical-ai',
-          action: 'read',
-          subject: 'technical-ai'
-        },
-        {
-          title: 'IA Contadores',
-          icon: 'tabler:calculator',
-          path: '/accounting-ai',
-          action: 'manage',
-          subject: 'accounting-ai'
-        },
-        {
           title: 'Módulos',
           icon: 'tabler:apps',
           path: '/companies',
-          action: 'manage',
+          action: 'read',
           subject: 'companies'
         },
         {

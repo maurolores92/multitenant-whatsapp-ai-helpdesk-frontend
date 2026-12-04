@@ -8,7 +8,7 @@ import toast from 'react-hot-toast'
 import api from 'src/configs/api'
 
 // ** Helpers & Types
-import { formatChatTime } from './conversationMapper'
+import { formatChatTime, mapBackendMessage } from './conversationMapper'
 import { ChatMessage, ConversationItem } from './types'
 
 interface Params {
@@ -22,7 +22,9 @@ const buildSystemMessage = (content: string): ChatMessage => ({
   senderType: 'SYSTEM',
   senderName: 'Sistema',
   content,
-  time: formatChatTime()
+  time: formatChatTime(),
+  deliveryStatus: null,
+  deliveryError: null
 })
 
 /**
@@ -74,7 +76,9 @@ export const useChatActions = ({ activeConv, setConversations, currentUser }: Pa
       senderType: 'AGENT',
       senderName: currentUser.name,
       content: text,
-      time: formatChatTime()
+      time: formatChatTime(),
+      deliveryStatus: null,
+      deliveryError: null
     }
     updateActive(c => ({
       ...c,
@@ -85,9 +89,15 @@ export const useChatActions = ({ activeConv, setConversations, currentUser }: Pa
       lastMessagePreview: text
     }))
 
-    await api
-      .post(`/chat/conversations/${activeConv.id}/messages`, { content: text })
-      .catch(() => toast.error('Error al enviar mensaje al servidor'))
+    try {
+      const res = await api.post(`/chat/conversations/${activeConv.id}/messages`, { content: text })
+      const saved = mapBackendMessage(res.data, activeConv.customer.name)
+
+      // El id real permite que lleguen los tildes de WhatsApp (entregado / leído) a este mensaje
+      updateActive(c => ({ ...c, messages: c.messages.map(m => (m.id === agentMsg.id ? saved : m)) }))
+    } catch {
+      toast.error('Error al enviar mensaje al servidor')
+    }
   }
 
   return { inputMessage, setInputMessage, handleTakeOver, handleReleaseToBot, handleSendMessage }

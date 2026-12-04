@@ -9,15 +9,21 @@ import api from 'src/configs/api'
 
 // ** Types
 import { ConversationItem } from './types'
+import { ServiceOrderNoticeResponse, showServiceOrderNoticeResult } from '../tickets/serviceOrderNoticeFeedback'
 
 const buildOrderMessage = (conv: ConversationItem | null, orderNum: string) => {
   if (!conv) return ''
-  const eqName = conv.equipments[0]?.name || 'Equipo General'
-  const eqSn = conv.equipments[0]?.serialNumber || 'S/N'
+
+  // Sin equipo identificado (ej. cliente no registrado) el mensaje no menciona equipo
+  const equipment = conv.equipments[0]
+  const hasSerialNumber = Boolean(equipment?.serialNumber && equipment.serialNumber !== '—')
+  const equipmentText = equipment
+    ? ` sobre el equipo *${equipment.name}*${hasSerialNumber ? ` (S/N: ${equipment.serialNumber})` : ''}`
+    : ''
 
   return `Estimado/a ${conv.customer.name}, le informamos que se ha generado la *Orden de Servicio N° ${
     orderNum.trim() || '######'
-  }* para la atención técnica de su reclamo sobre el equipo *${eqName}* (S/N: ${eqSn}). Muchas gracias.`
+  }* para la atención técnica de su reclamo${equipmentText}. Muchas gracias.`
 }
 
 /**
@@ -50,12 +56,12 @@ export const useServiceOrderNotice = (activeConv: ConversationItem | null) => {
     }
     setIsSendingOrder(true)
     try {
-      await api.post(`/tickets/${activeConv.ticket.id}/notify-service-order`, {
+      const res = await api.post<ServiceOrderNoticeResponse>(`/tickets/${activeConv.ticket.id}/notify-service-order`, {
         serviceOrderNumber: orderNum,
         customMessage: whatsappMessageInput.trim()
       })
       setOpen(false)
-      toast.success(`Orden de Servicio N° ${orderNum} enviada por WhatsApp`)
+      showServiceOrderNoticeResult(orderNum, res.data)
     } catch {
       toast.error('No se pudo notificar la orden al servidor')
     } finally {

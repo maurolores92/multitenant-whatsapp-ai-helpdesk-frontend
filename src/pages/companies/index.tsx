@@ -4,8 +4,9 @@ const CompaniesPage = () => {
   return <CompaniesView />
 }
 
+// Todo usuario con módulos habilitados ve los suyos; la configuración de cada módulo es solo del superadmin
 CompaniesPage.acl = {
-  action: 'manage',
+  action: 'read',
   subject: 'companies'
 }
 

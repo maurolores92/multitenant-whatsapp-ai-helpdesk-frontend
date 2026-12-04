@@ -1,5 +1,6 @@
 // ** React Imports
 import { useState } from 'react'
+import Link from 'next/link'
 
 // ** MUI Imports
 import Box from '@mui/material/Box'
@@ -83,6 +84,11 @@ const ModuleAiView = ({ area, defaultModuleName }: Props) => {
   return (
     <Grid container spacing={6}>
       <Grid item xs={12}>
+        <Button component={Link} href='/companies' size='small' startIcon={<Icon icon='tabler:arrow-left' />}>
+          Volver a Módulos
+        </Button>
+      </Grid>
+      <Grid item xs={12} sx={{ pt: '12px !important' }}>
         <Card>
           <CardHeader
             avatar={

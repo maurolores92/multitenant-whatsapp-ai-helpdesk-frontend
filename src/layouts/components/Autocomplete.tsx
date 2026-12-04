@@ -78,10 +78,10 @@ const ALL_ROUTES: SearchRouteItem[] = [
   },
   {
     title: 'Módulos',
-    subtitle: 'Líneas de WhatsApp por área (Soporte Técnico, Contadores) y sincronización ERP',
+    subtitle: 'Líneas de WhatsApp por área (Soporte Técnico, Contadores) y su IA',
     url: '/companies',
     icon: 'tabler:apps',
-    roles: ['SUPER_ADMIN']
+    roles: ['SUPER_ADMIN', 'ADMIN', 'OPERATOR']
   }
 ]
 

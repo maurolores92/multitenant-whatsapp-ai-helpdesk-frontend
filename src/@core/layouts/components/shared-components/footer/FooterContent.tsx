@@ -6,6 +6,9 @@ import Box from '@mui/material/Box'
 import { styled } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 
+// ** Config
+import themeConfig from 'src/configs/themeConfig'
+
 const StyledCompanyName = styled(Link)(({ theme }) => ({
   fontWeight: 500,
   textDecoration: 'none',
@@ -24,7 +27,7 @@ const FooterContent = () => {
           href='https://helpcopies.com.ar/'
           component={StyledCompanyName}
         >
-          HELP COPIES SRL
+          {themeConfig.companyName}
         </Typography>
       </Typography>
     </Box>

@@ -6,7 +6,7 @@ import toast from 'react-hot-toast'
 
 // ** Configs, Helpers & Types
 import api from 'src/configs/api'
-import { getErrorMessage } from './useAccountingClients'
+import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { AccountingClientsImportResult } from './types'
 
 export const MAX_IMPORT_FILE_MB = 5
