@@ -3,3 +3,8 @@ autoInstallPeers: true
 strictPeerDependencies: false
 allowBuilds:
   core-js: false
+
+# Parches de seguridad en dependencias transitivas (pnpm audit)
+overrides:
+  # socket.io-client > engine.io-client: DoS por memoria en ws < 8.23.0
+  ws: ^8.23.0
