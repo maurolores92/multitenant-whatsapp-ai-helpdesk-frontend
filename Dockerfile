@@ -2,7 +2,7 @@
 # HelpDesk IA - Frontend (Next.js 14 + Vuexy)
 # ============================================================
 
-FROM node:22-slim AS builder
+FROM node:26-slim AS builder
 
 RUN corepack enable && corepack prepare pnpm@11.25.0 --activate
 
@@ -27,7 +27,7 @@ RUN pnpm build
 # ------------------------------------------------------------
 # Etapa de ejecución
 # ------------------------------------------------------------
-FROM node:22-slim AS runner
+FROM node:26-slim AS runner
 
 RUN corepack enable && corepack prepare pnpm@11.25.0 --activate
 
