@@ -205,7 +205,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
       </Alert>
 
       <Grid container spacing={2}>
-        <Grid item xs={4}>
+        <Grid size={4}>
           <Paper variant='outlined' sx={{ p: 2.5, textAlign: 'center' }}>
             <Typography variant='h5' sx={{ fontWeight: 700, color: 'primary.main' }}>
               {stats.customersCount}
@@ -215,7 +215,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             </Typography>
           </Paper>
         </Grid>
-        <Grid item xs={4}>
+        <Grid size={4}>
           <Paper variant='outlined' sx={{ p: 2.5, textAlign: 'center' }}>
             <Typography variant='h5' sx={{ fontWeight: 700, color: 'info.main' }}>
               {stats.equipmentsCount}
@@ -225,7 +225,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             </Typography>
           </Paper>
         </Grid>
-        <Grid item xs={4}>
+        <Grid size={4}>
           <Paper variant='outlined' sx={{ p: 2.5, textAlign: 'center' }}>
             <Typography variant='h5' sx={{ fontWeight: 700, color: 'success.main' }}>
               {stats.problemsCount}
@@ -238,7 +238,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
       </Grid>
 
       <Grid container spacing={2.5}>
-        <Grid item xs={12} sm={8}>
+        <Grid size={{ xs: 12, sm: 8 }}>
           <CustomTextField
             fullWidth
             label='URL Base del Backend HelpCopies ERP'
@@ -247,7 +247,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             onChange={e => setForm({ ...form, baseUrl: e.target.value })}
           />
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <CustomTextField
             select
             fullWidth
@@ -264,7 +264,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
 
         {(form.authType === 'BEARER_TOKEN' || form.authType === 'API_KEY') && (
           <>
-            <Grid item xs={12} sm={form.authType === 'API_KEY' ? 8 : 12}>
+            <Grid size={{ xs: 12, sm: form.authType === 'API_KEY' ? 8 : 12 }}>
               <CustomTextField
                 fullWidth
                 type='password'
@@ -274,7 +274,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
               />
             </Grid>
             {form.authType === 'API_KEY' && (
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <CustomTextField
                   fullWidth
                   label='Nombre del Header'
@@ -288,7 +288,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
 
         {form.authType === 'LOGIN_CREDENTIALS' && (
           <>
-            <Grid item xs={12} sm={4}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
                 label='Endpoint Login'
@@ -296,7 +296,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
                 onChange={e => setForm({ ...form, loginEndpoint: e.target.value })}
               />
             </Grid>
-            <Grid item xs={12} sm={4}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
                 label='Usuario ERP'
@@ -305,7 +305,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
                 onChange={e => setForm({ ...form, username: e.target.value })}
               />
             </Grid>
-            <Grid item xs={12} sm={4}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <CustomTextField
                 fullWidth
                 type='password'
@@ -317,7 +317,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
           </>
         )}
 
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <CustomTextField
             fullWidth
             label='Endpoint Clientes'
@@ -325,7 +325,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             onChange={e => setForm({ ...form, customersEndpoint: e.target.value })}
           />
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <CustomTextField
             fullWidth
             label='Endpoint Equipos'
@@ -333,7 +333,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             onChange={e => setForm({ ...form, equipmentsEndpoint: e.target.value })}
           />
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <CustomTextField
             fullWidth
             label='Endpoint Problemas'

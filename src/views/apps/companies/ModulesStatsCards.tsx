@@ -30,7 +30,7 @@ const ModulesStatsCards = ({ modules }: { modules: WhatsAppAgentItem[] }) => {
   return (
     <>
       {stats.map(card => (
-        <Grid key={card.title} item xs={12} sm={6} md={3}>
+        <Grid key={card.title} size={{ xs: 12, sm: 6, md: 3 }}>
           <CardStatsHorizontalWithDetails
             stats={String(card.stats)}
             trend='positive'

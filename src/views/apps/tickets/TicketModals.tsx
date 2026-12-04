@@ -152,7 +152,7 @@ export const TicketEditModal = ({
           </DialogTitle>
           <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: '8px !important' }}>
             <Grid container spacing={2.5}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   select
                   fullWidth
@@ -181,7 +181,7 @@ export const TicketEditModal = ({
                   )}
                 </CustomTextField>
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   select
                   fullWidth
@@ -198,7 +198,7 @@ export const TicketEditModal = ({
                   ))}
                 </CustomTextField>
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   select
                   fullWidth
@@ -213,7 +213,7 @@ export const TicketEditModal = ({
                   ))}
                 </CustomTextField>
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   select
                   fullWidth
@@ -229,7 +229,7 @@ export const TicketEditModal = ({
                 </CustomTextField>
               </Grid>
               {problemTypes.length > 0 && (
-                <Grid item xs={12}>
+                <Grid size={12}>
                   <CustomTextField
                     select
                     fullWidth
@@ -256,7 +256,7 @@ export const TicketEditModal = ({
                   </CustomTextField>
                 </Grid>
               )}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   select
                   fullWidth
@@ -268,7 +268,7 @@ export const TicketEditModal = ({
                   <MenuItem value='REMOTE_WHATSAPP'>Soporte Remoto WhatsApp</MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   select
                   fullWidth
@@ -282,7 +282,7 @@ export const TicketEditModal = ({
                   <MenuItem value='LOW'>Baja</MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
                   label='N° Orden ERP'
@@ -290,14 +290,14 @@ export const TicketEditModal = ({
                   onChange={e => onChangeForm({ ...editForm, serviceOrderNumber: e.target.value })}
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
                   type='date'
                   label='Fecha Visita'
                   value={editForm.scheduledDate}
                   onChange={e => onChangeForm({ ...editForm, scheduledDate: e.target.value })}
-                  InputLabelProps={{ shrink: true }}
+                  slotProps={{ inputLabel: { shrink: true } }}
                 />
               </Grid>
             </Grid>

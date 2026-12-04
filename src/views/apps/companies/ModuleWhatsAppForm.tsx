@@ -78,13 +78,13 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
         placeholder='Ej: 102938475610293'
         value={form.whatsappPhoneNumberId}
         onChange={e => setForm({ ...form, whatsappPhoneNumberId: e.target.value })}
-        InputProps={{
+        slotProps={{ input: {
           startAdornment: (
             <InputAdornment position='start'>
               <Icon icon='tabler:key' fontSize='1.125rem' />
             </InputAdornment>
           )
-        }}
+        } }}
       />
 
       <CustomTextField
@@ -102,7 +102,7 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
         placeholder={module.hasWhatsAppToken ? 'Token guardado (escribí uno nuevo solo para reemplazarlo)' : 'EAA...'}
         value={form.whatsappAccessToken}
         onChange={e => setForm({ ...form, whatsappAccessToken: e.target.value })}
-        InputProps={{
+        slotProps={{ input: {
           endAdornment: (
             <InputAdornment position='end'>
               <IconButton
@@ -115,7 +115,7 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
               </IconButton>
             </InputAdornment>
           )
-        }}
+        } }}
       />
 
       <CustomTextField
@@ -124,13 +124,13 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
         placeholder='Ej: +54 9 11 5555-0199'
         value={form.whatsappPhone}
         onChange={e => setForm({ ...form, whatsappPhone: e.target.value })}
-        InputProps={{
+        slotProps={{ input: {
           startAdornment: (
             <InputAdornment position='start'>
               <Icon icon='tabler:phone' fontSize='1.125rem' />
             </InputAdornment>
           )
-        }}
+        } }}
       />
 
       <Paper variant='outlined' sx={{ p: 3 }}>

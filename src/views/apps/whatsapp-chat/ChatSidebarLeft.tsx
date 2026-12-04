@@ -133,13 +133,13 @@ const ChatSidebarLeft = (props: Props) => {
           onChange={e => onSearchChange(e.target.value)}
           placeholder='Buscar cliente o teléfono...'
           sx={{ '& .MuiInputBase-root': { borderRadius: '30px !important' } }}
-          InputProps={{
+          slotProps={{ input: {
             startAdornment: (
               <InputAdornment position='start' sx={{ color: 'text.secondary' }}>
                 <Icon fontSize='1.125rem' icon='tabler:search' />
               </InputAdornment>
             )
-          }}
+          } }}
         />
 
         <Tooltip title='Actualizar conversaciones'>

@@ -37,16 +37,14 @@ const Pagination = () => {
         ellipsis: {
           height: 'auto'
         },
+
+        // MUI 9 ya no aplica las claves compuestas (outlinedPrimary): el color se selecciona dentro de outlined
         outlined: ({ theme }: OwnerStateThemeType) => ({
-          borderColor: `rgba(${theme.palette.customColors.mainChannel}, 0.2)`
-        }),
-        outlinedPrimary: ({ theme }: OwnerStateThemeType) => ({
-          '&.Mui-selected': {
+          borderColor: `rgba(${theme.palette.customColors.mainChannel}, 0.2)`,
+          '&.MuiPaginationItem-colorPrimary.Mui-selected': {
             backgroundColor: hexToRGBA(theme.palette.primary.main, 0.16)
-          }
-        }),
-        outlinedSecondary: ({ theme }: OwnerStateThemeType) => ({
-          '&.Mui-selected': {
+          },
+          '&.MuiPaginationItem-colorSecondary.Mui-selected': {
             backgroundColor: hexToRGBA(theme.palette.secondary.main, 0.16)
           }
         })

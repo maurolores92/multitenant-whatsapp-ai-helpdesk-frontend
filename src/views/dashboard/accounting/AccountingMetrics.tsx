@@ -59,7 +59,7 @@ const AccountingMetrics = ({ campaign, chats }: Props) => {
   return (
     <>
       {cards.map(card => (
-        <Grid key={card.key} item xs={12} sm={6} md={12 / Math.max(cards.length, 1)}>
+        <Grid key={card.key} size={{ xs: 12, sm: 6, md: 12 / Math.max(cards.length, 1) }}>
           {card}
         </Grid>
       ))}

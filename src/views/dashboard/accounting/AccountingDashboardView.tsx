@@ -43,7 +43,7 @@ const AccountingDashboardView = () => {
 
   return (
     <Grid container spacing={6}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <DashboardHeader
           title='Dashboard Contadores'
           subtitle='Pedido mensual de contadores de páginas'
@@ -57,34 +57,34 @@ const AccountingDashboardView = () => {
       </Grid>
 
       {!data ? (
-        <Grid item xs={12}>
+        <Grid size={12}>
           <DashboardStatus isLoading={isLoading} error={error} onRetry={reload} />
         </Grid>
       ) : (
         <>
           {alerts.length > 0 && (
-            <Grid item xs={12}>
+            <Grid size={12}>
               <AttentionAlerts alerts={alerts} />
             </Grid>
           )}
           {!campaign && !data.chats && (
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Alert severity='info'>No tenés permisos para ver clientes ni chats de Contadores.</Alert>
             </Grid>
           )}
           <AccountingMetrics campaign={campaign ?? null} chats={data.chats} />
           {campaign && (
             <>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <CampaignStatusCard status={campaign.status} />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <RepliesByLevelCard
                   repliesByLevel={campaign.repliesByLevel}
                   importedCount={campaign.clients.repliedImported}
                 />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <AccountingClientListCard
                   title='Clientes para llamar'
                   subheader={
@@ -97,7 +97,7 @@ const AccountingDashboardView = () => {
                   emptyText='No hay clientes con mensajes sin responder.'
                 />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <AccountingClientListCard
                   title='Respondieron hoy'
                   subheader='Respuestas recibidas hoy por WhatsApp'

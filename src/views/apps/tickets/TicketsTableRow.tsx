@@ -135,7 +135,7 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
       </TableCell>
 
       <TableCell align='right' onClick={stopRowClick}>
-        <Stack direction='row' spacing={0.5} justifyContent='flex-end'>
+        <Stack direction='row' spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
           <Tooltip title='Ir a WhatsApp Chat'>
             <IconButton component={Link} href='/chat' size='small' color='success' aria-label='Ir a WhatsApp Chat'>
               <Icon icon='tabler:brand-whatsapp' fontSize='1.125rem' />

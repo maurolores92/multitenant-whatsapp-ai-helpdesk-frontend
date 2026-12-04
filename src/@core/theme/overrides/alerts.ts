@@ -1,8 +1,20 @@
 // ** Type Import
+import { Theme } from '@mui/material/styles'
 import { OwnerStateThemeType } from './'
 
 // ** Util Import
 import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
+
+const ALERT_COLORS = ['success', 'info', 'warning', 'error'] as const
+
+/** Arma un selector &.MuiAlert-color<Color> por cada color, con los estilos que devuelve buildStyles. */
+const byAlertColor = (buildStyles: (main: string) => Record<string, unknown>) => (theme: Theme) =>
+  Object.fromEntries(
+    ALERT_COLORS.map(color => [
+      `&.MuiAlert-color${color.charAt(0).toUpperCase()}${color.slice(1)}`,
+      buildStyles(theme.palette[color].main)
+    ])
+  )
 
 const Alert = () => {
   return {
@@ -44,123 +56,48 @@ const Alert = () => {
             fontSize: '1rem'
           }
         }),
+
+        // MUI 9 ya no aplica las claves compuestas (standardSuccess, outlinedError...): cada variante
+        // selecciona el color con la clase MuiAlert-color*
         standard: ({ theme }: OwnerStateThemeType) => ({
           '& .MuiAlert-icon': {
             backgroundColor: theme.palette.background.paper
-          }
-        }),
-        standardSuccess: ({ theme }: OwnerStateThemeType) => ({
-          color: theme.palette.success.main,
-          backgroundColor: hexToRGBA(theme.palette.success.main, 0.16),
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.success.main
           },
-          '& .MuiAlert-icon': {
-            color: theme.palette.success.main
-          }
-        }),
-        standardInfo: ({ theme }: OwnerStateThemeType) => ({
-          color: theme.palette.info.main,
-          backgroundColor: hexToRGBA(theme.palette.info.main, 0.16),
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.info.main
-          },
-          '& .MuiAlert-icon': {
-            color: theme.palette.info.main
-          }
-        }),
-        standardWarning: ({ theme }: OwnerStateThemeType) => ({
-          color: theme.palette.warning.main,
-          backgroundColor: hexToRGBA(theme.palette.warning.main, 0.16),
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.warning.main
-          },
-          '& .MuiAlert-icon': {
-            color: theme.palette.warning.main
-          }
-        }),
-        standardError: ({ theme }: OwnerStateThemeType) => ({
-          color: theme.palette.error.main,
-          backgroundColor: hexToRGBA(theme.palette.error.main, 0.16),
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.error.main
-          },
-          '& .MuiAlert-icon': {
-            color: theme.palette.error.main
-          }
+          ...byAlertColor(main => ({
+            color: main,
+            backgroundColor: hexToRGBA(main, 0.16),
+            '& .MuiAlertTitle-root': {
+              color: main
+            },
+            '& .MuiAlert-icon': {
+              color: main
+            }
+          }))(theme)
         }),
         outlined: ({ theme }: OwnerStateThemeType) => ({
-          padding: theme.spacing(1, 3.25)
-        }),
-        outlinedSuccess: ({ theme }: OwnerStateThemeType) => ({
-          borderColor: theme.palette.success.main,
-          color: theme.palette.success.main,
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.success.main
-          },
-          '& .MuiAlert-icon': {
-            color: theme.palette.common.white,
-            backgroundColor: theme.palette.success.main
-          }
-        }),
-        outlinedInfo: ({ theme }: OwnerStateThemeType) => ({
-          borderColor: theme.palette.info.main,
-          color: theme.palette.info.main,
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.info.main
-          },
-          '& .MuiAlert-icon': {
-            color: theme.palette.common.white,
-            backgroundColor: theme.palette.info.main
-          }
-        }),
-        outlinedWarning: ({ theme }: OwnerStateThemeType) => ({
-          borderColor: theme.palette.warning.main,
-          color: theme.palette.warning.main,
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.warning.main
-          },
-          '& .MuiAlert-icon': {
-            color: theme.palette.common.white,
-            backgroundColor: theme.palette.warning.main
-          }
-        }),
-        outlinedError: ({ theme }: OwnerStateThemeType) => ({
-          borderColor: theme.palette.error.main,
-          color: theme.palette.error.main,
-          '& .MuiAlertTitle-root': {
-            color: theme.palette.error.main
-          },
-          '& .MuiAlert-icon': {
-            color: theme.palette.common.white,
-            backgroundColor: theme.palette.error.main
-          }
+          padding: theme.spacing(1, 3.25),
+          ...byAlertColor(main => ({
+            borderColor: main,
+            color: main,
+            '& .MuiAlertTitle-root': {
+              color: main
+            },
+            '& .MuiAlert-icon': {
+              color: theme.palette.common.white,
+              backgroundColor: main
+            }
+          }))(theme)
         }),
         filled: ({ theme }: OwnerStateThemeType) => ({
           color: theme.palette.common.white,
           '& .MuiAlert-icon': {
             backgroundColor: theme.palette.common.white
-          }
-        }),
-        filledSuccess: ({ theme }: OwnerStateThemeType) => ({
-          '& .MuiAlert-icon': {
-            color: theme.palette.success.main
-          }
-        }),
-        filledInfo: ({ theme }: OwnerStateThemeType) => ({
-          '& .MuiAlert-icon': {
-            color: theme.palette.info.main
-          }
-        }),
-        filledWarning: ({ theme }: OwnerStateThemeType) => ({
-          '& .MuiAlert-icon': {
-            color: theme.palette.warning.main
-          }
-        }),
-        filledError: ({ theme }: OwnerStateThemeType) => ({
-          '& .MuiAlert-icon': {
-            color: theme.palette.error.main
-          }
+          },
+          ...byAlertColor(main => ({
+            '& .MuiAlert-icon': {
+              color: main
+            }
+          }))(theme)
         })
       }
     },

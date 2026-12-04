@@ -72,7 +72,7 @@ const ChatModuleSelector = ({ modules, selectedModule, isLocked, isLoading, onSe
       label='Línea de WhatsApp'
       value={selectedModule.id}
       onChange={e => onSelect(e.target.value)}
-      SelectProps={{ renderValue: () => <ModuleLineLabel module={selectedModule} /> }}
+      slotProps={{ select: { renderValue: () => <ModuleLineLabel module={selectedModule} /> } }}
     >
       {modules.map(module => (
         <MenuItem key={module.id} value={module.id}>

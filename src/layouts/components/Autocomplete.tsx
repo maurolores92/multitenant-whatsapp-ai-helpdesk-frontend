@@ -185,7 +185,7 @@ const AutocompleteComponent = ({ hidden, settings }: Props) => {
               value={searchValue}
               onChange={e => setSearchValue(e.target.value)}
               placeholder='Buscar módulo, chat, tickets, usuarios...'
-              InputProps={{
+              slotProps={{ input: {
                 disableUnderline: true,
                 startAdornment: (
                   <InputAdornment position='start' sx={{ color: 'text.primary' }}>
@@ -204,7 +204,7 @@ const AutocompleteComponent = ({ hidden, settings }: Props) => {
                     </IconButton>
                   </InputAdornment>
                 )
-              }}
+              } }}
             />
           </Box>
           <Box sx={{ p: 4, overflowY: 'auto' }}>

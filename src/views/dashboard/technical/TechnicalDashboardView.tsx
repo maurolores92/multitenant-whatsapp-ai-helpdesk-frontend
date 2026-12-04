@@ -32,7 +32,7 @@ const TechnicalDashboardView = () => {
 
   return (
     <Grid container spacing={6}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <DashboardHeader
           title='Dashboard Soporte Técnico'
           subtitle='Chats con IA, derivaciones a personas y tickets'
@@ -46,35 +46,35 @@ const TechnicalDashboardView = () => {
       </Grid>
 
       {!data ? (
-        <Grid item xs={12}>
+        <Grid size={12}>
           <DashboardStatus isLoading={isLoading} error={error} onRetry={reload} />
         </Grid>
       ) : (
         <>
           {alerts.length > 0 && (
-            <Grid item xs={12}>
+            <Grid size={12}>
               <AttentionAlerts alerts={alerts} />
             </Grid>
           )}
           {!data.chats && !data.tickets && (
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Alert severity='info'>No tenés permisos para ver chats ni tickets de Soporte Técnico.</Alert>
             </Grid>
           )}
           <TechnicalMetrics chats={data.chats} tickets={data.tickets} />
           {data.chats && (
             <>
-              <Grid item xs={12} md={5}>
+              <Grid size={{ xs: 12, md: 5 }}>
                 <WaitingChatsCard chats={data.chats.waiting} />
               </Grid>
-              <Grid item xs={12} md={7}>
+              <Grid size={{ xs: 12, md: 7 }}>
                 <ConversationsChartCard series={data.chats.series} />
               </Grid>
             </>
           )}
           {data.tickets && (
             <>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <TicketListCard
                   title='Tickets urgentes'
                   subheader='Prioridad crítica o alta sin resolver'
@@ -82,10 +82,10 @@ const TechnicalDashboardView = () => {
                   emptyText='No hay tickets urgentes pendientes.'
                 />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <TicketsByReasonCard byReason={data.tickets.byReason} />
               </Grid>
-              <Grid item xs={12}>
+              <Grid size={12}>
                 <TicketListCard
                   title='Últimos tickets'
                   subheader='Los más recientes de Soporte Técnico'

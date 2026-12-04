@@ -41,22 +41,22 @@ const TicketsFilters = ({ filters }: { filters: TicketFiltersState }) => {
       </Tabs>
 
       <Grid container spacing={3}>
-        <Grid item xs={12} md={6} lg={4.5}>
+        <Grid size={{ xs: 12, md: 6, lg: 4.5 }}>
           <CustomTextField
             fullWidth
             value={filters.searchQuery}
             onChange={e => filters.setSearchQuery(e.target.value)}
             placeholder='Buscar por ticket, orden ERP, cliente, COD_CLIENT, equipo, S/N...'
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position='start'>
                   <Icon icon='tabler:search' fontSize='1.125rem' />
                 </InputAdornment>
               )
-            }}
+            } }}
           />
         </Grid>
-        <Grid item xs={12} sm={4} md={2} lg={2.5}>
+        <Grid size={{ xs: 12, sm: 4, md: 2, lg: 2.5 }}>
           <CustomTextField
             select
             fullWidth
@@ -68,7 +68,7 @@ const TicketsFilters = ({ filters }: { filters: TicketFiltersState }) => {
             <MenuItem value='UNREGISTERED'>{`No Registrados (${counts.unregistered})`}</MenuItem>
           </CustomTextField>
         </Grid>
-        <Grid item xs={12} sm={4} md={2} lg={2.5}>
+        <Grid size={{ xs: 12, sm: 4, md: 2, lg: 2.5 }}>
           <CustomTextField
             select
             fullWidth
@@ -83,7 +83,7 @@ const TicketsFilters = ({ filters }: { filters: TicketFiltersState }) => {
             ))}
           </CustomTextField>
         </Grid>
-        <Grid item xs={12} sm={4} md={2} lg={2.5}>
+        <Grid size={{ xs: 12, sm: 4, md: 2, lg: 2.5 }}>
           <CustomTextField
             select
             fullWidth

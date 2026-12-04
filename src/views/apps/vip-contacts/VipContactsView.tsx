@@ -51,7 +51,7 @@ const VipContactsView = () => {
 
   return (
     <Grid container spacing={6}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Card>
           <CardHeader
             title='Clientes VIP · Soporte Técnico'
@@ -73,19 +73,19 @@ const VipContactsView = () => {
           />
           <CardContent>
             <Grid container spacing={4}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
                   value={list.search}
                   onChange={e => list.setSearch(e.target.value)}
                   placeholder='Buscar por nombre o teléfono...'
-                  InputProps={{
+                  slotProps={{ input: {
                     startAdornment: (
                       <InputAdornment position='start'>
                         <Icon icon='tabler:search' fontSize='1.125rem' />
                       </InputAdornment>
                     )
-                  }}
+                  } }}
                 />
               </Grid>
             </Grid>

@@ -64,7 +64,7 @@ export const buildVipContactColumns = ({ onToggleStatus, onEdit, onDelete }: Col
             size='small'
             checked={row.isActive}
             onChange={() => onToggleStatus(row)}
-            inputProps={{ 'aria-label': `Estado de ${row.name}` }}
+            slotProps={{ input: { 'aria-label': `Estado de ${row.name}` } }}
           />
           <Typography variant='caption' sx={{ color: row.isActive ? 'success.main' : 'text.disabled' }}>
             {row.isActive ? 'Activo' : 'Inactivo'}

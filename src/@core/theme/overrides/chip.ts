@@ -4,6 +4,8 @@ import { OwnerStateThemeType } from './'
 // ** Util Imports
 import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
 
+const CHIP_COLORS = ['primary', 'secondary', 'success', 'error', 'warning', 'info'] as const
+
 const Chip = () => {
   return {
     MuiChip: {
@@ -16,16 +18,18 @@ const Chip = () => {
           }),
           '&.MuiChip-rounded': {
             borderRadius: 4
+          },
+
+          // MUI 9 eliminó la clave labelSmall
+          '&.MuiChip-sizeSmall .MuiChip-label': {
+            paddingLeft: theme.spacing(2.5),
+            paddingRight: theme.spacing(2.5)
           }
         }),
         outlined: ({ theme }: OwnerStateThemeType) => ({
           '&.MuiChip-colorDefault': {
             borderColor: `rgba(${theme.palette.customColors.mainChannel}, 0.2)`
           }
-        }),
-        labelSmall: ({ theme }: OwnerStateThemeType) => ({
-          paddingLeft: theme.spacing(2.5),
-          paddingRight: theme.spacing(2.5)
         }),
         deleteIcon: {
           width: 18,
@@ -34,54 +38,20 @@ const Chip = () => {
         avatar: ({ theme }: OwnerStateThemeType) => ({
           color: theme.palette.text.primary
         }),
-        deletableColorPrimary: ({ theme }: OwnerStateThemeType) => ({
-          '&.MuiChip-light .MuiChip-deleteIcon': {
-            color: hexToRGBA(theme.palette.primary.main, 0.7),
-            '&:hover': {
-              color: theme.palette.primary.main
-            }
-          }
-        }),
-        deletableColorSecondary: ({ theme }: OwnerStateThemeType) => ({
-          '&.MuiChip-light .MuiChip-deleteIcon': {
-            color: hexToRGBA(theme.palette.secondary.main, 0.7),
-            '&:hover': {
-              color: theme.palette.secondary.main
-            }
-          }
-        }),
-        deletableColorSuccess: ({ theme }: OwnerStateThemeType) => ({
-          '&.MuiChip-light .MuiChip-deleteIcon': {
-            color: hexToRGBA(theme.palette.success.main, 0.7),
-            '&:hover': {
-              color: theme.palette.success.main
-            }
-          }
-        }),
-        deletableColorError: ({ theme }: OwnerStateThemeType) => ({
-          '&.MuiChip-light .MuiChip-deleteIcon': {
-            color: hexToRGBA(theme.palette.error.main, 0.7),
-            '&:hover': {
-              color: theme.palette.error.main
-            }
-          }
-        }),
-        deletableColorWarning: ({ theme }: OwnerStateThemeType) => ({
-          '&.MuiChip-light .MuiChip-deleteIcon': {
-            color: hexToRGBA(theme.palette.warning.main, 0.7),
-            '&:hover': {
-              color: theme.palette.warning.main
-            }
-          }
-        }),
-        deletableColorInfo: ({ theme }: OwnerStateThemeType) => ({
-          '&.MuiChip-light .MuiChip-deleteIcon': {
-            color: hexToRGBA(theme.palette.info.main, 0.7),
-            '&:hover': {
-              color: theme.palette.info.main
-            }
-          }
-        })
+
+        // MUI 9 eliminó las claves deletableColor*: el color se selecciona dentro de deletable
+        deletable: ({ theme }: OwnerStateThemeType) =>
+          Object.fromEntries(
+            CHIP_COLORS.map(color => [
+              `&.MuiChip-light.MuiChip-color${color.charAt(0).toUpperCase()}${color.slice(1)} .MuiChip-deleteIcon`,
+              {
+                color: hexToRGBA(theme.palette[color].main, 0.7),
+                '&:hover': {
+                  color: theme.palette[color].main
+                }
+              }
+            ])
+          )
       }
     }
   }

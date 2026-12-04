@@ -41,7 +41,7 @@ const PermissionModuleCard = ({ module, permissions, onChange, disabled = false 
           color={module.color}
           disabled={disabled}
           checked={hasAny}
-          inputProps={{ 'aria-label': `Habilitar módulo ${module.title}` }}
+          slotProps={{ input: { 'aria-label': `Habilitar módulo ${module.title}` } }}
           onChange={e => onChange(togglePermissionGroup(permissions, module.bundle, e.target.checked))}
         />
       </Box>

@@ -40,7 +40,7 @@ export const OutreachTemplateFields = ({ control, errors, title, description, pa
         {description}
       </Typography>
       <Grid container spacing={3}>
-        <Grid item xs={12} sm={8}>
+        <Grid size={{ xs: 12, sm: 8 }}>
           <Controller
             name={`${path}.templateName`}
             control={control}
@@ -56,7 +56,7 @@ export const OutreachTemplateFields = ({ control, errors, title, description, pa
             )}
           />
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Controller
             name={`${path}.languageCode`}
             control={control}
@@ -71,7 +71,7 @@ export const OutreachTemplateFields = ({ control, errors, title, description, pa
             )}
           />
         </Grid>
-        <Grid item xs={12}>
+        <Grid size={12}>
           <Controller
             name={`${path}.body`}
             control={control}

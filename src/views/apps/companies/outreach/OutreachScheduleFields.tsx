@@ -41,7 +41,7 @@ const sendTimesErrorMessage = (errors: FieldErrors<OutreachFormValues>) => {
 const OutreachScheduleFields = ({ control, errors }: Props) => (
   <Grid container spacing={4}>
     {NUMBER_FIELDS.map(field => (
-      <Grid item xs={12} sm={6} key={field.name}>
+      <Grid size={{ xs: 12, sm: 6 }} key={field.name}>
         <Controller
           name={field.name}
           control={control}
@@ -51,7 +51,7 @@ const OutreachScheduleFields = ({ control, errors }: Props) => (
               fullWidth
               type='number'
               label={field.label}
-              inputProps={{ min: 1, max: field.max }}
+              slotProps={{ htmlInput: { min: 1, max: field.max } }}
               onChange={e => input.onChange(e.target.value === '' ? '' : Number(e.target.value))}
               error={Boolean(errors[field.name])}
               helperText={errors[field.name]?.message || field.helper}
@@ -60,7 +60,7 @@ const OutreachScheduleFields = ({ control, errors }: Props) => (
         />
       </Grid>
     ))}
-    <Grid item xs={12}>
+    <Grid size={12}>
       <Typography variant='body2' sx={{ fontWeight: 600, mb: 2 }}>
         Horarios de envío de cada día
       </Typography>
@@ -79,7 +79,7 @@ const OutreachScheduleFields = ({ control, errors }: Props) => (
                     type='time'
                     value={time}
                     onChange={e => updateAt(index, e.target.value)}
-                    inputProps={{ 'aria-label': `Horario ${index + 1}` }}
+                    slotProps={{ htmlInput: { 'aria-label': `Horario ${index + 1}` } }}
                     sx={{ width: 130 }}
                   />
                   <IconButton

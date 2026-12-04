@@ -119,7 +119,7 @@ const AddUserDialog = ({ open, onClose, onSuccess }: Props) => {
             placeholder='Mínimo 6 caracteres'
             value={form.password}
             onChange={e => setForm({ ...form, password: e.target.value })}
-            InputProps={{
+            slotProps={{ input: {
               endAdornment: (
                 <InputAdornment position='end'>
                   <IconButton
@@ -132,7 +132,7 @@ const AddUserDialog = ({ open, onClose, onSuccess }: Props) => {
                   </IconButton>
                 </InputAdornment>
               )
-            }}
+            } }}
           />
           <UserRoleField
             role={form.role}

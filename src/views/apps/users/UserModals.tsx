@@ -167,7 +167,7 @@ export const ChangePasswordDialog = ({
             type={showPassword ? 'text' : 'password'}
             value={newPassword}
             onChange={e => onChangeNewPassword(e.target.value)}
-            InputProps={{
+            slotProps={{ input: {
               endAdornment: (
                 <InputAdornment position='end'>
                   <IconButton size='small' onClick={onToggleShowPassword} edge='end'>
@@ -175,7 +175,7 @@ export const ChangePasswordDialog = ({
                   </IconButton>
                 </InputAdornment>
               )
-            }}
+            } }}
           />
           <CustomTextField
             fullWidth

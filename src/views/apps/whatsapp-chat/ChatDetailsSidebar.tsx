@@ -75,7 +75,7 @@ const ChatDetailsSidebar = (props: Props) => {
                 <Card variant='outlined'>
                   <CardContent>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                      <Stack direction='row' spacing={1} alignItems='center'>
+                      <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
                         <Icon icon='tabler:robot' color='#ea580c' />
                         <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
                           Dictamen & Ticket
@@ -171,19 +171,19 @@ const ChatDetailsSidebar = (props: Props) => {
                       Datos del Cliente
                     </Typography>
                     <Stack spacing={1.5}>
-                      <Stack direction='row' spacing={1.5} alignItems='center'>
+                      <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center' }}>
                         <Icon icon='tabler:user' fontSize='1.125rem' />
                         <Typography variant='body2'>{activeConv.customer.name}</Typography>
                       </Stack>
-                      <Stack direction='row' spacing={1.5} alignItems='center'>
+                      <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center' }}>
                         <Icon icon='tabler:building' fontSize='1.125rem' />
                         <Typography variant='body2'>{activeConv.customer.company}</Typography>
                       </Stack>
-                      <Stack direction='row' spacing={1.5} alignItems='center'>
+                      <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center' }}>
                         <Icon icon='tabler:phone' fontSize='1.125rem' />
                         <Typography variant='body2'>{activeConv.customer.phone}</Typography>
                       </Stack>
-                      <Stack direction='row' spacing={1.5} alignItems='center'>
+                      <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center' }}>
                         <Icon icon='tabler:map-pin' fontSize='1.125rem' />
                         <Typography variant='body2'>{activeConv.customer.address}</Typography>
                       </Stack>
@@ -203,7 +203,7 @@ const ChatDetailsSidebar = (props: Props) => {
 
                         return (
                           <Box key={index}>
-                            <Stack direction='row' spacing={1} alignItems='center' justifyContent='space-between'>
+                            <Stack direction='row' spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
                               <Typography variant='body2' sx={{ fontWeight: 700 }}>
                                 {eq.name}
                               </Typography>

@@ -78,7 +78,7 @@ const TicketsView = () => {
     <Grid container spacing={6}>
       <TicketsStatsCards counts={filters.counts} />
 
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Card>
           <CardHeader
             title='Tickets IA & Órdenes de Servicio'

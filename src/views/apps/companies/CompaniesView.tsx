@@ -56,7 +56,7 @@ const CompaniesView = () => {
     <Grid container spacing={6}>
       {showStats && <ModulesStatsCards modules={modules} />}
 
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Card>
           <CardHeader
             title='Módulos'

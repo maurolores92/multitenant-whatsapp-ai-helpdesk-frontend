@@ -523,7 +523,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                 fullWidth
                 label='Ventana de memoria de chat IA (horas)'
                 value={aiConfig.aiContextHours}
-                inputProps={{ min: 1, max: 168 }}
+                slotProps={{ htmlInput: { min: 1, max: 168 } }}
                 onChange={e => setAiConfig({ ...aiConfig, aiContextHours: Number(e.target.value) || 24 })}
                 helperText='Horas de historial que la IA recuerda; los chats atendidos por una persona no se interrumpen.'
               />
@@ -532,7 +532,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                 fullWidth
                 label='Demora programada de respuesta WhatsApp (segundos)'
                 value={aiConfig.aiResponseDelaySeconds}
-                inputProps={{ min: 0, max: 300 }}
+                slotProps={{ htmlInput: { min: 0, max: 300 } }}
                 onChange={e =>
                   setAiConfig({ ...aiConfig, aiResponseDelaySeconds: Math.max(0, Number(e.target.value) || 0) })
                 }
@@ -553,7 +553,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                 ? `Clave propia activa (${aiConfig.maskedApiKey})`
                 : 'Sin clave propia: utiliza la API Key general del sistema.'
             }
-            InputProps={{
+            slotProps={{ input: {
               endAdornment: (
                 <InputAdornment position='end'>
                   <IconButton size='small' onClick={() => setShowKey(!showKey)} edge='end'>
@@ -561,7 +561,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                   </IconButton>
                 </InputAdornment>
               )
-            }}
+            } }}
           />
 
           <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -603,9 +603,9 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
               const meta = AI_RULE_CATEGORIES[cat]
 
               return (
-                <Grid item xs={12} sm={6} key={cat}>
+                <Grid size={{ xs: 12, sm: 6 }} key={cat}>
                   <Paper variant='outlined' sx={{ p: 2, height: '100%' }}>
-                    <Stack direction='row' spacing={1} alignItems='center' sx={{ mb: 0.75 }}>
+                    <Stack direction='row' spacing={1} sx={{ alignItems: 'center', mb: 0.75 }}>
                       <CustomChip
                         rounded
                         skin='light'
@@ -647,7 +647,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                     sx={{ p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, opacity: r.isActive ? 1 : 0.6 }}
                   >
                     <Box>
-                      <Stack direction='row' spacing={1} alignItems='center' sx={{ mb: 0.75, flexWrap: 'wrap' }}>
+                      <Stack direction='row' spacing={1} sx={{ alignItems: 'center', mb: 0.75, flexWrap: 'wrap' }}>
                         <CustomChip rounded skin='light' size='small' color={meta.color} label={meta.label} />
                         <Typography variant='body2' sx={{ fontWeight: 700 }}>
                           {r.title}

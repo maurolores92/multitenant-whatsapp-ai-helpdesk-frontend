@@ -73,20 +73,20 @@ const TextFieldStyled = styled(TextField)<TextFieldProps>(({ theme }) => ({
     '&:not(textarea)': {
       padding: '15.5px 13px'
     },
-    '&:not(textarea).MuiInputBase-inputSizeSmall': {
-      padding: '7.5px 13px'
-    },
     '&:not(.MuiInputBase-readOnly):not([readonly])::placeholder': {
       transition: theme.transitions.create(['opacity', 'transform'], { duration: theme.transitions.duration.shorter })
-    },
-
-    // ** For Autocomplete
-    '&.MuiInputBase-inputAdornedStart:not(.MuiAutocomplete-input)': {
-      paddingLeft: 0
-    },
-    '&.MuiInputBase-inputAdornedEnd:not(.MuiAutocomplete-input)': {
-      paddingRight: 0
     }
+  },
+
+  // MUI 9 eliminó las clases inputSizeSmall/inputAdorned* del input: se seleccionan desde la raíz del InputBase
+  '& .MuiInputBase-sizeSmall > .MuiInputBase-input:not(textarea)': {
+    padding: '7.5px 13px'
+  },
+  '& .MuiInputBase-adornedStart > .MuiInputBase-input:not(.MuiAutocomplete-input)': {
+    paddingLeft: 0
+  },
+  '& .MuiInputBase-adornedEnd > .MuiInputBase-input:not(.MuiAutocomplete-input)': {
+    paddingRight: 0
   },
   '& .MuiFormHelperText-root': {
     lineHeight: 1.154,
@@ -110,12 +110,12 @@ const TextFieldStyled = styled(TextField)<TextFieldProps>(({ theme }) => ({
   '& .MuiAutocomplete-input': {
     paddingLeft: '6px !important',
     paddingTop: '7.5px !important',
-    paddingBottom: '7.5px !important',
-    '&.MuiInputBase-inputSizeSmall': {
-      paddingLeft: '6px !important',
-      paddingTop: '2.5px !important',
-      paddingBottom: '2.5px !important'
-    }
+    paddingBottom: '7.5px !important'
+  },
+  '& .MuiInputBase-sizeSmall > .MuiAutocomplete-input': {
+    paddingLeft: '6px !important',
+    paddingTop: '2.5px !important',
+    paddingBottom: '2.5px !important'
   },
   '& .MuiAutocomplete-inputRoot': {
     paddingTop: '8px !important',
@@ -141,7 +141,7 @@ const TextFieldStyled = styled(TextField)<TextFieldProps>(({ theme }) => ({
     '&.MuiInputBase-sizeSmall': {
       padding: '7.25px 13px'
     },
-    '& textarea.MuiInputBase-inputSizeSmall:placeholder-shown': {
+    '&.MuiInputBase-sizeSmall textarea:placeholder-shown': {
       overflowX: 'hidden'
     }
   },
@@ -157,7 +157,8 @@ const TextFieldStyled = styled(TextField)<TextFieldProps>(({ theme }) => ({
 
 const CustomTextField = forwardRef((props: TextFieldProps, ref) => {
   // ** Props
-  const { size = 'small', InputLabelProps, ...rest } = props
+  const { size = 'small', slotProps, ...rest } = props
+  const inputLabel = slotProps?.inputLabel && typeof slotProps.inputLabel === 'object' ? slotProps.inputLabel : {}
 
   return (
     <TextFieldStyled
@@ -165,7 +166,7 @@ const CustomTextField = forwardRef((props: TextFieldProps, ref) => {
       inputRef={ref}
       {...rest}
       variant='filled'
-      InputLabelProps={{ ...InputLabelProps, shrink: true }}
+      slotProps={{ ...slotProps, inputLabel: { ...inputLabel, shrink: true } }}
     />
   )
 })

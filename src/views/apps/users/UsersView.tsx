@@ -130,7 +130,7 @@ const UsersView = () => {
 
   return (
     <Grid container spacing={6}>
-      <Grid item xs={12} sm={6} md={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
           stats={String(users.length)}
           trend='positive'
@@ -141,7 +141,7 @@ const UsersView = () => {
           icon='tabler:users'
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
           stats={String(activeCount)}
           trend='positive'
@@ -152,7 +152,7 @@ const UsersView = () => {
           icon='tabler:user-check'
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
           stats={String(operatorCount)}
           trend='positive'
@@ -163,7 +163,7 @@ const UsersView = () => {
           icon='tabler:headset'
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CardStatsHorizontalWithDetails
           stats={String(adminCount)}
           trend='positive'
@@ -175,7 +175,7 @@ const UsersView = () => {
         />
       </Grid>
 
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Card>
           <CardHeader
             title='Gestión de Usuarios del Equipo'
@@ -192,22 +192,22 @@ const UsersView = () => {
           />
           <CardContent>
             <Grid container spacing={4}>
-              <Grid item xs={12} sm={8}>
+              <Grid size={{ xs: 12, sm: 8 }}>
                 <CustomTextField
                   fullWidth
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder='Buscar por nombre o correo electrónico...'
-                  InputProps={{
+                  slotProps={{ input: {
                     startAdornment: (
                       <InputAdornment position='start'>
                         <Icon icon='tabler:search' fontSize='1.125rem' />
                       </InputAdornment>
                     )
-                  }}
+                  } }}
                 />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <CustomTextField
                   select
                   fullWidth

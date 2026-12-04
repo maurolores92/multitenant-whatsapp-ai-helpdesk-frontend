@@ -39,7 +39,7 @@ interface Props {
 }
 
 const DetailField = ({ label, children, color }: { label: ReactNode; children: ReactNode; color?: string }) => (
-  <Grid item xs={12} sm={6}>
+  <Grid size={{ xs: 12, sm: 6 }}>
     <Typography variant='caption' sx={{ color: 'text.secondary' }}>
       {label}
     </Typography>

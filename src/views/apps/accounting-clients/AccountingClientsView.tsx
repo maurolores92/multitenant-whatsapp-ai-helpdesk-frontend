@@ -50,7 +50,7 @@ const AccountingClientsView = () => {
 
   return (
     <Grid container spacing={6}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Card>
           <CardHeader
             title='Clientes Contadores'
@@ -76,41 +76,41 @@ const AccountingClientsView = () => {
           />
           <CardContent>
             <Grid container spacing={4}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <CustomTextField
                   fullWidth
                   value={list.search}
                   onChange={e => list.setSearch(e.target.value)}
                   placeholder='Buscar por nombre o teléfono...'
-                  InputProps={{
+                  slotProps={{ input: {
                     startAdornment: (
                       <InputAdornment position='start'>
                         <Icon icon='tabler:search' fontSize='1.125rem' />
                       </InputAdornment>
                     )
-                  }}
+                  } }}
                 />
               </Grid>
-              <Grid item xs={12} sm={3}>
+              <Grid size={{ xs: 12, sm: 3 }}>
                 <CustomTextField
                   select
                   fullWidth
                   value={list.status}
                   onChange={e => list.setStatus(e.target.value as StatusFilter)}
-                  SelectProps={{ displayEmpty: true }}
+                  slotProps={{ select: { displayEmpty: true } }}
                 >
                   <MenuItem value='ALL'>Estado: todos</MenuItem>
                   <MenuItem value='active'>Estado: activos</MenuItem>
                   <MenuItem value='inactive'>Estado: inactivos</MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid item xs={12} sm={3}>
+              <Grid size={{ xs: 12, sm: 3 }}>
                 <CustomTextField
                   select
                   fullWidth
                   value={list.replied}
                   onChange={e => list.setReplied(e.target.value as RepliedFilter)}
-                  SelectProps={{ displayEmpty: true }}
+                  slotProps={{ select: { displayEmpty: true } }}
                 >
                   <MenuItem value='ALL'>Respondió: todos</MenuItem>
                   <MenuItem value='yes'>Respondió: sí</MenuItem>

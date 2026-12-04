@@ -83,12 +83,12 @@ const ModuleAiView = ({ area, defaultModuleName }: Props) => {
 
   return (
     <Grid container spacing={6}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Button component={Link} href='/companies' size='small' startIcon={<Icon icon='tabler:arrow-left' />}>
           Volver a Módulos
         </Button>
       </Grid>
-      <Grid item xs={12} sx={{ pt: '12px !important' }}>
+      <Grid size={12} sx={{ mt: -3 }}>
         <Card>
           <CardHeader
             avatar={

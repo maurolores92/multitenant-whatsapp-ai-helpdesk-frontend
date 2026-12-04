@@ -215,7 +215,7 @@ const LoginPage = () => {
                       error={Boolean(errors.password)}
                       {...(errors.password && { helperText: errors.password.message })}
                       type={showPassword ? 'text' : 'password'}
-                      InputProps={{
+                      slotProps={{ input: {
                         endAdornment: (
                           <InputAdornment position='end'>
                             <IconButton
@@ -227,7 +227,7 @@ const LoginPage = () => {
                             </IconButton>
                           </InputAdornment>
                         )
-                      }}
+                      } }}
                     />
                   )}
                 />

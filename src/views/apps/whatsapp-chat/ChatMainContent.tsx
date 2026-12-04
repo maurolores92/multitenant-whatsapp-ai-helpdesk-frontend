@@ -131,7 +131,7 @@ const ChatMainContent = (props: Props) => {
           </Alert>
         )}
 
-        <Stack direction='row' spacing={2} alignItems='center'>
+        <Stack direction='row' spacing={2} sx={{ alignItems: 'center' }}>
           <CustomTextField
             fullWidth
             value={inputMessage}

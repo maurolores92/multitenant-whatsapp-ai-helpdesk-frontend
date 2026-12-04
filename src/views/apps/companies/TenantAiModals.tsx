@@ -124,7 +124,7 @@ export const AiRuleDialog = ({ open, tenantName, ruleForm, isSaving, onClose, on
               label='Prioridad (1 = Máxima)'
               value={ruleForm.priority}
               onChange={e => onChange({ ...ruleForm, priority: Number(e.target.value) })}
-              inputProps={{ min: 1, max: 100 }}
+              slotProps={{ htmlInput: { min: 1, max: 100 } }}
               helperText='Orden de lectura para la IA'
             />
           </Box>
