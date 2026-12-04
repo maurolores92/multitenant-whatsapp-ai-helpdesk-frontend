@@ -59,7 +59,7 @@ const IconButton = {
     styleOverrides: {
       root: ({ theme }: OwnerStateThemeType) => ({
         '&:hover': {
-          backgroundColor: `rgba(${theme.palette.customColors.main}, 0.08)`
+          backgroundColor: `rgba(${theme.palette.customColors.mainChannel}, 0.08)`
         }
       })
     }

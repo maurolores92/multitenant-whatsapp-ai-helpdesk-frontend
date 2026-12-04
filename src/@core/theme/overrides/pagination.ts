@@ -38,7 +38,7 @@ const Pagination = () => {
           height: 'auto'
         },
         outlined: ({ theme }: OwnerStateThemeType) => ({
-          borderColor: `rgba(${theme.palette.customColors.main}, 0.2)`
+          borderColor: `rgba(${theme.palette.customColors.mainChannel}, 0.2)`
         }),
         outlinedPrimary: ({ theme }: OwnerStateThemeType) => ({
           '&.Mui-selected': {

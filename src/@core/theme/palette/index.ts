@@ -21,10 +21,12 @@ const DefaultPalette = (mode: Palette['mode'], skin: Skin): Palette => {
   }
 
   return {
+    // Canales "r, g, b" para usar en rgba(). No pueden llamarse main/light/dark: MUI recorre la paleta y trata
+    // como color cualquier entrada con `main`, y al no ser un color válido rompe Alert, Switch e IconButton.
     customColors: {
-      dark: darkColor,
-      main: mainColor,
-      light: lightColor,
+      darkChannel: darkColor,
+      mainChannel: mainColor,
+      lightChannel: lightColor,
       lightPaperBg: whiteColor,
       darkPaperBg: darkPaperBgColor,
       bodyBg: mode === 'light' ? '#F4F6FA' : '#0F172A', // Same as palette.background.default but doesn't consider bordered skin
