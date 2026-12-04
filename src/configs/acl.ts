@@ -1,13 +1,14 @@
-import { AbilityBuilder, Ability } from '@casl/ability'
+import { AbilityBuilder, createMongoAbility, MongoAbility } from '@casl/ability'
 import { PERMISSIONS } from './permissions'
 import { resolveUserAreas } from './userAccess'
 
 export type Subjects = string
 export type Actions = 'manage' | 'create' | 'read' | 'update' | 'delete'
 
-export type AppAbility = Ability<[Actions, Subjects]> | undefined
+type AppMongoAbility = MongoAbility<[Actions, Subjects]>
 
-export const AppAbility = Ability as any
+export type AppAbility = AppMongoAbility | undefined
+
 export type ACLObj = {
   action: Actions
   subject: string
@@ -16,7 +17,7 @@ export type ACLObj = {
 const COMPANY_ROLES = ['ADMIN', 'OPERATOR']
 
 const defineRulesFor = (role: string, subject: string, permissions?: string[], areas?: string[]) => {
-  const { can, rules } = new AbilityBuilder(AppAbility)
+  const { can, rules } = new AbilityBuilder<AppMongoAbility>(createMongoAbility)
   const perms = Array.isArray(permissions) ? permissions : []
 
   if (role === 'SUPER_ADMIN') {
@@ -76,7 +77,7 @@ export const buildAbilityFor = (
   permissions?: string[],
   areas?: string[]
 ): AppAbility => {
-  return new AppAbility(defineRulesFor(role, subject, permissions, areas), {
+  return createMongoAbility<AppMongoAbility>(defineRulesFor(role, subject, permissions, areas), {
     // @ts-ignore
     detectSubjectType: object => object!.type
   })

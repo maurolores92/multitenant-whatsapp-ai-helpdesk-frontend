@@ -10,7 +10,8 @@ import { SidebarType } from './type'
 
 const Sidebar = (props: BoxProps & SidebarType) => {
   // ** Props
-  const { sx, show, direction, children, hideBackdrop, onOpen, onClose, backDropClick } = props
+  // React 19 ignora defaultProps en componentes función: los valores por defecto van en la desestructuración
+  const { sx, show, direction = 'left', children, hideBackdrop, onOpen, onClose, backDropClick } = props
 
   const handleBackdropClick = () => {
     if (backDropClick) {
@@ -59,7 +60,3 @@ const Sidebar = (props: BoxProps & SidebarType) => {
 }
 
 export default Sidebar
-
-Sidebar.defaultProps = {
-  direction: 'left'
-}

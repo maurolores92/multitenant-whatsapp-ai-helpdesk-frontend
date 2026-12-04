@@ -6,7 +6,8 @@ import { ThemeColor } from 'src/@core/layouts/types'
 import useBgColor, { UseBgColorType } from 'src/@core/hooks/useBgColor'
 
 const Avatar = forwardRef((props: CustomAvatarProps, ref: Ref<any>) => {
-  const { sx, src, skin, color } = props
+  // React 19 ignora defaultProps en componentes función: los valores por defecto van en la desestructuración
+  const { sx, src, skin = 'filled', color = 'primary' } = props
   const theme = useTheme()
   const bgColors: UseBgColorType = useBgColor()
 
@@ -38,10 +39,5 @@ const Avatar = forwardRef((props: CustomAvatarProps, ref: Ref<any>) => {
 
   return <MuiAvatar ref={ref} {...props} sx={!src && skin && color ? Object.assign(colors[color], sx) : sx} />
 })
-
-Avatar.defaultProps = {
-  skin: 'filled',
-  color: 'primary'
-}
 
 export default Avatar

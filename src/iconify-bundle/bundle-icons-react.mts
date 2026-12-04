@@ -1,6 +1,3 @@
-'use strict'
-Object.defineProperty(exports, '__esModule', { value: true })
-
 /**
  * This is an advanced example for creating icon bundles for Iconify SVG Framework.
  *
@@ -13,14 +10,56 @@ Object.defineProperty(exports, '__esModule', { value: true })
  * This example uses Iconify Tools to import and clean up icons.
  * For Iconify Tools documentation visit https://docs.iconify.design/tools/tools2/
  */
-const fs_1 = require('fs')
-const path_1 = require('path')
+import { promises as fs } from 'fs'
+import { createRequire } from 'module'
+import { dirname } from 'path'
 
 // Installation: npm install --save-dev @iconify/tools @iconify/utils @iconify/json @iconify/iconify
-const tools_1 = require('@iconify/tools')
-const utils_1 = require('@iconify/utils')
+import { importDirectory, cleanupSVG, parseColors, isEmptyColor, runSVGO } from '@iconify/tools'
+import { getIcons, stringToIcon, minifyIconSet } from '@iconify/utils'
+import type { IconifyJSON, IconifyMetaData } from '@iconify/types'
 
-const sources = {
+// @iconify/tools 5 solo se publica como ESM: el script es un módulo ES y resuelve los JSON con createRequire
+const require = createRequire(import.meta.url)
+
+/* eslint-disable */
+/**
+ * Script configuration
+ */
+interface BundleScriptCustomSVGConfig {
+  // Path to SVG files
+  dir: string
+
+  // True if icons should be treated as monotone: colors replaced with currentColor
+  monotone: boolean
+
+  // Icon set prefix
+  prefix: string
+}
+
+interface BundleScriptCustomJSONConfig {
+  // Path to JSON file
+  filename: string
+
+  // List of icons to import. If missing, all icons will be imported
+  icons?: string[]
+}
+
+interface BundleScriptConfig {
+  // Custom SVG to import and bundle
+  svg?: BundleScriptCustomSVGConfig[]
+
+  // Icons to bundled from @iconify/json packages
+  icons?: string[]
+
+  // List of JSON files to bundled
+  // Entry can be a string, pointing to filename or a BundleScriptCustomJSONConfig object (see type above)
+  // If entry is a string or object without 'icons' property, an entire JSON file will be bundled
+  json?: (string | BundleScriptCustomJSONConfig)[]
+}
+/* eslint-enable */
+
+const sources: BundleScriptConfig = {
   json: [
     // Iconify JSON file (@iconify/json is a package name, /json/ is directory where files are, then filename)
     require.resolve('@iconify/json/json/tabler.json'),
@@ -43,10 +82,11 @@ const sources = {
   ],
 
 /* 
-   icons: ['bx:basket', 'bi:airplane-engines', 'uit:adobe-alt', 'fa6-regular:comment', 'twemoji:auto-rickshaw'],
-*/
-  svg: [
+ 
+  icons: ['bx:basket', 'bi:airplane-engines', 'uit:adobe-alt', 'fa6-regular:comment', 'twemoji:auto-rickshaw'],
 
+ */
+  svg: [
     {
       dir: 'src/iconify-bundle/svg',
       monotone: false,
@@ -54,10 +94,10 @@ const sources = {
     }
 
     /* {
-          dir: 'src/iconify-bundle/emojis',
-          monotone: false,
-          prefix: 'emoji'
-        } */
+      dir: 'src/iconify-bundle/emojis',
+      monotone: false,
+      prefix: 'emoji'
+    } */
   ]
 }
 
@@ -70,15 +110,19 @@ const commonJS = false
 
 // File to save bundle to
 const target = 'src/iconify-bundle/icons-bundle-react.js'
+
+/**
+ * Do stuff!
+ */
 ;(async function () {
   let bundle = commonJS
     ? "const { addCollection } = require('" + component + "');\n\n"
     : "import { addCollection } from '" + component + "';\n\n"
 
   // Create directory for output if missing
-  const dir = (0, path_1.dirname)(target)
+  const dir = dirname(target)
   try {
-    await fs_1.promises.mkdir(dir, {
+    await fs.mkdir(dir, {
       recursive: true
     })
   } catch {
@@ -111,11 +155,11 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
 
       // Load icon set
       const filename = typeof item === 'string' ? item : item.filename
-      let content = JSON.parse(await fs_1.promises.readFile(filename, 'utf8'))
+      let content = JSON.parse(await fs.readFile(filename, 'utf8')) as IconifyJSON
 
       // Filter icons
       if (typeof item !== 'string' && item.icons?.length) {
-        const filteredContent = (0, utils_1.getIcons)(content, item.icons)
+        const filteredContent = getIcons(content, item.icons)
         if (!filteredContent) {
           throw new Error(`Cannot find required icons in ${filename}`)
         }
@@ -135,7 +179,7 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
       }
 
       // Minify data and add to bundle
-      ;(0, utils_1.minifyIconSet)(content)
+      minifyIconSet(content)
       bundle += 'addCollection(' + JSON.stringify(content) + ');\n'
       console.log(`Bundled icons from ${filename}`)
     }
@@ -149,7 +193,7 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
       const source = sources.svg[i]
 
       // Import icons
-      const iconSet = await (0, tools_1.importDirectory)(source.dir, {
+      const iconSet = await importDirectory(source.dir, {
         prefix: source.prefix
       })
 
@@ -171,20 +215,21 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
         // Clean up and optimise icons
         try {
           // Clean up icon code
-          await (0, tools_1.cleanupSVG)(svg)
+          await cleanupSVG(svg)
+
           if (source.monotone) {
             // Replace color with currentColor, add if missing
             // If icon is not monotone, remove this code
-            await (0, tools_1.parseColors)(svg, {
+            await parseColors(svg, {
               defaultColor: 'currentColor',
               callback: (attr, colorStr, color) => {
-                return !color || (0, tools_1.isEmptyColor)(color) ? colorStr : 'currentColor'
+                return !color || isEmptyColor(color) ? colorStr : 'currentColor'
               }
             })
           }
 
           // Optimise
-          await (0, tools_1.runSVGO)(svg)
+          await runSVGO(svg)
         } catch (err) {
           // Invalid icon
           console.error(`Error parsing ${name} from ${source.dir}:`, err)
@@ -205,7 +250,8 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
   }
 
   // Save to file
-  await fs_1.promises.writeFile(target, bundle, 'utf8')
+  await fs.writeFile(target, bundle, 'utf8')
+
   console.log(`Saved ${target} (${bundle.length} bytes)`)
 })().catch(err => {
   console.error(err)
@@ -214,8 +260,8 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
 /**
  * Remove metadata from icon set
  */
-function removeMetaData(iconSet) {
-  const props = ['info', 'chars', 'categories', 'themes', 'prefixes', 'suffixes']
+function removeMetaData(iconSet: IconifyJSON) {
+  const props: (keyof IconifyMetaData)[] = ['info', 'chars', 'categories', 'themes', 'prefixes', 'suffixes']
   props.forEach(prop => {
     delete iconSet[prop]
   })
@@ -224,15 +270,17 @@ function removeMetaData(iconSet) {
 /**
  * Sort icon names by prefix
  */
-function organizeIconsList(icons) {
-  const sorted = Object.create(null)
+function organizeIconsList(icons: string[]): Record<string, string[]> {
+  const sorted: Record<string, string[]> = Object.create(null)
   icons.forEach(icon => {
-    const item = (0, utils_1.stringToIcon)(icon)
+    const item = stringToIcon(icon)
     if (!item) {
       return
     }
+
     const prefix = item.prefix
     const prefixList = sorted[prefix] ? sorted[prefix] : (sorted[prefix] = [])
+
     const name = item.name
     if (prefixList.indexOf(name) === -1) {
       prefixList.push(name)

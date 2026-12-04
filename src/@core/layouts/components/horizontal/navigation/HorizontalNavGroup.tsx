@@ -18,7 +18,6 @@ import MuiListItem, { ListItemProps } from '@mui/material/ListItem'
 
 // ** Third Party Imports
 import clsx from 'clsx'
-import { usePopper } from 'react-popper'
 
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
@@ -32,8 +31,8 @@ import { Settings } from 'src/@core/context/settingsContext'
 
 // ** Custom Components Imports
 import HorizontalNavItems from './HorizontalNavItems'
+import { useNavMenuPopper } from './useNavMenuPopper'
 import UserIcon from 'src/layouts/components/UserIcon'
-import Translations from 'src/layouts/components/Translations'
 import CanViewNavGroup from 'src/layouts/components/acl/CanViewNavGroup'
 
 // ** Utils
@@ -102,31 +101,22 @@ const HorizontalNavGroup = (props: Props) => {
 
   // ** States
   const [menuOpen, setMenuOpen] = useState<boolean>(false)
-  const [popperElement, setPopperElement] = useState(null)
+  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null)
   const [anchorEl, setAnchorEl] = useState<Element | null>(null)
-  const [referenceElement, setReferenceElement] = useState(null)
+  const [referenceElement, setReferenceElement] = useState<HTMLElement | null>(null)
 
-  const { styles, attributes, update } = usePopper(referenceElement, popperElement, {
-    placement: hasParent ? popperPlacementSubMenu : popperPlacement,
-    modifiers: [
-      {
-        enabled: true,
-        name: 'offset',
-        options: {
-          offset: hasParent ? [-8, 19] : [popperOffsetHorizontal, -2]
-        }
-      },
-      {
-        enabled: true,
-        name: 'flip'
-      }
-    ]
-  })
+  const { styles, placement, update } = useNavMenuPopper(
+    referenceElement,
+    popperElement,
+    hasParent ? popperPlacementSubMenu : popperPlacement,
+    hasParent ? -8 : popperOffsetHorizontal,
+    hasParent ? 19 : -2
+  )
 
   const handleGroupOpen = (event: SyntheticEvent) => {
     setAnchorEl(event.currentTarget)
     setMenuOpen(true)
-    update?.()
+    update()
   }
 
   const handleGroupClose = () => {
@@ -155,23 +145,8 @@ const HorizontalNavGroup = (props: Props) => {
   const AnimationWrapper = horizontalMenuAnimation ? Fade : Fragment
 
   const childMenuGroupStyles = () => {
-    if (attributes && attributes.popper) {
-      if (direction === 'ltr') {
-        if (attributes.popper['data-popper-placement'] === 'right-start') {
-          return 'left'
-        }
-        if (attributes.popper['data-popper-placement'] === 'left-start') {
-          return 'right'
-        }
-      } else {
-        if (attributes.popper['data-popper-placement'] === 'right-start') {
-          return 'right'
-        }
-        if (attributes.popper['data-popper-placement'] === 'left-start') {
-          return 'left'
-        }
-      }
-    }
+    if (placement === 'right-start') return direction === 'ltr' ? 'left' : 'right'
+    if (placement === 'left-start') return direction === 'ltr' ? 'right' : 'left'
   }
 
   return (
@@ -234,7 +209,7 @@ const HorizontalNavGroup = (props: Props) => {
                     {...(menuTextTruncate && { noWrap: true })}
                     sx={{ color: menuOpen ? 'text.primary' : 'text.secondary' }}
                   >
-                    <Translations text={item.title} />
+                    {item.title}
                   </Typography>
                 </Box>
                 <Box
@@ -259,9 +234,8 @@ const HorizontalNavGroup = (props: Props) => {
             </ListItem>
             <AnimationWrapper {...(horizontalMenuAnimation && { in: menuOpen, timeout: { exit: 300, enter: 400 } })}>
               <Box
-                style={styles.popper}
+                style={styles}
                 ref={setPopperElement}
-                {...attributes.popper}
                 sx={{
                   zIndex: theme.zIndex.appBar,
                   ...(!horizontalMenuAnimation && { display: menuOpen ? 'block' : 'none' }),

@@ -1,18 +1,22 @@
 // @ts-check
-import { FlatCompat } from '@eslint/eslintrc'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
+import nextTypescript from 'eslint-config-next/typescript'
 import tseslint from 'typescript-eslint'
-
-// eslint-config-next 15 solo se publica en formato eslintrc: se carga con el adaptador oficial
-const compat = new FlatCompat({ baseDirectory: import.meta.dirname })
 
 export default tseslint.config(
   {
-    ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts']
+    // bundle-icons-react.mjs es la salida compilada de bundle-icons-react.mts
+    ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts', 'src/iconify-bundle/*.mjs']
   },
-  ...compat.extends('next/core-web-vitals'),
-  ...tseslint.configs.recommended,
+  ...nextCoreWebVitals,
+  ...nextTypescript,
   eslintConfigPrettier,
+  {
+    // El preset de Next deja activo su parser interno (con un typescript-eslint antiguo) en los .ts/.tsx
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    languageOptions: { parser: tseslint.parser }
+  },
   {
     settings: {
       'import/parsers': {
@@ -38,6 +42,11 @@ export default tseslint.config(
       // typescript-eslint 8 reemplazó ban-types: se mantiene permitido el tipo `{}`
       '@typescript-eslint/no-empty-object-type': 'off',
 
+      // Reglas del React Compiler (react-hooks 7): señalan patrones existentes (cargar datos en un efecto,
+      // mutar settings). No son errores sin el compilador; quedan visibles como advertencia hasta refactorizarlos.
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/immutability': 'warn',
+
       // add new line above comment
       'lines-around-comment': [
         'error',
@@ -56,12 +65,6 @@ export default tseslint.config(
 
       // add new line below import
       'import/newline-after-import': ['error', { count: 1 }]
-    }
-  },
-  {
-    files: ['src/iconify-bundle/*'],
-    rules: {
-      '@typescript-eslint/no-require-imports': 'off'
     }
   }
 )

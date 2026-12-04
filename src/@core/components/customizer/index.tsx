@@ -2,7 +2,7 @@
 import { useState } from 'react'
 
 // ** Third Party Components
-import PerfectScrollbar from 'react-perfect-scrollbar'
+import ScrollArea from 'src/@core/components/scroll-area'
 
 // ** MUI Imports
 import Radio from '@mui/material/Radio'
@@ -128,7 +128,7 @@ const Customizer = () => {
             <Icon icon='tabler:x' fontSize={20} />
           </IconButton>
         </Box>
-        <PerfectScrollbar options={{ wheelPropagation: false }}>
+        <ScrollArea>
           <CustomizerSpacing className='customizer-body'>
             <Typography
               component='p'
@@ -392,7 +392,7 @@ const Customizer = () => {
               />
             </Box>
           </CustomizerSpacing>
-        </PerfectScrollbar>
+        </ScrollArea>
       </Drawer>
     </div>
   )

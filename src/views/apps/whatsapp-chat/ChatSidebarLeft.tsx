@@ -12,10 +12,8 @@ import Typography from '@mui/material/Typography'
 import InputAdornment from '@mui/material/InputAdornment'
 import Tooltip from '@mui/material/Tooltip'
 
-// ** Third Party Components
-import PerfectScrollbar from 'react-perfect-scrollbar'
-
 // ** Custom Components
+import ScrollArea from 'src/@core/components/scroll-area'
 import Icon from 'src/@core/components/icon'
 import CustomAvatar from 'src/@core/components/mui/avatar'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -33,21 +31,12 @@ interface Props {
   onRefresh: () => void
   isRefreshing: boolean
   mdAbove: boolean
-  hidden: boolean
   leftSidebarOpen: boolean
   onToggleLeftSidebar: () => void
   sidebarWidth: number
   operatorName: string
   operatorInitials: string
   moduleSelector: ReactNode
-}
-
-const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
-  if (hidden) {
-    return <Box sx={{ height: '100%', overflow: 'auto' }}>{children}</Box>
-  }
-
-  return <PerfectScrollbar options={{ wheelPropagation: false }}>{children}</PerfectScrollbar>
 }
 
 const ChatSidebarLeft = (props: Props) => {
@@ -60,7 +49,6 @@ const ChatSidebarLeft = (props: Props) => {
     onRefresh,
     isRefreshing,
     mdAbove,
-    hidden,
     leftSidebarOpen,
     onToggleLeftSidebar,
     sidebarWidth,
@@ -172,7 +160,7 @@ const ChatSidebarLeft = (props: Props) => {
 
       {/* Conversations List */}
       <Box sx={{ flexGrow: 1, minHeight: 0 }}>
-        <ScrollWrapper hidden={hidden}>
+        <ScrollArea>
           <Box sx={{ p: theme => theme.spacing(4, 3) }}>
             <Typography variant='h6' sx={{ ml: 2, mb: 2.5, color: 'primary.main', fontWeight: 600 }}>
               Bandeja WhatsApp ({filtered.length})
@@ -199,7 +187,7 @@ const ChatSidebarLeft = (props: Props) => {
               )}
             </List>
           </Box>
-        </ScrollWrapper>
+        </ScrollArea>
       </Box>
     </Drawer>
   )

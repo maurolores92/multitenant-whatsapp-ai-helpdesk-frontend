@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, SyntheticEvent, Fragment, ReactNode } from 'react'
+import { useState, SyntheticEvent, Fragment } from 'react'
 
 // ** Next Import
 import Link from 'next/link'
@@ -12,16 +12,15 @@ import Divider from '@mui/material/Divider'
 import Tooltip from '@mui/material/Tooltip'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
-import { styled, Theme } from '@mui/material/styles'
-import useMediaQuery from '@mui/material/useMediaQuery'
+import { styled } from '@mui/material/styles'
 import MuiMenu, { MenuProps } from '@mui/material/Menu'
 import MuiMenuItem, { MenuItemProps } from '@mui/material/MenuItem'
 
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 
-// ** Third Party Components
-import PerfectScrollbarComponent from 'react-perfect-scrollbar'
+// ** Custom Components
+import ScrollArea from 'src/@core/components/scroll-area'
 
 // ** Type Imports
 import { Settings } from 'src/@core/context/settingsContext'
@@ -62,19 +61,6 @@ const MenuItem = styled(MuiMenuItem)<MenuItemProps>(({ theme }) => ({
   }
 }))
 
-// ** Styled PerfectScrollbar component
-const PerfectScrollbar = styled(PerfectScrollbarComponent)({
-  maxHeight: '30rem'
-})
-
-const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
-  if (hidden) {
-    return <Box sx={{ maxHeight: '30rem', overflowY: 'auto', overflowX: 'hidden' }}>{children}</Box>
-  } else {
-    return <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>{children}</PerfectScrollbar>
-  }
-}
-
 const ShortcutsDropdown = (props: Props) => {
   // ** Props
   const { shortcuts, settings } = props
@@ -83,7 +69,6 @@ const ShortcutsDropdown = (props: Props) => {
   const [anchorEl, setAnchorEl] = useState<(EventTarget & Element) | null>(null)
 
   // ** Hook
-  const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))
 
   // ** Vars
   const { direction } = settings
@@ -137,7 +122,7 @@ const ShortcutsDropdown = (props: Props) => {
           </Box>
         </MenuItem>
         <Divider sx={{ my: '0 !important' }} />
-        <ScrollWrapper hidden={hidden}>
+        <ScrollArea sx={{ maxHeight: '30rem' }}>
           <Grid
             container
             spacing={0}
@@ -180,7 +165,7 @@ const ShortcutsDropdown = (props: Props) => {
               </Grid>
             ))}
           </Grid>
-        </ScrollWrapper>
+        </ScrollArea>
       </Menu>
     </Fragment>
   )

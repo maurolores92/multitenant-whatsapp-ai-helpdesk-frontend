@@ -1,6 +1,3 @@
-// ** React Imports
-import { ReactNode } from 'react'
-
 // ** Next Imports
 import Link from 'next/link'
 
@@ -14,10 +11,8 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
 
-// ** Third Party Components
-import PerfectScrollbar from 'react-perfect-scrollbar'
-
 // ** Custom Components
+import ScrollArea from 'src/@core/components/scroll-area'
 import Icon from 'src/@core/components/icon'
 import Sidebar from 'src/@core/components/sidebar'
 import CustomChip from 'src/@core/components/mui/chip'
@@ -28,22 +23,13 @@ import { ConversationItem } from './types'
 interface Props {
   activeConv: ConversationItem | undefined
   open: boolean
-  hidden: boolean
   sidebarWidth: number
   onClose: () => void
   onOpenOrderModal: () => void
 }
 
-const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
-  if (hidden) {
-    return <Box sx={{ height: '100%', overflowY: 'auto', overflowX: 'hidden' }}>{children}</Box>
-  }
-
-  return <PerfectScrollbar options={{ wheelPropagation: false }}>{children}</PerfectScrollbar>
-}
-
 const ChatDetailsSidebar = (props: Props) => {
-  const { activeConv, open, hidden, sidebarWidth, onClose, onOpenOrderModal } = props
+  const { activeConv, open, sidebarWidth, onClose, onOpenOrderModal } = props
 
   return (
     <Sidebar
@@ -83,7 +69,7 @@ const ChatDetailsSidebar = (props: Props) => {
           </Box>
 
           <Box sx={{ flex: 1, overflow: 'hidden' }}>
-            <ScrollWrapper hidden={hidden}>
+            <ScrollArea>
               <Stack spacing={3} sx={{ p: 4 }}>
                 {/* Card 1: Ticket & Diagnóstico IA */}
                 <Card variant='outlined'>
@@ -243,7 +229,7 @@ const ChatDetailsSidebar = (props: Props) => {
                   </CardContent>
                 </Card>
               </Stack>
-            </ScrollWrapper>
+            </ScrollArea>
           </Box>
         </Box>
       ) : null}

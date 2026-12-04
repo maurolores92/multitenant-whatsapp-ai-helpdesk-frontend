@@ -32,7 +32,6 @@ import { NavGroup, LayoutProps } from 'src/@core/layouts/types'
 // ** Custom Components Imports
 import VerticalNavItems from './VerticalNavItems'
 import UserIcon from 'src/layouts/components/UserIcon'
-import Translations from 'src/layouts/components/Translations'
 import CanViewNavGroup from 'src/layouts/components/acl/CanViewNavGroup'
 
 interface Props {
@@ -241,7 +240,7 @@ const VerticalNavGroup = (props: Props) => {
                   noWrap: true
                 })}
               >
-                <Translations text={item.title} />
+                {item.title}
               </Typography>
               <Box
                 className='menu-item-meta'

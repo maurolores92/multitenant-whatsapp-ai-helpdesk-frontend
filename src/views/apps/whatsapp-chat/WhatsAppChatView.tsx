@@ -31,7 +31,6 @@ const WhatsAppChatView = () => {
   const { user } = useAuth()
   const { settings } = useSettings()
 
-  const hidden = useMediaQuery(theme.breakpoints.down('lg'))
   const smAbove = useMediaQuery(theme.breakpoints.up('sm'))
   const mdAbove = useMediaQuery(theme.breakpoints.up('md'))
   const sidebarWidth = smAbove ? 340 : 300
@@ -74,7 +73,6 @@ const WhatsAppChatView = () => {
         onRefresh={loadConversations}
         isRefreshing={isRefreshing}
         mdAbove={mdAbove}
-        hidden={hidden}
         leftSidebarOpen={leftSidebarOpen}
         onToggleLeftSidebar={toggleLeftSidebar}
         sidebarWidth={sidebarWidth}
@@ -107,7 +105,6 @@ const WhatsAppChatView = () => {
       <ChatDetailsSidebar
         activeConv={activeConv ?? undefined}
         open={rightSidebarOpen}
-        hidden={hidden}
         sidebarWidth={sidebarWidth}
         onClose={() => setRightSidebarOpen(false)}
         onOpenOrderModal={orderNotice.openDialog}

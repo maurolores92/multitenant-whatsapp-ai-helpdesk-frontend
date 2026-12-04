@@ -26,7 +26,6 @@ import { Settings } from 'src/@core/context/settingsContext'
 
 // ** Custom Components Imports
 import UserIcon from 'src/layouts/components/UserIcon'
-import Translations from 'src/layouts/components/Translations'
 import CanViewNavLink from 'src/layouts/components/acl/CanViewNavLink'
 
 // ** Util Imports
@@ -144,7 +143,7 @@ const HorizontalNavLink = (props: Props) => {
                 <UserIcon icon={icon} fontSize={icon === navSubItemIcon ? '0.625rem' : '1.375rem'} />
               </ListItemIcon>
               <Typography {...(menuTextTruncate && { noWrap: true })} sx={{ color: 'text.secondary' }}>
-                <Translations text={item.title} />
+                {item.title}
               </Typography>
             </Box>
             {item.badgeContent ? (

@@ -6,8 +6,7 @@ import Box from '@mui/material/Box'
 import Badge from '@mui/material/Badge'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
-import { styled, Theme } from '@mui/material/styles'
-import useMediaQuery from '@mui/material/useMediaQuery'
+import { styled } from '@mui/material/styles'
 import MuiMenu, { MenuProps } from '@mui/material/Menu'
 import MuiMenuItem, { MenuItemProps } from '@mui/material/MenuItem'
 import Typography, { TypographyProps } from '@mui/material/Typography'
@@ -15,8 +14,8 @@ import Typography, { TypographyProps } from '@mui/material/Typography'
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 
-// ** Third Party Components
-import PerfectScrollbarComponent from 'react-perfect-scrollbar'
+// ** Custom Components
+import ScrollArea from 'src/@core/components/scroll-area'
 
 // ** Type Imports
 import { ThemeColor } from 'src/@core/layouts/types'
@@ -88,11 +87,6 @@ const MenuItem = styled(MuiMenuItem)<MenuItemProps>(({ theme }) => ({
   }
 }))
 
-// ** Styled PerfectScrollbar component
-const PerfectScrollbar = styled(PerfectScrollbarComponent)({
-  maxHeight: 349
-})
-
 // ** Styled Avatar component
 const Avatar = styled(CustomAvatar)<CustomAvatarProps>({
   width: 38,
@@ -117,14 +111,6 @@ const MenuItemSubtitle = styled(Typography)<TypographyProps>({
   textOverflow: 'ellipsis'
 })
 
-const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
-  if (hidden) {
-    return <Box sx={{ maxHeight: 349, overflowY: 'auto', overflowX: 'hidden' }}>{children}</Box>
-  } else {
-    return <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>{children}</PerfectScrollbar>
-  }
-}
-
 const NotificationDropdown = (props: Props) => {
   // ** Props
   const { settings, notifications } = props
@@ -133,7 +119,6 @@ const NotificationDropdown = (props: Props) => {
   const [anchorEl, setAnchorEl] = useState<(EventTarget & Element) | null>(null)
 
   // ** Hook
-  const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))
 
   // ** Vars
   const { direction } = settings
@@ -199,7 +184,7 @@ const NotificationDropdown = (props: Props) => {
             <CustomChip skin='light' size='small' color='primary' label={`${notifications.length} New`} />
           </Box>
         </MenuItem>
-        <ScrollWrapper hidden={hidden}>
+        <ScrollArea sx={{ maxHeight: 349 }}>
           {notifications.map((notification: NotificationsType, index: number) => (
             <MenuItem key={index} disableRipple disableTouchRipple onClick={handleDropdownClose}>
               <Box sx={{ width: '100%', display: 'flex', alignItems: 'center' }}>
@@ -214,7 +199,7 @@ const NotificationDropdown = (props: Props) => {
               </Box>
             </MenuItem>
           ))}
-        </ScrollWrapper>
+        </ScrollArea>
         <MenuItem
           disableRipple
           disableTouchRipple

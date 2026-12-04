@@ -11,7 +11,6 @@ import { NavSectionTitle } from 'src/@core/layouts/types'
 import { Settings } from 'src/@core/context/settingsContext'
 
 // ** Custom Components Imports
-import Translations from 'src/layouts/components/Translations'
 import CanViewNavSectionTitle from 'src/layouts/components/acl/CanViewNavSectionTitle'
 
 interface Props {
@@ -60,7 +59,7 @@ const VerticalNavSectionTitle = (props: Props) => {
           <Icon icon='tabler:separator' />
         ) : (
           <Typography noWrap variant='caption' sx={{ textTransform: 'uppercase' }}>
-            <Translations text={item.sectionTitle} />
+            {item.sectionTitle}
           </Typography>
         )}
       </ListSubheader>
