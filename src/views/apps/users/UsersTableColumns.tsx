@@ -34,6 +34,7 @@ export const buildUserColumns = ({
     flex: 0.28,
     minWidth: 250,
     field: 'name',
+    display: 'flex',
     headerName: 'Usuario',
     renderCell: ({ row }: { row: UserItem }) => (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
@@ -60,6 +61,7 @@ export const buildUserColumns = ({
     flex: 0.18,
     minWidth: 160,
     field: 'role',
+    display: 'flex',
     headerName: 'Rol',
     renderCell: ({ row }: { row: UserItem }) => {
       const meta = getRoleMeta(row.role)
@@ -86,6 +88,7 @@ export const buildUserColumns = ({
     minWidth: 210,
     sortable: false,
     field: 'areas',
+    display: 'flex',
     headerName: 'Módulos',
     renderCell: ({ row }: { row: UserItem }) => (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
@@ -99,6 +102,7 @@ export const buildUserColumns = ({
     flex: 0.14,
     minWidth: 110,
     field: 'isActive',
+    display: 'flex',
     headerName: 'Estado',
     renderCell: ({ row }: { row: UserItem }) => (
       <CustomChip
@@ -114,6 +118,7 @@ export const buildUserColumns = ({
     flex: 0.16,
     minWidth: 130,
     field: 'createdAt',
+    display: 'flex',
     headerName: 'Fecha Alta',
     renderCell: ({ row }: { row: UserItem }) => (
       <Typography variant='body2' sx={{ color: 'text.secondary' }}>
@@ -126,6 +131,7 @@ export const buildUserColumns = ({
     minWidth: 160,
     sortable: false,
     field: 'actions',
+    display: 'flex',
     headerName: 'Acciones',
     renderCell: ({ row }: { row: UserItem }) => {
       const isMe = sessionUserId === row.id

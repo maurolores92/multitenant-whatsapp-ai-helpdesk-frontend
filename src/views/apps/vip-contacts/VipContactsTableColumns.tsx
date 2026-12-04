@@ -32,6 +32,7 @@ export const buildVipContactColumns = ({ onToggleStatus, onEdit, onDelete }: Col
     flex: 0.3,
     minWidth: 200,
     field: 'name',
+    display: 'flex',
     headerName: 'Nombre',
     renderCell: ({ row }: { row: VipContactItem }) => (
       <Typography noWrap variant='body2' sx={{ fontWeight: 600, ...(!row.isActive && { color: 'text.disabled' }) }}>
@@ -44,6 +45,7 @@ export const buildVipContactColumns = ({ onToggleStatus, onEdit, onDelete }: Col
     flex: 0.15,
     minWidth: 130,
     field: 'createdAt',
+    display: 'flex',
     headerName: 'Fecha de alta',
     headerAlign: 'center',
     align: 'center',
@@ -54,6 +56,7 @@ export const buildVipContactColumns = ({ onToggleStatus, onEdit, onDelete }: Col
     minWidth: 140,
     sortable: false,
     field: 'isActive',
+    display: 'flex',
     headerAlign: 'center',
     align: 'center',
     headerName: 'Estado',
@@ -78,6 +81,7 @@ export const buildVipContactColumns = ({ onToggleStatus, onEdit, onDelete }: Col
     minWidth: 100,
     sortable: false,
     field: 'actions',
+    display: 'flex',
     headerAlign: 'center',
     align: 'center',
     headerName: 'Acciones',
