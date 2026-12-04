@@ -50,25 +50,24 @@
     "yup": "1.7.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "3.3.7",
     "@iconify/iconify": "3.1.0",
     "@iconify/json": "2.2.58",
     "@iconify/tools": "2.2.6",
     "@iconify/types": "2.0.0",
     "@iconify/utils": "2.1.5",
-    "@types/node": "18.16.3",
+    "@types/node": "26.6.11",
     "@types/nprogress": "0.2.3",
     "@types/prismjs": "1.26.6",
     "@types/react": "18.2.0",
-    "@typescript-eslint/eslint-plugin": "5.55.0",
-    "@typescript-eslint/parser": "5.55.0",
-    "eslint": "8.57.1",
+    "eslint": "9.39.5",
     "eslint-config-next": "15.5.29",
-    "eslint-config-prettier": "8.7.0",
-    "eslint-import-resolver-alias": "1.1.2",
-    "eslint-import-resolver-typescript": "3.5.3",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-import": "2.32.0",
-    "prettier": "2.8.4",
-    "typescript": "5.0.4"
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   },
   "resolutions": {
     "minipass": "5.0.0",

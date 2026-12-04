@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "rootDir": "src",
     "target": "es6",
     "lib": [
@@ -19,11 +18,15 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",
-    "incremental": true
+    "incremental": true,
+    "paths": {
+      "src/*": ["./src/*"]
+    }
   },
   "include": [
     "src",
-    "declaration.d.ts"
+    "next.d.ts",
+    "css-imports.d.ts"
   ],
   "exclude": [
     "node_modules"

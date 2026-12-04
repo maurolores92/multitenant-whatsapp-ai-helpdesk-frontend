@@ -126,7 +126,7 @@ const HorizontalNavGroup = (props: Props) => {
   const handleGroupOpen = (event: SyntheticEvent) => {
     setAnchorEl(event.currentTarget)
     setMenuOpen(true)
-    update ? update() : null
+    update?.()
   }
 
   const handleGroupClose = () => {
@@ -144,7 +144,6 @@ const HorizontalNavGroup = (props: Props) => {
 
   useEffect(() => {
     handleGroupClose()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.asPath])
 
   const icon = item.icon ? item.icon : navSubItemIcon

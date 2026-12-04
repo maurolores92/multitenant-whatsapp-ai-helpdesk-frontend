@@ -4,8 +4,6 @@ import { getInitials } from 'src/@core/utils/get-initials'
 // ** Types
 import { ChatMessage, ConversationItem, MessageStatusEvent } from './types'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 const SENDER_LABELS: Record<string, string> = {
   BOT: 'Asistente IA Oficial',
   SYSTEM: 'Sistema'

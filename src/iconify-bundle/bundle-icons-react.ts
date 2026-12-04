@@ -121,7 +121,7 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
     await fs.mkdir(dir, {
       recursive: true
     })
-  } catch (err) {
+  } catch {
     //
   }
 

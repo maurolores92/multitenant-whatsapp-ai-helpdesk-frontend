@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 import authConfig from 'src/configs/auth'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 export interface UseSocketOptions {
   token?: string
   onNewMessage?: (data: any) => void

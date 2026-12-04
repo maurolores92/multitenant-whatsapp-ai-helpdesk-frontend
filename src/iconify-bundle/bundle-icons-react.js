@@ -19,7 +19,7 @@ const path_1 = require('path')
 // Installation: npm install --save-dev @iconify/tools @iconify/utils @iconify/json @iconify/iconify
 const tools_1 = require('@iconify/tools')
 const utils_1 = require('@iconify/utils')
-/* eslint-enable */
+
 const sources = {
   json: [
     // Iconify JSON file (@iconify/json is a package name, /json/ is directory where files are, then filename)
@@ -81,7 +81,7 @@ const target = 'src/iconify-bundle/icons-bundle-react.js'
     await fs_1.promises.mkdir(dir, {
       recursive: true
     })
-  } catch (err) {
+  } catch {
     //
   }
 
