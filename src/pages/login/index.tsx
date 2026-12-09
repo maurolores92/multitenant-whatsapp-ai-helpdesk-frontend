@@ -1,6 +1,9 @@
 // ** React Imports
 import { useState, ReactNode } from 'react'
 
+// ** Next Imports
+import Link from 'next/link'
+
 // ** MUI Components
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
@@ -256,6 +259,17 @@ const LoginPage = () => {
                 <Icon icon='tabler:shield-check' fontSize='1.125rem' color={theme.palette.success.main} />
                 <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                   Autenticación JWT con RBAC y Aislamiento Multi-Tenant
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+                <Typography
+                  component={Link}
+                  href='/privacy-policy'
+                  variant='caption'
+                  sx={{ color: 'text.secondary', textDecoration: 'underline', '&:hover': { color: 'primary.main' } }}
+                >
+                  Política de Privacidad y Términos de Uso
                 </Typography>
               </Box>
             </form>

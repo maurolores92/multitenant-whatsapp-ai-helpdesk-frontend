@@ -14,7 +14,7 @@ export const formatChatTime = (value?: string | Date) =>
 
 const resolveSenderName = (m: any, fallbackCustomerName: string) => {
   if (SENDER_LABELS[m.senderType]) return SENDER_LABELS[m.senderType]
-  if (m.senderType === 'AGENT') return m.senderUser?.name || 'Operador'
+  if (m.senderType === 'AGENT') return m.senderUser?.name || 'WhatsApp Business (Celular)'
 
   return fallbackCustomerName
 }

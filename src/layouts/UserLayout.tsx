@@ -19,6 +19,7 @@ import HorizontalNavItems from 'src/navigation/horizontal'
 // import ServerSideHorizontalNavItems from './components/horizontal/ServerSideNavItems'
 
 import VerticalAppBarContent from './components/vertical/AppBarContent'
+import NavPrivacyLink from './components/vertical/NavPrivacyLink'
 import HorizontalAppBarContent from './components/horizontal/AppBarContent'
 
 // ** Hook Import
@@ -59,7 +60,17 @@ const UserLayout = ({ children, contentHeightFixed }: Props) => {
       contentHeightFixed={contentHeightFixed}
       verticalLayoutProps={{
         navMenu: {
-          navItems: VerticalNavItems()
+          navItems: VerticalNavItems(),
+          afterContent: props => (
+            <NavPrivacyLink
+              navHover={props.navHover}
+              settings={props.settings}
+              navVisible={props.navVisible}
+              collapsedNavWidth={props.collapsedNavWidth}
+              navigationBorderWidth={props.navigationBorderWidth}
+              toggleNavVisibility={props.toggleNavVisibility}
+            />
+          )
 
           // Uncomment the below line when using server-side menu in vertical layout and comment the above line
           // navItems: verticalMenuItems
