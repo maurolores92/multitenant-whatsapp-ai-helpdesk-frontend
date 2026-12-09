@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react'
 // ** MUI Imports
 import Box from '@mui/material/Box'
 import Alert from '@mui/material/Alert'
+import Divider from '@mui/material/Divider'
 import Paper from '@mui/material/Paper'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -21,6 +22,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 // ** API & Types
 import api from 'src/configs/api'
 import { WhatsAppAgentItem } from './types'
+import { useMetaEmbeddedSignup } from './useMetaEmbeddedSignup'
 
 interface Props {
   module: WhatsAppAgentItem
@@ -37,6 +39,19 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
   })
   const [showToken, setShowToken] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+
+  const { config: signupConfig, isLoadingConfig, isLinking, launchSignup } = useMetaEmbeddedSignup(
+    module.id,
+    async updated => {
+      setForm({
+        whatsappPhoneNumberId: updated.whatsappPhoneNumberId || '',
+        whatsappWabaId: updated.whatsappWabaId || '',
+        whatsappAccessToken: '',
+        whatsappPhone: updated.whatsappPhone || ''
+      })
+      await onSaved()
+    }
+  )
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -66,6 +81,42 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
 
   return (
     <Box component='form' onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Paper variant='outlined' sx={{ p: 3 }}>
+        <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 1 }}>
+          Vincular WhatsApp Business por QR (Coexistencia)
+        </Typography>
+        <Typography variant='caption' sx={{ display: 'block', color: 'text.secondary', mb: 2 }}>
+          Conectá el número de WhatsApp Business de tu celular escaneando el código QR oficial de Meta para usarlo en
+          simultáneo desde el teléfono y este CRM.
+        </Typography>
+
+        {!isLoadingConfig && signupConfig && !signupConfig.isSecretConfigured && (
+          <Alert severity='warning' sx={{ mb: 2 }}>
+            <Typography variant='caption'>
+              Falta configurar <strong>META_APP_SECRET</strong> en las variables de entorno del backend (Coolify) antes de
+              escanear el QR.
+            </Typography>
+          </Alert>
+        )}
+
+        <Button
+          type='button'
+          variant='contained'
+          color='primary'
+          disabled={isLoadingConfig || isLinking || !signupConfig?.appId || !signupConfig?.configId}
+          startIcon={isLinking ? <CircularProgress size={18} color='inherit' /> : <Icon icon='tabler:qrcode' />}
+          onClick={launchSignup}
+        >
+          {isLinking ? 'Esperando autorización de Meta...' : 'Vincular con QR (Coexistencia Meta)'}
+        </Button>
+      </Paper>
+
+      <Divider>
+        <Typography variant='caption' sx={{ color: 'text.disabled' }}>
+          O configuración manual
+        </Typography>
+      </Divider>
+
       <Alert severity='info'>
         <Typography variant='caption'>
           Los mensajes que lleguen a este Phone Number ID se enrutan a este módulo y a su IA.
