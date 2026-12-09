@@ -168,10 +168,19 @@ export const useMetaEmbeddedSignup = (
           // Dar un breve margen si el evento postMessage llega milisegundos después de FB.login
           await Promise.race([sessionReady, new Promise(resolve => setTimeout(resolve, 1500))])
 
+          const redirectUriCandidates = Array.from(
+            new Set([
+              `${window.location.origin}${window.location.pathname}`,
+              `${window.location.origin}/`,
+              window.location.origin
+            ])
+          )
+
           const res = await api.post(`/agents/${agentId}/whatsapp-embedded-signup`, {
             code,
             wabaId: sessionState.wabaId,
-            phoneNumberId: sessionState.phoneNumberId
+            phoneNumberId: sessionState.phoneNumberId,
+            redirectUriCandidates
           })
 
           await onSuccess(res.data)
