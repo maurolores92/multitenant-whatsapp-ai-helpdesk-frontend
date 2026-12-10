@@ -1,10 +1,10 @@
 # ============================================================
-# HelpDesk IA - Frontend (Next.js 14 + Vuexy)
+# HelpDesk IA - Frontend (Next.js 16 + Vuexy)
 # ============================================================
 
 FROM node:26-slim AS builder
 
-RUN npm install -g pnpm@11.25.0
+RUN npm install -g pnpm@12.28.0
 
 WORKDIR /app
 
@@ -29,7 +29,7 @@ RUN pnpm build
 # ------------------------------------------------------------
 FROM node:26-slim AS runner
 
-RUN npm install -g pnpm@11.25.0
+RUN npm install -g pnpm@12.28.0
 
 WORKDIR /app
 

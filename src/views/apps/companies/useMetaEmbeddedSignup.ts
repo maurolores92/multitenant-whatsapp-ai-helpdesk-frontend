@@ -44,7 +44,7 @@ const loadFacebookSdk = (appId: string, apiVersion: string): Promise<NonNullable
         appId,
         autoLogAppEvents: true,
         xfbml: true,
-        version: apiVersion || 'v21.0'
+        version: apiVersion || 'v27.0'
       })
       resolve(window.FB)
     }
