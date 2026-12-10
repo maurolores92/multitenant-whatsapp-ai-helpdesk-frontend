@@ -1,6 +1,5 @@
 // ** MUI Imports
 import Box from '@mui/material/Box'
-import Switch from '@mui/material/Switch'
 import Tooltip from '@mui/material/Tooltip'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
@@ -10,11 +9,13 @@ import { GridColDef } from '@mui/x-data-grid'
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
 
-// ** Types
+// ** Subcomponents & Types
+import AccountingClientSendStatusCell from './AccountingClientSendStatusCell'
 import { AccountingClientItem } from './types'
 
 interface ColumnHandlers {
   onToggleStatus: (client: AccountingClientItem) => void
+  onToggleOptOut: (client: AccountingClientItem) => void
   onEdit: (client: AccountingClientItem) => void
   onDelete: (client: AccountingClientItem) => void
 }
@@ -39,7 +40,12 @@ const DateCell = ({ value }: { value?: string | null }) => (
 )
 
 /** Columnas del listado de Clientes Contadores. */
-export const buildAccountingClientColumns = ({ onToggleStatus, onEdit, onDelete }: ColumnHandlers): GridColDef[] => [
+export const buildAccountingClientColumns = ({
+  onToggleStatus,
+  onToggleOptOut,
+  onEdit,
+  onDelete
+}: ColumnHandlers): GridColDef[] => [
   {
     flex: 0.22,
     minWidth: 200,
@@ -47,7 +53,11 @@ export const buildAccountingClientColumns = ({ onToggleStatus, onEdit, onDelete 
     display: 'flex',
     headerName: 'Cliente',
     renderCell: ({ row }: { row: AccountingClientItem }) => (
-      <Typography noWrap variant='body2' sx={{ fontWeight: 600, ...(!row.isActive && { color: 'text.disabled' }) }}>
+      <Typography
+        noWrap
+        variant='body2'
+        sx={{ fontWeight: 600, ...((!row.isActive || row.optedOutAt) && { color: 'text.disabled' }) }}
+      >
         {row.name}
       </Typography>
     )
@@ -95,7 +105,7 @@ export const buildAccountingClientColumns = ({ onToggleStatus, onEdit, onDelete 
   },
   {
     flex: 0.09,
-    minWidth: 120,
+    minWidth: 130,
     sortable: false,
     field: 'isActive',
     display: 'flex',
@@ -103,19 +113,12 @@ export const buildAccountingClientColumns = ({ onToggleStatus, onEdit, onDelete 
     align: 'center',
     headerName: 'Envíos',
     renderCell: ({ row }: { row: AccountingClientItem }) => (
-      <Tooltip title={row.isActive ? 'Desactivar: la IA no le escribirá' : 'Habilitar envíos'}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Switch size='small' checked={row.isActive} onChange={() => onToggleStatus(row)} />
-          <Typography variant='caption' sx={{ color: row.isActive ? 'success.main' : 'text.disabled' }}>
-            {row.isActive ? 'Activo' : 'Inactivo'}
-          </Typography>
-        </Box>
-      </Tooltip>
+      <AccountingClientSendStatusCell client={row} onToggleStatus={onToggleStatus} />
     )
   },
   {
-    flex: 0.08,
-    minWidth: 100,
+    flex: 0.1,
+    minWidth: 130,
     sortable: false,
     field: 'actions',
     display: 'flex',
@@ -124,6 +127,11 @@ export const buildAccountingClientColumns = ({ onToggleStatus, onEdit, onDelete 
     headerName: 'Acciones',
     renderCell: ({ row }: { row: AccountingClientItem }) => (
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+        <Tooltip title={row.optedOutAt ? 'Dar de alta' : 'Dar de baja (el cliente pidió no recibir mensajes)'}>
+          <IconButton size='small' onClick={() => onToggleOptOut(row)}>
+            <Icon icon={row.optedOutAt ? 'tabler:bell-check' : 'tabler:bell-off'} fontSize='1.25rem' />
+          </IconButton>
+        </Tooltip>
         <Tooltip title='Editar'>
           <IconButton size='small' onClick={() => onEdit(row)}>
             <Icon icon='tabler:edit' fontSize='1.25rem' />

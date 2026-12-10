@@ -9,12 +9,16 @@ export interface AccountingClientItem {
   hasReplied: boolean
   lastAiMessageAt?: string | null
   lastReplyAt?: string | null
+
+  /** Pidió la baja: no recibe recordatorios hasta darse de alta */
+  optedOutAt?: string | null
+  optOutOrigin?: 'WHATSAPP' | 'OPERATOR' | null
   createdAt: string
 }
 
 export type RepliedFilter = 'ALL' | 'yes' | 'no'
 
-export type StatusFilter = 'ALL' | 'active' | 'inactive'
+export type StatusFilter = 'ALL' | 'active' | 'inactive' | 'opted_out'
 
 export interface AccountingClientFormValues {
   name: string

@@ -28,7 +28,7 @@ const AccountingMetrics = ({ campaign, chats }: Props) => {
         key='pending'
         title='Sin respuesta'
         value={clients.pending}
-        caption={`${clients.inactive} clientes desactivados no reciben mensajes`}
+        caption={`No reciben mensajes: ${clients.inactive} desactivados · ${clients.optedOut ?? 0} dados de baja`}
         icon='tabler:clock-hour-4'
         color='warning'
       />,

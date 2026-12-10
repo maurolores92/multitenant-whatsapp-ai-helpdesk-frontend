@@ -31,6 +31,9 @@ export interface AccountingDashboardSummary {
     clients: {
       active: number
       inactive: number
+
+      /** Pidieron la baja: no reciben recordatorios */
+      optedOut: number
       replied: number
 
       /** Respondieron por WhatsApp y lo registró el sistema */

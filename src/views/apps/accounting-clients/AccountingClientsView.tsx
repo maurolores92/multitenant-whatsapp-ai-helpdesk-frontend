@@ -19,9 +19,11 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** Hooks & Subcomponents
 import { useAccountingClients } from './useAccountingClients'
+import { useAccountingClientOptOut } from './useAccountingClientOptOut'
 import { buildAccountingClientColumns } from './AccountingClientsTableColumns'
 import AccountingClientFormDialog from './AccountingClientFormDialog'
 import DeleteAccountingClientDialog from './DeleteAccountingClientDialog'
+import AccountingClientOptOutDialog from './AccountingClientOptOutDialog'
 import ImportAccountingClientsDialog from './ImportAccountingClientsDialog'
 import { AccountingClientItem, RepliedFilter, StatusFilter } from './types'
 
@@ -35,12 +37,15 @@ const AccountingClientsView = () => {
     client: null
   })
   const [clientToDelete, setClientToDelete] = useState<AccountingClientItem | null>(null)
+  const [clientToToggleOptOut, setClientToToggleOptOut] = useState<AccountingClientItem | null>(null)
+  const { toggleOptOut } = useAccountingClientOptOut(list.loadClients)
   const [isImportOpen, setIsImportOpen] = useState(false)
 
   const columns = useMemo(
     () =>
       buildAccountingClientColumns({
         onToggleStatus: list.toggleStatus,
+        onToggleOptOut: setClientToToggleOptOut,
         onEdit: client => setFormState({ open: true, client }),
         onDelete: setClientToDelete
       }),
@@ -102,6 +107,7 @@ const AccountingClientsView = () => {
                   <MenuItem value='ALL'>Estado: todos</MenuItem>
                   <MenuItem value='active'>Estado: activos</MenuItem>
                   <MenuItem value='inactive'>Estado: inactivos</MenuItem>
+                  <MenuItem value='opted_out'>Estado: dados de baja</MenuItem>
                 </CustomTextField>
               </Grid>
               <Grid size={{ xs: 12, sm: 3 }}>
@@ -153,6 +159,11 @@ const AccountingClientsView = () => {
         client={clientToDelete}
         onClose={() => setClientToDelete(null)}
         onConfirm={list.deleteClient}
+      />
+      <AccountingClientOptOutDialog
+        client={clientToToggleOptOut}
+        onClose={() => setClientToToggleOptOut(null)}
+        onConfirm={toggleOptOut}
       />
     </Grid>
   )
