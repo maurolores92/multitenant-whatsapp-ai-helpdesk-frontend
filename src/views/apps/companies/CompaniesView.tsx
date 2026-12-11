@@ -27,11 +27,12 @@ import CreateModuleDialog from './CreateModuleDialog'
 /**
  * Configuración > Módulos. Cada módulo (Soporte Técnico, Contadores...) es una línea de
  * WhatsApp con su propia IA. Reutiliza la ruta /companies del antiguo modo empresa.
- * Cada usuario ve sus módulos; la configuración de cada uno es exclusiva del superadmin.
+ * Cada usuario ve sus módulos. La configuración es del superadmin, salvo la línea de WhatsApp,
+ * que también puede configurar quien tenga el permiso "Configurar WhatsApp de sus módulos".
  */
 const CompaniesView = () => {
   const { tenant, modules, isLoading, loadModules, createModule } = useModules()
-  const { canConfigure, showStats, canOpenAi } = useModuleAccess()
+  const { canConfigure, canConfigureWhatsApp, showStats, canOpenAi } = useModuleAccess()
   const [active, setActive] = useState<{ action: ModuleDialogAction; module: WhatsAppAgentItem } | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const router = useRouter()
@@ -73,6 +74,7 @@ const CompaniesView = () => {
             modules={modules}
             isLoading={isLoading}
             canConfigure={canConfigure}
+            canConfigureWhatsApp={canConfigureWhatsApp}
             showStats={showStats}
             canOpenAi={canOpenAi}
             onAction={handleAction}
@@ -80,11 +82,11 @@ const CompaniesView = () => {
         </Card>
       </Grid>
 
+      {canConfigureWhatsApp && (
+        <ModuleActionDialog active={active} tenant={tenant} onClose={() => setActive(null)} onRefresh={loadModules} />
+      )}
       {canConfigure && (
-        <>
-          <ModuleActionDialog active={active} tenant={tenant} onClose={() => setActive(null)} onRefresh={loadModules} />
-          <CreateModuleDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={createModule} />
-        </>
+        <CreateModuleDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={createModule} />
       )}
     </Grid>
   )

@@ -18,7 +18,7 @@ interface Props {
 
 const ADMIN_ITEMS = [
   { code: PERMISSIONS.MANAGE_USERS_ROLES, label: 'Administrar Usuarios y Permisos' },
-  { code: PERMISSIONS.MANAGE_WHATSAPP_CONFIG, label: 'Configurar WhatsApp y ERP' },
+  { code: PERMISSIONS.MANAGE_WHATSAPP_CONFIG, label: 'Configurar WhatsApp de sus módulos' },
   { code: PERMISSIONS.VIEW_AUDIT_LOGS, label: 'Ver Auditoría' }
 ]
 

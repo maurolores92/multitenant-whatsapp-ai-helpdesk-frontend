@@ -83,7 +83,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   MANAGE_EQUIPMENT: 'Gestionar Equipos',
   CREATE_TICKET: 'Crear Tickets',
   UPDATE_TICKET: 'Actualizar Tickets',
-  MANAGE_WHATSAPP_CONFIG: 'Configurar WhatsApp y ERP',
+  MANAGE_WHATSAPP_CONFIG: 'Configurar WhatsApp de sus módulos',
   MANAGE_USERS_ROLES: 'Administrar Usuarios y Permisos',
   VIEW_AUDIT_LOGS: 'Ver Auditoría'
 }

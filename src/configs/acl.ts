@@ -64,6 +64,9 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')
   }
 
+  // Configurar la línea de WhatsApp de sus módulos (el backend valida que el módulo sea suyo)
+  if (userAreas.length > 0 && perms.includes(PERMISSIONS.MANAGE_WHATSAPP_CONFIG)) can('manage', 'module-whatsapp')
+
   if (role === 'ADMIN' || perms.includes(PERMISSIONS.MANAGE_USERS_ROLES)) {
     can('manage', 'users')
   }

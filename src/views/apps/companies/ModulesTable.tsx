@@ -25,6 +25,7 @@ interface Props {
 
   /** Superadmin: acciones de configuración del módulo. */
   canConfigure: boolean
+  canConfigureWhatsApp: boolean
 
   /** Actividad y entrenamiento: el backend solo los envía a superadmin y admin. */
   showStats: boolean
@@ -60,7 +61,15 @@ const ModuleIdentity = ({ module }: { module: WhatsAppAgentItem }) => {
   )
 }
 
-const ModulesTable = ({ modules, isLoading, canConfigure, showStats, canOpenAi, onAction }: Props) => {
+const ModulesTable = ({
+  modules,
+  isLoading,
+  canConfigure,
+  canConfigureWhatsApp,
+  showStats,
+  canOpenAi,
+  onAction
+}: Props) => {
   const columnCount = showStats ? 5 : 3
 
   const renderBody = () => {
@@ -121,6 +130,7 @@ const ModulesTable = ({ modules, isLoading, canConfigure, showStats, canOpenAi, 
             <ModuleRowActions
               module={module}
               canConfigure={canConfigure}
+              canConfigureWhatsApp={canConfigureWhatsApp}
               canOpenAi={canOpenAi(module)}
               onAction={onAction}
             />

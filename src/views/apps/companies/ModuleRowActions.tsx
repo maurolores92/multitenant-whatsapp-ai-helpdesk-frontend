@@ -23,8 +23,8 @@ interface ActionDefinition {
   icon: string
   color: ButtonColor
 
-  /** Configuración del módulo: solo el superadministrador. */
-  requiresConfigure: boolean
+  /** Quién la ve: todos, quien configura WhatsApp de sus módulos, o solo el superadministrador. */
+  access: 'all' | 'whatsapp' | 'superadmin'
   isAvailable: (module: WhatsAppAgentItem) => boolean
 }
 
@@ -34,7 +34,7 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Agente IA',
     icon: 'tabler:robot',
     color: 'secondary',
-    requiresConfigure: false,
+    access: 'all',
     isAvailable: () => true
   },
   {
@@ -42,7 +42,7 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Configurar WhatsApp',
     icon: 'tabler:brand-whatsapp',
     color: 'success',
-    requiresConfigure: true,
+    access: 'whatsapp',
     isAvailable: () => true
   },
   {
@@ -50,7 +50,7 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Envíos programados',
     icon: 'tabler:calendar-time',
     color: 'info',
-    requiresConfigure: true,
+    access: 'superadmin',
     isAvailable: module => module.area === 'ACCOUNTING'
   },
   {
@@ -58,7 +58,7 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Clientes VIP (la IA no les responde)',
     icon: 'tabler:crown',
     color: 'primary',
-    requiresConfigure: true,
+    access: 'superadmin',
     isAvailable: module => module.area === 'TECHNICAL_SERVICE'
   },
   {
@@ -66,7 +66,7 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Sincronización HelpCopies ERP',
     icon: 'tabler:database-import',
     color: 'warning',
-    requiresConfigure: true,
+    access: 'superadmin',
     isAvailable: hasErpSync
   }
 ]
@@ -74,17 +74,19 @@ const ACTIONS: ActionDefinition[] = [
 interface Props {
   module: WhatsAppAgentItem
   canConfigure: boolean
+  canConfigureWhatsApp: boolean
   canOpenAi: boolean
   onAction: (action: ModuleAction, module: WhatsAppAgentItem) => void
 }
 
 /** Botones de la fila de un módulo, filtrados por área y por lo que el usuario puede hacer. */
-const ModuleRowActions = ({ module, canConfigure, canOpenAi, onAction }: Props) => {
+const ModuleRowActions = ({ module, canConfigure, canConfigureWhatsApp, canOpenAi, onAction }: Props) => {
   const visibleActions = ACTIONS.filter(definition => {
     if (!definition.isAvailable(module)) return false
     if (definition.action === 'ai') return canOpenAi
+    if (definition.access === 'whatsapp') return canConfigureWhatsApp
 
-    return canConfigure || !definition.requiresConfigure
+    return canConfigure || definition.access === 'all'
   })
 
   return (

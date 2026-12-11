@@ -13,6 +13,7 @@ import { MODULE_AI_ACCESS } from './moduleMeta'
 /**
  * Qué puede hacer el usuario en Configuración > Módulos:
  * - Superadmin: configurar y crear módulos (WhatsApp, ERP, envíos, Clientes VIP).
+ * - Con el permiso "Configurar WhatsApp de sus módulos": la línea de WhatsApp de los módulos que ve.
  * - Superadmin y Admin: ver la actividad y el entrenamiento (el backend solo les envía esos datos).
  * - Todos: abrir la IA de sus módulos si tienen el permiso de IA de ese módulo.
  */
@@ -21,6 +22,7 @@ export const useModuleAccess = () => {
   const ability = useContext(AbilityContext)
 
   const canConfigure = user?.role === 'SUPER_ADMIN'
+  const canConfigureWhatsApp = canConfigure || Boolean(ability?.can('manage', 'module-whatsapp'))
   const showStats = hasFullAreaAccess(user?.role)
 
   const canOpenAi = (module: WhatsAppAgentItem) => {
@@ -29,5 +31,5 @@ export const useModuleAccess = () => {
     return Boolean(access && ability?.can(access.action, access.subject))
   }
 
-  return { canConfigure, showStats, canOpenAi }
+  return { canConfigure, canConfigureWhatsApp, showStats, canOpenAi }
 }
