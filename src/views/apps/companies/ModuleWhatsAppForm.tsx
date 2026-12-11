@@ -76,8 +76,8 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
     }
   }
 
-  const webhookUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}/api/whatsapp/webhook` : '/api/whatsapp/webhook'
+  // El webhook lo recibe el backend (no el dominio del frontend)
+  const webhookUrl = `${api.defaults.baseURL}/whatsapp/webhook`
 
   return (
     <Box component='form' onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -192,7 +192,8 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
           <strong>Callback URL:</strong> <code>{webhookUrl}</code>
         </Typography>
         <Typography variant='caption' sx={{ display: 'block', color: 'text.secondary' }}>
-          <strong>Verify Token:</strong> <code>meta_webhook_verify_token_whatsapp_crm</code>
+          <strong>Verify Token:</strong> el valor de <code>META_WEBHOOK_VERIFY_TOKEN</code> configurado en el
+          servidor del backend
         </Typography>
       </Paper>
 
