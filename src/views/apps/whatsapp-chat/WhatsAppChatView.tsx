@@ -20,6 +20,8 @@ import { ServiceOrderDialog } from './ChatModals'
 import { useChatModules } from './useChatModules'
 import { useConversations } from './useConversations'
 import { useChatActions } from './useChatActions'
+import { useSupportGreeting } from './useSupportGreeting'
+import SupportGreetingDialog from './SupportGreetingDialog'
 import { useServiceOrderNotice } from './useServiceOrderNotice'
 
 /**
@@ -46,6 +48,8 @@ const WhatsAppChatView = () => {
     useConversations(chatModules.selectedModule?.area ?? null)
   const actions = useChatActions({ activeConv, setConversations, currentUser })
   const orderNotice = useServiceOrderNotice(activeConv)
+  const greeting = useSupportGreeting({ activeConv, setConversations, currentUser })
+  const canSendGreeting = chatModules.selectedModule?.area === 'TECHNICAL_SERVICE'
 
   const toggleLeftSidebar = () => setLeftSidebarOpen(!leftSidebarOpen)
 
@@ -95,6 +99,7 @@ const WhatsAppChatView = () => {
         inputMessage={actions.inputMessage}
         onInputChange={actions.setInputMessage}
         onSendMessage={actions.handleSendMessage}
+        onOpenGreeting={canSendGreeting ? greeting.openDialog : undefined}
         onTakeOver={actions.handleTakeOver}
         onReleaseToBot={actions.handleReleaseToBot}
         mdAbove={mdAbove}
@@ -108,6 +113,14 @@ const WhatsAppChatView = () => {
         sidebarWidth={sidebarWidth}
         onClose={() => setRightSidebarOpen(false)}
         onOpenOrderModal={orderNotice.openDialog}
+      />
+
+      <SupportGreetingDialog
+        open={greeting.open}
+        customerName={activeConv?.customer.name ?? ''}
+        isSending={greeting.isSending}
+        onClose={greeting.close}
+        onSubmit={greeting.submit}
       />
 
       <ServiceOrderDialog

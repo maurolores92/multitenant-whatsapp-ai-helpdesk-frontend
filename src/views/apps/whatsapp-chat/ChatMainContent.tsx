@@ -27,6 +27,9 @@ interface Props {
   inputMessage: string
   onInputChange: (val: string) => void
   onSendMessage: () => void
+
+  /** Solo Soporte Técnico: saludo por plantilla para retomar un chat con más de 24 h sin respuesta. */
+  onOpenGreeting?: () => void
   onTakeOver: () => void
   onReleaseToBot: () => void
   mdAbove: boolean
@@ -41,6 +44,7 @@ const ChatMainContent = (props: Props) => {
     inputMessage,
     onInputChange,
     onSendMessage,
+    onOpenGreeting,
     onTakeOver,
     onReleaseToBot,
     mdAbove,
@@ -124,6 +128,11 @@ const ChatMainContent = (props: Props) => {
           <Alert severity='info' sx={{ py: 0.5, mb: 2, fontSize: '0.78rem' }}>
             La IA está respondiendo automáticamente. Si escribes un mensaje, tomarás el control y pausarás al bot.
           </Alert>
+        ) : activeConv.status === 'WAITING_AGENT' ? (
+          <Alert severity='warning' sx={{ py: 0.5, mb: 2, fontSize: '0.78rem' }}>
+            El caso espera a un operador. Mientras nadie tome el chat, la IA habilitada puede seguir respondiendo. Si
+            escribes un mensaje, tomarás el control.
+          </Alert>
         ) : (
           <Alert severity='success' sx={{ py: 0.5, mb: 2, fontSize: '0.78rem' }}>
             Estás en control del chat. Tu mensaje se enviará por WhatsApp firmado a nombre de{' '}
@@ -143,6 +152,17 @@ const ChatMainContent = (props: Props) => {
                 : 'Escribe tu respuesta técnica oficial por WhatsApp...'
             }
           />
+          {onOpenGreeting && (
+            <Button
+              variant='tonal'
+              color='secondary'
+              onClick={onOpenGreeting}
+              title='Para retomar el contacto si el cliente no escribió en las últimas 24 h'
+              sx={{ px: 4, py: 2, flexShrink: 0 }}
+            >
+              Saludar
+            </Button>
+          )}
           <Button
             variant='contained'
             color='success'
