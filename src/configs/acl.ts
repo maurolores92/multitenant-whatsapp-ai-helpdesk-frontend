@@ -51,21 +51,25 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   const hasAccountingChats = hasAccountingModule && perms.includes(PERMISSIONS.ACCESS_ACCOUNTING_CHATS)
   if (hasTechnicalChats || hasAccountingChats) can('manage', 'chat')
 
-  // Contadores: listado de clientes e IA, cada uno con su permiso
-  if (hasAccountingModule && perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS)) can('manage', 'accounting-clients')
-  if (hasAccountingModule && perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_AI)) can('manage', 'accounting-ai')
+  // Contadores: clientes, IA, WhatsApp y envíos programados, cada uno con su permiso
+  if (hasAccountingModule) {
+    if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS)) can('manage', 'accounting-clients')
+    if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_AI)) can('manage', 'accounting-ai')
+    if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_WHATSAPP)) can('manage', 'accounting-whatsapp')
+    if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH)) can('manage', 'accounting-outreach')
+  }
 
-  // Tickets e IA de Soporte Técnico pertenecen solo al módulo de Soporte Técnico
+  // Soporte Técnico: tickets, IA, WhatsApp, ERP y Clientes VIP, cada uno con su permiso
   if (hasTechnicalModule) {
     const hasTickets =
       hasTechnicalChats || perms.includes(PERMISSIONS.CREATE_TICKET) || perms.includes(PERMISSIONS.UPDATE_TICKET)
 
     if (hasTickets) can('manage', 'tickets')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')
+    if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_WHATSAPP)) can('manage', 'technical-whatsapp')
+    if (perms.includes(PERMISSIONS.MANAGE_ERP_SYNC)) can('manage', 'erp-sync')
+    if (perms.includes(PERMISSIONS.MANAGE_VIP_CONTACTS)) can('manage', 'vip-contacts')
   }
-
-  // Configurar la línea de WhatsApp de sus módulos (el backend valida que el módulo sea suyo)
-  if (userAreas.length > 0 && perms.includes(PERMISSIONS.MANAGE_WHATSAPP_CONFIG)) can('manage', 'module-whatsapp')
 
   if (role === 'ADMIN' || perms.includes(PERMISSIONS.MANAGE_USERS_ROLES)) {
     can('manage', 'users')

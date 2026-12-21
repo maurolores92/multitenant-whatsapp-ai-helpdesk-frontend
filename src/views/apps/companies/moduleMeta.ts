@@ -32,3 +32,10 @@ export const MODULE_AI_ACCESS: Partial<Record<AgentArea, { path: string; action:
   TECHNICAL_SERVICE: { path: '/technical-ai', action: 'read', subject: 'technical-ai' },
   ACCOUNTING: { path: '/accounting-ai', action: 'manage', subject: 'accounting-ai' }
 }
+
+/** Regla CASL que habilita "Configurar WhatsApp" en cada módulo. */
+export const MODULE_WHATSAPP_SUBJECT: Partial<Record<AgentArea, string>> = {
+  TECHNICAL_SERVICE: 'technical-whatsapp',
+  ACCOUNTING: 'accounting-whatsapp',
+  GENERAL: 'companies'
+}

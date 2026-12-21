@@ -22,9 +22,6 @@ interface ActionDefinition {
   label: string
   icon: string
   color: ButtonColor
-
-  /** Quién la ve: todos, quien configura WhatsApp de sus módulos, o solo el superadministrador. */
-  access: 'all' | 'whatsapp' | 'superadmin'
   isAvailable: (module: WhatsAppAgentItem) => boolean
 }
 
@@ -34,7 +31,6 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Agente IA',
     icon: 'tabler:robot',
     color: 'secondary',
-    access: 'all',
     isAvailable: () => true
   },
   {
@@ -42,7 +38,6 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Configurar WhatsApp',
     icon: 'tabler:brand-whatsapp',
     color: 'success',
-    access: 'whatsapp',
     isAvailable: () => true
   },
   {
@@ -50,7 +45,6 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Envíos programados',
     icon: 'tabler:calendar-time',
     color: 'info',
-    access: 'superadmin',
     isAvailable: module => module.area === 'ACCOUNTING'
   },
   {
@@ -58,7 +52,6 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Clientes VIP (la IA no les responde)',
     icon: 'tabler:crown',
     color: 'primary',
-    access: 'superadmin',
     isAvailable: module => module.area === 'TECHNICAL_SERVICE'
   },
   {
@@ -66,28 +59,21 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Sincronización HelpCopies ERP',
     icon: 'tabler:database-import',
     color: 'warning',
-    access: 'superadmin',
     isAvailable: hasErpSync
   }
 ]
 
 interface Props {
   module: WhatsAppAgentItem
-  canConfigure: boolean
-  canConfigureWhatsApp: boolean
-  canOpenAi: boolean
+  canRunAction: (action: ModuleAction, module: WhatsAppAgentItem) => boolean
   onAction: (action: ModuleAction, module: WhatsAppAgentItem) => void
 }
 
-/** Botones de la fila de un módulo, filtrados por área y por lo que el usuario puede hacer. */
-const ModuleRowActions = ({ module, canConfigure, canConfigureWhatsApp, canOpenAi, onAction }: Props) => {
-  const visibleActions = ACTIONS.filter(definition => {
-    if (!definition.isAvailable(module)) return false
-    if (definition.action === 'ai') return canOpenAi
-    if (definition.access === 'whatsapp') return canConfigureWhatsApp
-
-    return canConfigure || definition.access === 'all'
-  })
+/** Botones de la fila de un módulo, filtrados por área y por permisos del usuario. */
+const ModuleRowActions = ({ module, canRunAction, onAction }: Props) => {
+  const visibleActions = ACTIONS.filter(
+    definition => definition.isAvailable(module) && canRunAction(definition.action, module)
+  )
 
   return (
     <>

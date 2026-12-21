@@ -23,7 +23,13 @@ const PermissionModuleCard = ({ module, permissions, onChange, disabled = false 
 
   const handleToggleItem = (codes: string[], checked: boolean) => {
     const withItem = togglePermissionGroup(permissions, codes, checked)
-    onChange(checked ? togglePermissionGroup(withItem, module.baseCodes, true) : withItem)
+    if (checked) {
+      onChange(togglePermissionGroup(withItem, module.baseCodes, true))
+
+      return
+    }
+    const stillHasItem = module.items.some(item => item.codes.some(code => withItem.includes(code)))
+    onChange(stillHasItem ? withItem : togglePermissionGroup(withItem, module.baseCodes, false))
   }
 
   return (

@@ -27,12 +27,11 @@ import CreateModuleDialog from './CreateModuleDialog'
 /**
  * Configuración > Módulos. Cada módulo (Soporte Técnico, Contadores...) es una línea de
  * WhatsApp con su propia IA. Reutiliza la ruta /companies del antiguo modo empresa.
- * Cada usuario ve sus módulos. La configuración es del superadmin, salvo la línea de WhatsApp,
- * que también puede configurar quien tenga el permiso "Configurar WhatsApp de sus módulos".
+ * Cada usuario ve sus módulos y únicamente las acciones para las que tiene permiso habilitado.
  */
 const CompaniesView = () => {
   const { tenant, modules, isLoading, loadModules, createModule } = useModules()
-  const { canConfigure, canConfigureWhatsApp, showStats, canOpenAi } = useModuleAccess()
+  const { canCreateModule, showStats, canRunAction } = useModuleAccess()
   const [active, setActive] = useState<{ action: ModuleDialogAction; module: WhatsAppAgentItem } | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const router = useRouter()
@@ -63,7 +62,7 @@ const CompaniesView = () => {
             title='Módulos'
             subheader='Cada módulo tiene su propia línea de WhatsApp y su propia IA. Entrená la IA desde la acción "Agente IA" de cada módulo.'
             action={
-              canConfigure ? (
+              canCreateModule ? (
                 <Button variant='contained' startIcon={<Icon icon='tabler:plus' />} onClick={() => setIsCreateOpen(true)}>
                   Nuevo Módulo
                 </Button>
@@ -73,19 +72,16 @@ const CompaniesView = () => {
           <ModulesTable
             modules={modules}
             isLoading={isLoading}
-            canConfigure={canConfigure}
-            canConfigureWhatsApp={canConfigureWhatsApp}
+            canCreateModule={canCreateModule}
             showStats={showStats}
-            canOpenAi={canOpenAi}
+            canRunAction={canRunAction}
             onAction={handleAction}
           />
         </Card>
       </Grid>
 
-      {canConfigureWhatsApp && (
-        <ModuleActionDialog active={active} tenant={tenant} onClose={() => setActive(null)} onRefresh={loadModules} />
-      )}
-      {canConfigure && (
+      <ModuleActionDialog active={active} tenant={tenant} onClose={() => setActive(null)} onRefresh={loadModules} />
+      {canCreateModule && (
         <CreateModuleDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={createModule} />
       )}
     </Grid>

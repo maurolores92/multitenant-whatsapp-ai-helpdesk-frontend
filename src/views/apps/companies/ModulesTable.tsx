@@ -23,13 +23,12 @@ interface Props {
   modules: WhatsAppAgentItem[]
   isLoading: boolean
 
-  /** Superadmin: acciones de configuración del módulo. */
-  canConfigure: boolean
-  canConfigureWhatsApp: boolean
+  /** Superadmin: puede crear módulos nuevos. */
+  canCreateModule: boolean
 
   /** Actividad y entrenamiento: el backend solo los envía a superadmin y admin. */
   showStats: boolean
-  canOpenAi: (module: WhatsAppAgentItem) => boolean
+  canRunAction: (action: ModuleAction, module: WhatsAppAgentItem) => boolean
   onAction: (action: ModuleAction, module: WhatsAppAgentItem) => void
 }
 
@@ -64,10 +63,9 @@ const ModuleIdentity = ({ module }: { module: WhatsAppAgentItem }) => {
 const ModulesTable = ({
   modules,
   isLoading,
-  canConfigure,
-  canConfigureWhatsApp,
+  canCreateModule,
   showStats,
-  canOpenAi,
+  canRunAction,
   onAction
 }: Props) => {
   const columnCount = showStats ? 5 : 3
@@ -84,7 +82,7 @@ const ModulesTable = ({
       return (
         <FullWidthRow colSpan={columnCount}>
           <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-            {canConfigure ? 'Aún no hay módulos configurados.' : 'No tenés módulos habilitados.'}
+            {canCreateModule ? 'Aún no hay módulos configurados.' : 'No tenés módulos habilitados.'}
           </Typography>
         </FullWidthRow>
       )
@@ -127,13 +125,7 @@ const ModulesTable = ({
             </>
           )}
           <TableCell align='right'>
-            <ModuleRowActions
-              module={module}
-              canConfigure={canConfigure}
-              canConfigureWhatsApp={canConfigureWhatsApp}
-              canOpenAi={canOpenAi(module)}
-              onAction={onAction}
-            />
+            <ModuleRowActions module={module} canRunAction={canRunAction} onAction={onAction} />
           </TableCell>
         </TableRow>
       )

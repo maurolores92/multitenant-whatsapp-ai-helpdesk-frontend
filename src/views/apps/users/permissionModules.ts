@@ -29,34 +29,39 @@ export interface PermissionModule {
   items: PermissionModuleItem[]
 }
 
-/** Permisos agrupados por módulo, como se muestran al editar un usuario. Cada módulo nuevo se agrega aquí. */
+/** Permisos agrupados por módulo, como se muestran al crear o editar un usuario. Cada módulo nuevo se agrega aquí. */
 export const PERMISSION_MODULES: PermissionModule[] = [
   {
     key: 'technical',
     area: 'TECHNICAL_SERVICE',
-    title: 'Servicio Técnico',
-    description: 'Chats de IA, Tickets/Equipos y Agente IA de Servicio Técnico',
+    title: 'Soporte Técnico',
+    description: 'Chats de IA, Tickets y Equipos, ERP, Clientes VIP, WhatsApp y Agentes IA',
     color: 'warning',
     bundle: TECHNICAL_SERVICE_BUNDLE,
     baseCodes: [PERMISSIONS.ACCESS_TECHNICAL_SERVICE],
     items: [
-      { label: 'Chats de IA (/chat)', codes: TECHNICAL_CHAT_PERMISSIONS },
-      { label: 'Tickets y Equipos (/tickets)', codes: TECHNICAL_TICKET_PERMISSIONS },
-      { label: 'Configurar y Entrenar IA Técnica (Módulos → IA)', codes: [PERMISSIONS.MANAGE_TECHNICAL_AI] }
+      { label: 'Chats de IA', codes: TECHNICAL_CHAT_PERMISSIONS },
+      { label: 'Tickets y Equipos', codes: TECHNICAL_TICKET_PERMISSIONS },
+      { label: 'Sincronización con ERP', codes: [PERMISSIONS.MANAGE_ERP_SYNC] },
+      { label: 'Clientes VIP', codes: [PERMISSIONS.MANAGE_VIP_CONTACTS] },
+      { label: 'Configurar WhatsApp', codes: [PERMISSIONS.MANAGE_TECHNICAL_WHATSAPP] },
+      { label: 'Agentes IA', codes: [PERMISSIONS.MANAGE_TECHNICAL_AI] }
     ]
   },
   {
     key: 'accounting',
     area: 'ACCOUNTING',
     title: 'Contadores',
-    description: 'Chats, Clientes Contadores y Agente IA de Contadores',
+    description: 'Chats, Clientes Contadores, Agentes IA, WhatsApp y Envíos Programados',
     color: 'info',
     bundle: ACCOUNTING_BUNDLE,
     baseCodes: [],
     items: [
-      { label: 'Chats de Contadores (/chat)', codes: [PERMISSIONS.ACCESS_ACCOUNTING_CHATS] },
-      { label: 'Clientes Contadores (/accounting-clients)', codes: [PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS] },
-      { label: 'Configurar y Entrenar IA Contadores (Módulos → IA)', codes: [PERMISSIONS.MANAGE_ACCOUNTING_AI] }
+      { label: 'Chats de Contadores', codes: [PERMISSIONS.ACCESS_ACCOUNTING_CHATS] },
+      { label: 'Clientes Contadores', codes: [PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS] },
+      { label: 'Agentes IA', codes: [PERMISSIONS.MANAGE_ACCOUNTING_AI] },
+      { label: 'Configurar WhatsApp', codes: [PERMISSIONS.MANAGE_ACCOUNTING_WHATSAPP] },
+      { label: 'Envíos Programados', codes: [PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH] }
     ]
   }
 ]
