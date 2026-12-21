@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from 'src/configs/api'
+import { captureOAuthRedirectUri } from './captureOAuthRedirectUri'
 
 export interface EmbeddedSignupConfig {
   appId: string
@@ -179,6 +180,7 @@ export const useMetaEmbeddedSignup = (
             code,
             wabaId: sessionState.wabaId,
             phoneNumberId: sessionState.phoneNumberId,
+            redirectUri: oauthCapture.getRedirectUri(),
             redirectUriCandidates
           })
 
@@ -196,22 +198,29 @@ export const useMetaEmbeddedSignup = (
         }
       }
 
+      const oauthCapture = captureOAuthRedirectUri()
+
       // FB.login requiere callback síncrono (no pasar función async directa)
-      FB.login(
-        response => {
-          void finishCodeExchange(response)
-        },
-        {
-          config_id: config.configId,
-          response_type: 'code',
-          override_default_response_type: true,
-          extras: {
-            setup: {},
-            featureType: 'whatsapp_business_app_onboarding',
-            sessionInfoVersion: '3'
+      try {
+        FB.login(
+          response => {
+            void finishCodeExchange(response)
+          },
+          {
+            config_id: config.configId,
+            response_type: 'code',
+            override_default_response_type: true,
+            extras: {
+              setup: {},
+              featureType: 'whatsapp_business_app_onboarding',
+              sessionInfoVersion: '3'
+            }
           }
-        }
-      )
+        )
+      } finally {
+        // El SDK abre la ventana dentro de FB.login: después ya no hace falta interceptar
+        oauthCapture.restore()
+      }
     } catch (err: any) {
       toast.error(err?.message || 'No se pudo iniciar la vinculación con Meta')
       setIsLinking(false)
