@@ -342,6 +342,13 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
               cliente) • Problemas: +{lastSyncSummary.problemsCreated || 0} nuevos /{' '}
               {lastSyncSummary.problemsUpdated || 0} actualizados • Contratos y cobertura:{' '}
               {lastSyncSummary.snapshotsSaved || 0} equipos
+              {lastSyncSummary.customersDeactivated ||
+              lastSyncSummary.equipmentsDeactivated ||
+              lastSyncSummary.problemsDeactivated
+                ? ` • Dados de baja por inactivos: ${lastSyncSummary.customersDeactivated || 0} clientes, ${
+                    lastSyncSummary.equipmentsDeactivated || 0
+                  } equipos, ${lastSyncSummary.problemsDeactivated || 0} problemas`
+                : ''}
               {lastSyncSummary.errors?.length ? ` • Avisos: ${lastSyncSummary.errors.join(' | ')}` : ''}
             </Typography>
           )}
