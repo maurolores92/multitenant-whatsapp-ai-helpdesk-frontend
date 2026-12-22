@@ -47,6 +47,13 @@ const navigation = (): HorizontalNavItemsType => {
           path: '/supplies-tickets',
           action: 'read',
           subject: 'supplies-tickets'
+        },
+        {
+          title: 'Clientes y Equipos',
+          icon: 'tabler:building-store',
+          path: '/erp-customers',
+          action: 'read',
+          subject: 'erp-customers'
         }
       ]
     },

@@ -9,7 +9,6 @@ import Paper from '@mui/material/Paper'
 import Switch from '@mui/material/Switch'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
-import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -21,13 +20,12 @@ import toast from 'react-hot-toast'
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
-import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** API & Types
 import api from 'src/configs/api'
 import { useSocket } from 'src/hooks/useSocket'
 import { TenantRef } from './types'
-import { ErpAuthType, useErpSyncConfig } from './useErpSyncConfig'
+import { useErpSyncConfig } from './useErpSyncConfig'
 
 interface Props {
   tenant: TenantRef
@@ -39,8 +37,19 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
   const [testing, setTesting] = useState(false)
   const [syncing, setSyncing] = useState(false)
 
-  const { form, setForm, isLoading: loading, reload: loadConfig, stats, problems, lastSyncAt, lastSyncStatus, lastSyncSummary } =
-    useErpSyncConfig(tenant.id)
+  const {
+    form,
+    setForm,
+    isLoading: loading,
+    reload: loadConfig,
+    connection,
+    stats,
+    problems,
+    lastSyncAt,
+    lastSyncStatus,
+    lastSyncSummary
+  } = useErpSyncConfig(tenant.id)
+  const connectionReady = connection.missing.length === 0
   const [testResult, setTestResult] = useState<any>(null)
   const [syncProgress, setSyncProgress] = useState<number>(0)
   const [syncLogs, setSyncLogs] = useState<
@@ -69,7 +78,10 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
   const handleSave = async () => {
     setSaving(true)
     try {
-      await api.patch(`/tenants/${tenant.id}/erp-sync/config`, form)
+      await api.patch(`/tenants/${tenant.id}/erp-sync/config`, {
+        isActive: form.isActive,
+        autoSyncMonthly: form.autoSyncMonthly
+      })
       toast.success('Configuración de HelpCopies ERP guardada')
       loadConfig()
     } catch (err: any) {
@@ -83,7 +95,6 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
     setTesting(true)
     setTestResult(null)
     try {
-      await api.patch(`/tenants/${tenant.id}/erp-sync/config`, form)
       const res = await api.post(`/tenants/${tenant.id}/erp-sync/test-connection`)
       setTestResult(res.data)
       toast.success('Conexión verificada contra HelpCopies ERP')
@@ -105,7 +116,6 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
       }
     ])
     try {
-      await api.patch(`/tenants/${tenant.id}/erp-sync/config`, form)
       const res = await api.post(`/tenants/${tenant.id}/erp-sync/run`)
       const s = res.data
       setSyncProgress(100)
@@ -132,13 +142,15 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Alert severity='info'>
-        Conecta este espacio con tu backend de <strong>HelpCopies ERP</strong> para importar automáticamente{' '}
+        Una vez por día (00:00 hs, Argentina) se copian desde <strong>HelpCopies ERP</strong> a WhatsApp IA los{' '}
         <strong>Clientes</strong> (por código externo / <code>COD_CLIENT</code>), <strong>Equipos</strong> asociados a
-        cada cliente y el <strong>Catálogo de Problemas</strong> que usa la IA al crear tickets.
+        cada cliente, el <strong>Catálogo de Problemas</strong> que usa la IA al crear tickets y el{' '}
+        <strong>tipo de contrato y cobertura</strong> de cada equipo (Abonado / TyM), que define si un pedido va a
+        Soporte Técnico o a Insumos.
       </Alert>
 
       <Grid container spacing={2}>
-        <Grid size={4}>
+        <Grid size={{ xs: 6, md: 3 }}>
           <Paper variant='outlined' sx={{ p: 2.5, textAlign: 'center' }}>
             <Typography variant='h5' sx={{ fontWeight: 700, color: 'primary.main' }}>
               {stats.customersCount}
@@ -148,7 +160,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             </Typography>
           </Paper>
         </Grid>
-        <Grid size={4}>
+        <Grid size={{ xs: 6, md: 3 }}>
           <Paper variant='outlined' sx={{ p: 2.5, textAlign: 'center' }}>
             <Typography variant='h5' sx={{ fontWeight: 700, color: 'info.main' }}>
               {stats.equipmentsCount}
@@ -158,7 +170,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             </Typography>
           </Paper>
         </Grid>
-        <Grid size={4}>
+        <Grid size={{ xs: 6, md: 3 }}>
           <Paper variant='outlined' sx={{ p: 2.5, textAlign: 'center' }}>
             <Typography variant='h5' sx={{ fontWeight: 700, color: 'success.main' }}>
               {stats.problemsCount}
@@ -168,113 +180,30 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             </Typography>
           </Paper>
         </Grid>
-      </Grid>
-
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, sm: 8 }}>
-          <CustomTextField
-            fullWidth
-            label='URL Base del Backend HelpCopies ERP'
-            placeholder='https://api.helpcopies.com/api'
-            value={form.baseUrl}
-            onChange={e => setForm({ ...form, baseUrl: e.target.value })}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <CustomTextField
-            select
-            fullWidth
-            label='Autenticación ERP'
-            value={form.authType}
-            onChange={e => setForm({ ...form, authType: e.target.value as ErpAuthType })}
-          >
-            <MenuItem value='BEARER_TOKEN'>Token Bearer (JWT / API)</MenuItem>
-            <MenuItem value='API_KEY'>Header API Key</MenuItem>
-            <MenuItem value='LOGIN_CREDENTIALS'>Login Usuario + Password</MenuItem>
-            <MenuItem value='NONE'>Sin Autenticación (Red Interna)</MenuItem>
-          </CustomTextField>
-        </Grid>
-
-        {(form.authType === 'BEARER_TOKEN' || form.authType === 'API_KEY') && (
-          <>
-            <Grid size={{ xs: 12, sm: form.authType === 'API_KEY' ? 8 : 12 }}>
-              <CustomTextField
-                fullWidth
-                type='password'
-                label={form.authType === 'BEARER_TOKEN' ? 'Bearer Token' : 'Valor de API Key'}
-                value={form.apiKey}
-                onChange={e => setForm({ ...form, apiKey: e.target.value })}
-              />
-            </Grid>
-            {form.authType === 'API_KEY' && (
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <CustomTextField
-                  fullWidth
-                  label='Nombre del Header'
-                  value={form.apiKeyHeader}
-                  onChange={e => setForm({ ...form, apiKeyHeader: e.target.value })}
-                />
-              </Grid>
-            )}
-          </>
-        )}
-
-        {form.authType === 'LOGIN_CREDENTIALS' && (
-          <>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <CustomTextField
-                fullWidth
-                label='Endpoint Login'
-                value={form.loginEndpoint}
-                onChange={e => setForm({ ...form, loginEndpoint: e.target.value })}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <CustomTextField
-                fullWidth
-                label='Usuario ERP'
-                placeholder='Ej: admin o usuario_etl'
-                value={form.username}
-                onChange={e => setForm({ ...form, username: e.target.value })}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <CustomTextField
-                fullWidth
-                type='password'
-                label='Contraseña ERP'
-                value={form.password}
-                onChange={e => setForm({ ...form, password: e.target.value })}
-              />
-            </Grid>
-          </>
-        )}
-
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <CustomTextField
-            fullWidth
-            label='Endpoint Clientes'
-            value={form.customersEndpoint}
-            onChange={e => setForm({ ...form, customersEndpoint: e.target.value })}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <CustomTextField
-            fullWidth
-            label='Endpoint Equipos'
-            value={form.equipmentsEndpoint}
-            onChange={e => setForm({ ...form, equipmentsEndpoint: e.target.value })}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <CustomTextField
-            fullWidth
-            label='Endpoint Problemas'
-            value={form.problemsEndpoint}
-            onChange={e => setForm({ ...form, problemsEndpoint: e.target.value })}
-          />
+        <Grid size={{ xs: 6, md: 3 }}>
+          <Paper variant='outlined' sx={{ p: 2.5, textAlign: 'center' }}>
+            <Typography variant='h5' sx={{ fontWeight: 700, color: 'warning.main' }}>
+              {stats.snapshotsCount}
+            </Typography>
+            <Typography variant='caption' sx={{ color: 'text.secondary' }}>
+              Equipos con Contrato
+            </Typography>
+          </Paper>
         </Grid>
       </Grid>
+
+      {connectionReady ? (
+        <Alert severity='success' icon={<Icon icon='tabler:plug-connected' />}>
+          Conexión configurada por variables de entorno del servidor: <strong>{connection.baseUrl}</strong>. La clave (
+          <code>ERP_SYNC_API_KEY</code>) no se muestra ni se edita desde aquí.
+        </Alert>
+      ) : (
+        <Alert severity='warning'>
+          Falta configurar en el servidor de WhatsApp IA: <strong>{connection.missing.join(', ')}</strong>. La clave
+          debe ser la misma que <code>WHATSAPP_AI_SYNC_KEY</code> del backend del ERP. Después de cargarlas, reiniciá el
+          servicio.
+        </Alert>
+      )}
 
       <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
         <FormControlLabel
@@ -288,7 +217,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
               onChange={e => setForm({ ...form, autoSyncMonthly: e.target.checked })}
             />
           }
-          label='ETL Automático Mensual (día 1 de cada mes)'
+          label='Sincronización automática diaria (00:00 hs)'
         />
       </Box>
 
@@ -301,7 +230,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
           color='info'
           startIcon={<Icon icon='tabler:plug-connected' />}
           onClick={handleTest}
-          disabled={testing || !form.baseUrl.trim()}
+          disabled={testing || !connectionReady}
         >
           {testing ? 'Probando...' : 'Probar Conexión'}
         </Button>
@@ -310,7 +239,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
           color='success'
           startIcon={<Icon icon='tabler:refresh' />}
           onClick={handleRunSync}
-          disabled={syncing || !form.baseUrl.trim()}
+          disabled={syncing || !connectionReady}
         >
           {syncing ? 'Sincronizando ETL...' : 'Sincronizar Ahora'}
         </Button>
@@ -356,10 +285,10 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
                 entry.level === 'success'
                   ? '#4ade80'
                   : entry.level === 'warn'
-                  ? '#fbbf24'
-                  : entry.level === 'error'
-                  ? '#f87171'
-                  : '#cbd5e1'
+                    ? '#fbbf24'
+                    : entry.level === 'error'
+                      ? '#f87171'
+                      : '#cbd5e1'
 
               return (
                 <Box key={`${entry.timestamp}-${idx}`} sx={{ color, lineHeight: 1.4 }}>
@@ -376,8 +305,8 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
 
       {testResult && (
         <Alert severity='success'>
-          <strong>Conexión OK:</strong> {testResult.customersDetected} clientes, {testResult.equipmentsDetected}{' '}
-          equipos y {testResult.problemsDetected} problemas detectados en el backend ERP.
+          <strong>Conexión OK:</strong> {testResult.customersDetected} clientes, {testResult.equipmentsDetected} equipos
+          y {testResult.problemsDetected} problemas detectados en el backend ERP.
           {Array.isArray(testResult.detectedContractTypes) && testResult.detectedContractTypes.length > 0 && (
             <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
               <Typography variant='caption' sx={{ fontWeight: 700 }}>
@@ -409,9 +338,11 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
             <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block' }}>
               Clientes: +{lastSyncSummary.customersCreated || 0} nuevos / {lastSyncSummary.customersUpdated || 0}{' '}
               actualizados • Equipos: +{lastSyncSummary.equipmentsCreated || 0} nuevos /{' '}
-              {lastSyncSummary.equipmentsUpdated || 0} actualizados ({lastSyncSummary.equipmentsOrphan || 0} sin cliente)
-              • Problemas: +{lastSyncSummary.problemsCreated || 0} nuevos / {lastSyncSummary.problemsUpdated || 0}{' '}
-              actualizados
+              {lastSyncSummary.equipmentsUpdated || 0} actualizados ({lastSyncSummary.equipmentsOrphan || 0} sin
+              cliente) • Problemas: +{lastSyncSummary.problemsCreated || 0} nuevos /{' '}
+              {lastSyncSummary.problemsUpdated || 0} actualizados • Contratos y cobertura:{' '}
+              {lastSyncSummary.snapshotsSaved || 0} equipos
+              {lastSyncSummary.errors?.length ? ` • Avisos: ${lastSyncSummary.errors.join(' | ')}` : ''}
             </Typography>
           )}
         </Paper>

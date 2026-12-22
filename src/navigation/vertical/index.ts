@@ -50,6 +50,13 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'supplies-tickets'
     },
     {
+      title: 'Clientes y Equipos',
+      icon: 'tabler:building-store',
+      path: '/erp-customers',
+      action: 'read',
+      subject: 'erp-customers'
+    },
+    {
       sectionTitle: 'Contadores',
       action: 'read',
       subject: 'accounting-clients'

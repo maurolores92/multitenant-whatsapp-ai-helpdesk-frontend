@@ -64,10 +64,12 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     const hasTickets =
       hasTechnicalChats || perms.includes(PERMISSIONS.CREATE_TICKET) || perms.includes(PERMISSIONS.UPDATE_TICKET)
     const hasSuppliesTickets = perms.includes(PERMISSIONS.MANAGE_SUPPLIES_TICKETS)
+    const hasErpCustomers = perms.includes(PERMISSIONS.VIEW_EQUIPMENT)
 
-    if (hasTickets || hasSuppliesTickets) can('read', 'tickets-menu')
+    if (hasTickets || hasSuppliesTickets || hasErpCustomers) can('read', 'tickets-menu')
     if (hasTickets) can('manage', 'tickets')
     if (hasSuppliesTickets) can('manage', 'supplies-tickets')
+    if (hasErpCustomers) can('read', 'erp-customers')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_WHATSAPP)) can('manage', 'technical-whatsapp')
     if (perms.includes(PERMISSIONS.MANAGE_ERP_SYNC)) can('manage', 'erp-sync')

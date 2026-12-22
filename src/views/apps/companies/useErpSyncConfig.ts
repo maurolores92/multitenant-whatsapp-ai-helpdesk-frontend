@@ -8,21 +8,17 @@ import toast from 'react-hot-toast'
 import api from 'src/configs/api'
 import { useRemoteData } from 'src/hooks/useRemoteData'
 
-export type ErpAuthType = 'NONE' | 'BEARER_TOKEN' | 'API_KEY' | 'LOGIN_CREDENTIALS'
-
+/** Lo único editable desde la pantalla: la conexión (URL y clave) vive en variables de entorno del servidor. */
 export interface ErpSyncForm {
-  baseUrl: string
-  authType: ErpAuthType
-  apiKey: string
-  apiKeyHeader: string
-  loginEndpoint: string
-  username: string
-  password: string
-  customersEndpoint: string
-  equipmentsEndpoint: string
-  problemsEndpoint: string
   autoSyncMonthly: boolean
   isActive: boolean
+}
+
+/** Estado de la conexión leído de ERP_BASE_URL y ERP_SYNC_API_KEY (la clave nunca viaja al navegador). */
+export interface ErpConnectionStatus {
+  baseUrl: string
+  hasApiKey: boolean
+  missing: string[]
 }
 
 export interface ErpProblemPreview {
@@ -36,44 +32,22 @@ interface ErpSyncStats {
   customersCount: number
   equipmentsCount: number
   problemsCount: number
+  snapshotsCount: number
 }
 
 interface ErpSyncSnapshot {
   config: Record<string, any> | null
+  connection: ErpConnectionStatus
   stats: ErpSyncStats
   problems: ErpProblemPreview[]
 }
 
-const DEFAULT_FORM: ErpSyncForm = {
-  baseUrl: 'https://api.helpcopies.com/api',
-  authType: 'BEARER_TOKEN',
-  apiKey: '',
-  apiKeyHeader: 'x-api-key',
-  loginEndpoint: '/auth/login',
-  username: '',
-  password: '',
-  customersEndpoint: '/clients',
-  equipmentsEndpoint: '/machines',
-  problemsEndpoint: '/problems',
-  autoSyncMonthly: true,
-  isActive: false
-}
-
-const EMPTY_STATS: ErpSyncStats = { customersCount: 0, equipmentsCount: 0, problemsCount: 0 }
+const DEFAULT_FORM: ErpSyncForm = { autoSyncMonthly: true, isActive: false }
+const EMPTY_STATS: ErpSyncStats = { customersCount: 0, equipmentsCount: 0, problemsCount: 0, snapshotsCount: 0 }
 const NO_PROBLEMS: ErpProblemPreview[] = []
+const UNKNOWN_CONNECTION: ErpConnectionStatus = { baseUrl: '', hasApiKey: false, missing: [] }
 
-/** Configuración guardada → formulario editable (los vacíos toman el valor por defecto). */
 const toErpSyncForm = (cfg: Record<string, any>): ErpSyncForm => ({
-  baseUrl: cfg.baseUrl || DEFAULT_FORM.baseUrl,
-  authType: cfg.authType || DEFAULT_FORM.authType,
-  apiKey: cfg.apiKey || '',
-  apiKeyHeader: cfg.apiKeyHeader || DEFAULT_FORM.apiKeyHeader,
-  loginEndpoint: cfg.loginEndpoint || DEFAULT_FORM.loginEndpoint,
-  username: cfg.username || '',
-  password: cfg.password || '',
-  customersEndpoint: cfg.customersEndpoint || DEFAULT_FORM.customersEndpoint,
-  equipmentsEndpoint: cfg.equipmentsEndpoint || DEFAULT_FORM.equipmentsEndpoint,
-  problemsEndpoint: cfg.problemsEndpoint || DEFAULT_FORM.problemsEndpoint,
   autoSyncMonthly: cfg.autoSyncMonthly ?? DEFAULT_FORM.autoSyncMonthly,
   isActive: cfg.isActive ?? DEFAULT_FORM.isActive
 })
@@ -87,6 +61,7 @@ const fetchErpSyncSnapshot = async (tenantId: string): Promise<ErpSyncSnapshot> 
 
     return {
       config: cfgRes.data?.config ?? null,
+      connection: cfgRes.data?.connection ?? UNKNOWN_CONNECTION,
       stats: cfgRes.data?.stats || EMPTY_STATS,
       problems: Array.isArray(probRes.data) ? probRes.data : NO_PROBLEMS
     }
@@ -96,7 +71,7 @@ const fetchErpSyncSnapshot = async (tenantId: string): Promise<ErpSyncSnapshot> 
   }
 }
 
-/** Configuración de la sincronización con HelpCopies ERP: formulario editable, estadísticas y último resultado. */
+/** Sincronización diaria con HelpCopies ERP: interruptores, estado de la conexión, estadísticas y último resultado. */
 export const useErpSyncConfig = (tenantId: string) => {
   const [form, setForm] = useState<ErpSyncForm>(DEFAULT_FORM)
 
@@ -115,6 +90,7 @@ export const useErpSyncConfig = (tenantId: string) => {
     setForm,
     isLoading,
     reload,
+    connection: data?.connection ?? UNKNOWN_CONNECTION,
     stats: data?.stats ?? EMPTY_STATS,
     problems: data?.problems ?? NO_PROBLEMS,
     lastSyncAt: (config?.lastSyncAt as string | undefined) || null,

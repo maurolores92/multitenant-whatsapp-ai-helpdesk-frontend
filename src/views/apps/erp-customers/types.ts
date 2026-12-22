@@ -1,0 +1,109 @@
+export type ContractKind = 'SUBSCRIBER' | 'TYM' | 'OTHER'
+export type CustomerOrigin = 'erp' | 'whatsapp'
+export type ContractKindFilter = ContractKind | 'ALL'
+
+type ChipColor = 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'info'
+
+export const CONTRACT_KIND_META: Record<ContractKind, { label: string; color: ChipColor }> = {
+  SUBSCRIBER: { label: 'Abonado', color: 'primary' },
+  TYM: { label: 'TyM', color: 'warning' },
+  OTHER: { label: 'Otro', color: 'secondary' }
+}
+
+export const CONTRACT_STATUS_META: Record<string, { label: string; color: ChipColor }> = {
+  ACTIVE: { label: 'Activo', color: 'success' },
+  SUSPENDED: { label: 'Suspendido', color: 'error' },
+  CANCELLED: { label: 'Cancelado', color: 'secondary' }
+}
+
+export interface ErpCustomerItem {
+  id: string
+  externalCode: string | null
+  name: string
+  companyName: string | null
+  cuit: string | null
+  phone: string | null
+  locality: string | null
+  equipmentsCount: number
+  openTicketsCount: number
+  contractKinds: ContractKind[]
+}
+
+export interface ErpCustomersPage {
+  items: ErpCustomerItem[]
+  total: number
+  lastSyncAt: string | null
+  lastSyncStatus: string | null
+}
+
+export interface ContractItem {
+  id: number | null
+  status: string | null
+  isColor: boolean
+  fixedCopies: number | null
+  contractTypeName: string | null
+  startDate: string | null
+  endDate: string | null
+}
+
+export interface EquipmentContract {
+  contractTypeName: string | null
+  contractKind: ContractKind
+  includesTechnicalService: boolean
+  includesParts: boolean
+  includesToner: boolean
+  contractStatus: string | null
+  fixedCopies: number | null
+  contracts: ContractItem[]
+  syncedAt: string
+}
+
+export interface CustomerEquipment {
+  id: string
+  name: string
+  brand: string | null
+  model: string | null
+  serialNumber: string | null
+  internalCode: string | null
+  status: string
+  address: string | null
+  location: string | null
+  contract: EquipmentContract | null
+}
+
+export interface CustomerTicket {
+  id: string
+  title: string
+  category: 'TECHNICAL_SUPPORT' | 'SUPPLIES'
+  status: string
+  serviceOrderNumber: string | null
+  createdAt: string
+  equipmentName: string | null
+}
+
+export interface ErpCustomerDetail {
+  id: string
+  externalCode: string | null
+  name: string
+  companyName: string | null
+  cuit: string | null
+  phone: string | null
+  email: string | null
+  address: string | null
+  locality: string | null
+  notes: string | null
+  updatedAt: string
+  equipments: CustomerEquipment[]
+  tickets: CustomerTicket[]
+}
+
+export const formatDate = (value: string | null, withTime = false) =>
+  value
+    ? new Date(value).toLocaleString('es-AR', {
+        timeZone: 'America/Argentina/Buenos_Aires',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {})
+      })
+    : '—'
