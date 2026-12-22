@@ -59,12 +59,15 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH)) can('manage', 'accounting-outreach')
   }
 
-  // Soporte Técnico: tickets, IA, WhatsApp, ERP y Clientes VIP, cada uno con su permiso
+  // Soporte Técnico: tickets de soporte, tickets de insumos, IA, WhatsApp, ERP y Clientes VIP
   if (hasTechnicalModule) {
     const hasTickets =
       hasTechnicalChats || perms.includes(PERMISSIONS.CREATE_TICKET) || perms.includes(PERMISSIONS.UPDATE_TICKET)
+    const hasSuppliesTickets = perms.includes(PERMISSIONS.MANAGE_SUPPLIES_TICKETS)
 
+    if (hasTickets || hasSuppliesTickets) can('read', 'tickets-menu')
     if (hasTickets) can('manage', 'tickets')
+    if (hasSuppliesTickets) can('manage', 'supplies-tickets')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_WHATSAPP)) can('manage', 'technical-whatsapp')
     if (perms.includes(PERMISSIONS.MANAGE_ERP_SYNC)) can('manage', 'erp-sync')

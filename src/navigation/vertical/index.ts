@@ -31,16 +31,23 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'chat'
     },
     {
-      sectionTitle: 'Servicio Técnico',
+      sectionTitle: 'Tickets',
       action: 'read',
-      subject: 'tickets'
+      subject: 'tickets-menu'
     },
     {
-      title: 'Tickets',
+      title: 'Soporte Técnico',
       icon: 'tabler:ticket',
       path: '/tickets',
       action: 'read',
       subject: 'tickets'
+    },
+    {
+      title: 'Insumos',
+      icon: 'tabler:package',
+      path: '/supplies-tickets',
+      action: 'read',
+      subject: 'supplies-tickets'
     },
     {
       sectionTitle: 'Contadores',

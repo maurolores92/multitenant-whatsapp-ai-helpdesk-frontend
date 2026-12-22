@@ -81,8 +81,8 @@ const TicketsView = () => {
       <Grid size={12}>
         <Card>
           <CardHeader
-            title='Tickets IA & Órdenes de Servicio'
-            subheader='Seguimiento y edición de tickets generados automáticamente por la IA desde WhatsApp'
+            title='Tickets de Soporte Técnico & Órdenes de Servicio'
+            subheader='Seguimiento y edición de tickets técnicos generados automáticamente por la IA desde WhatsApp'
             action={
               <CustomChip
                 rounded

@@ -378,6 +378,16 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
         <Alert severity='success'>
           <strong>Conexión OK:</strong> {testResult.customersDetected} clientes, {testResult.equipmentsDetected}{' '}
           equipos y {testResult.problemsDetected} problemas detectados en el backend ERP.
+          {Array.isArray(testResult.detectedContractTypes) && testResult.detectedContractTypes.length > 0 && (
+            <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+              <Typography variant='caption' sx={{ fontWeight: 700 }}>
+                Tipos de contrato detectados:
+              </Typography>
+              {testResult.detectedContractTypes.map((label: string) => (
+                <CustomChip key={label} rounded skin='light' size='small' color='info' label={label} />
+              ))}
+            </Box>
+          )}
         </Alert>
       )}
 

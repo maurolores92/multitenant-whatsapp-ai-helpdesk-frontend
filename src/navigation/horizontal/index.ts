@@ -33,9 +33,22 @@ const navigation = (): HorizontalNavItemsType => {
     {
       title: 'Tickets',
       icon: 'tabler:ticket',
-      path: '/tickets',
-      action: 'read',
-      subject: 'tickets'
+      children: [
+        {
+          title: 'Soporte Técnico',
+          icon: 'tabler:headset',
+          path: '/tickets',
+          action: 'read',
+          subject: 'tickets'
+        },
+        {
+          title: 'Insumos',
+          icon: 'tabler:package',
+          path: '/supplies-tickets',
+          action: 'read',
+          subject: 'supplies-tickets'
+        }
+      ]
     },
     {
       title: 'Clientes Contadores',
