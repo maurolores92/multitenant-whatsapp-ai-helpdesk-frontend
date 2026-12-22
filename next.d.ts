@@ -9,6 +9,8 @@ declare module 'next' {
     guestGuard?: boolean
     setConfig?: () => void
     contentHeightFixed?: boolean
+    /** En el celular (< md) la página ocupa todo el ancho: sin márgenes de contenido ni footer. */
+    fullBleedOnMobile?: boolean
     getLayout?: (page: ReactElement) => ReactNode
   }
 }

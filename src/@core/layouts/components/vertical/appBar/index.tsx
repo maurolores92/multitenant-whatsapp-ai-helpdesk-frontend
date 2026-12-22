@@ -1,5 +1,5 @@
 // ** MUI Imports
-import { styled, Theme } from '@mui/material/styles'
+import { styled, Theme, useTheme } from '@mui/material/styles'
 import MuiAppBar, { AppBarProps } from '@mui/material/AppBar'
 import MuiToolbar, { ToolbarProps } from '@mui/material/Toolbar'
 
@@ -16,6 +16,7 @@ interface Props {
   saveSettings: LayoutProps['saveSettings']
   appBarContent: NonNullable<LayoutProps['verticalLayoutProps']['appBar']>['content']
   appBarProps: NonNullable<LayoutProps['verticalLayoutProps']['appBar']>['componentProps']
+  fullBleedOnMobile?: LayoutProps['fullBleedOnMobile']
 }
 
 const AppBar = styled(MuiAppBar)<AppBarProps>(({ theme }) => ({
@@ -44,7 +45,7 @@ const Toolbar = styled(MuiToolbar)<ToolbarProps>(({ theme }) => ({
 
 const LayoutAppBar = (props: Props) => {
   // ** Props
-  const { settings, appBarProps, appBarContent: userAppBarContent } = props
+  const { settings, appBarProps, appBarContent: userAppBarContent, fullBleedOnMobile } = props
 
   // ** Vars
   const { skin, appBar, appBarBlur, contentWidth } = settings
@@ -69,6 +70,16 @@ const LayoutAppBar = (props: Props) => {
     }
   }
 
+  // ** Hooks
+  const theme = useTheme()
+
+  // Celular: barra de borde a borde, pegada arriba y sin esquinas redondeadas (estilo app)
+  const mobileQuery = theme.breakpoints.down('md')
+  const fullBleedAppBar = fullBleedOnMobile && { [mobileQuery]: { px: 0 } }
+  const fullBleedToolbar = fullBleedOnMobile && {
+    [mobileQuery]: { mt: 0, borderRadius: 0, px: `${theme.spacing(3)} !important` }
+  }
+
   if (appBar === 'hidden') {
     return null
   }
@@ -85,7 +96,7 @@ const LayoutAppBar = (props: Props) => {
       elevation={0}
       color='default'
       className='layout-navbar'
-      sx={{ ...appBarBlurEffect, ...userAppBarStyle }}
+      sx={{ ...appBarBlurEffect, ...fullBleedAppBar, ...userAppBarStyle }}
       position={appBar === 'fixed' ? 'sticky' : 'static'}
       {...userAppBarProps}
     >
@@ -98,7 +109,8 @@ const LayoutAppBar = (props: Props) => {
           ...(skin === 'bordered' ? { border: theme => `1px solid ${theme.palette.divider}` } : { boxShadow: 2 }),
           ...(contentWidth === 'boxed' && {
             '@media (min-width:1440px)': { maxWidth: theme => `calc(1440px - ${theme.spacing(6 * 2)})` }
-          })
+          }),
+          ...fullBleedToolbar
         }}
       >
         {(userAppBarContent && userAppBarContent(props)) || null}

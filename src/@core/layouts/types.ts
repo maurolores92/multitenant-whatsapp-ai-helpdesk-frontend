@@ -107,6 +107,9 @@ export type LayoutProps = {
   children: ReactNode
   footerProps?: FooterProps
   contentHeightFixed?: boolean
+
+  /** En el celular (< md): contenido sin márgenes y sin footer (p. ej. chats estilo app). */
+  fullBleedOnMobile?: boolean
   scrollToTop?: (props?: any) => ReactNode
   saveSettings: (values: Settings) => void
   verticalLayoutProps: VerticalLayoutProps

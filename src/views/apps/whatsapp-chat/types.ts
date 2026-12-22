@@ -59,4 +59,13 @@ export interface ConversationItem {
   messages: ChatMessage[]
   lastMessageTime: string
   lastMessagePreview: string
+
+  /** Total de mensajes de la conversación (indicador de complejidad del chat). */
+  messageCount: number
+
+  /** Mensajes del cliente posteriores a la última lectura de cualquier operador. */
+  unreadCount: number
+
+  /** Último operador que abrió y leyó el chat. */
+  lastReadBy: { id: string; name: string } | null
 }

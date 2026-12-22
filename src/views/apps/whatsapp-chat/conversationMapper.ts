@@ -67,7 +67,10 @@ export const mapConversation = (c: any): ConversationItem => {
     })),
     messages: lastMsg ? [mapBackendMessage(lastMsg, customerName)] : [],
     lastMessageTime: formatChatTime(c.lastMessageAt || c.updatedAt),
-    lastMessagePreview: lastMsg?.content || 'Sin mensajes recientes'
+    lastMessagePreview: lastMsg?.content || 'Sin mensajes recientes',
+    messageCount: c._count?.messages ?? (lastMsg ? 1 : 0),
+    unreadCount: c.unreadCount ?? 0,
+    lastReadBy: c.lastReadBy || null
   }
 }
 

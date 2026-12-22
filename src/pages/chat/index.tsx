@@ -5,6 +5,7 @@ const ChatPage = () => {
 }
 
 ChatPage.contentHeightFixed = true
+ChatPage.fullBleedOnMobile = true
 
 ChatPage.acl = {
   action: 'read',

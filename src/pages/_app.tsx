@@ -95,8 +95,14 @@ const App = (props: ExtendedAppProps) => {
 
   // Variables
   const contentHeightFixed = Component.contentHeightFixed ?? false
+  const fullBleedOnMobile = Component.fullBleedOnMobile ?? false
   const getLayout =
-    Component.getLayout ?? (page => <UserLayout contentHeightFixed={contentHeightFixed}>{page}</UserLayout>)
+    Component.getLayout ??
+    (page => (
+      <UserLayout contentHeightFixed={contentHeightFixed} fullBleedOnMobile={fullBleedOnMobile}>
+        {page}
+      </UserLayout>
+    ))
 
   const setConfig = Component.setConfig ?? undefined
 

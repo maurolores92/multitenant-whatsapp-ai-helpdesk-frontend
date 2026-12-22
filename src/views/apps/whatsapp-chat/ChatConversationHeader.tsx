@@ -16,10 +16,14 @@ import { ConversationItem } from './types'
 interface Props {
   conversation: ConversationItem
   currentUserName: string
-  mdAbove: boolean
+
+  /** Celular: cabecera de una sola línea, estilo app de mensajería. */
+  compact: boolean
+
+  /** Celular: vuelve a la bandeja. */
+  onBack?: () => void
   onTakeOver: () => void
   onReleaseToBot: () => void
-  onToggleLeftSidebar: () => void
   onToggleRightSidebar: () => void
 }
 
@@ -28,12 +32,69 @@ const ChatConversationHeader = (props: Props) => {
   const {
     conversation,
     currentUserName,
-    mdAbove,
+    compact,
+    onBack,
     onTakeOver,
     onReleaseToBot,
-    onToggleLeftSidebar,
     onToggleRightSidebar
   } = props
+
+  if (compact) {
+    const isAgent = conversation.status === 'AGENT_HANDLING'
+
+    return (
+      <Box
+        sx={{
+          px: 1,
+          py: 1.5,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          backgroundColor: 'background.paper',
+          borderBottom: theme => `1px solid ${theme.palette.divider}`
+        }}
+      >
+        {onBack && (
+          <IconButton onClick={onBack} aria-label='Volver a los chats'>
+            <Icon icon='tabler:arrow-left' />
+          </IconButton>
+        )}
+        <Box
+          onClick={onToggleRightSidebar}
+          sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer' }}
+        >
+          <CustomAvatar skin='light' color='success' sx={{ width: 36, height: 36, fontWeight: 600, flexShrink: 0 }}>
+            {conversation.customer.initials}
+          </CustomAvatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography noWrap variant='subtitle2' sx={{ fontWeight: 600 }}>
+              {conversation.customer.name}
+            </Typography>
+            <Typography noWrap variant='caption' component='div' sx={{ color: 'text.secondary' }}>
+              {isAgent
+                ? `Atiende: ${conversation.assignedUser?.name || currentUserName}`
+                : conversation.status === 'WAITING_AGENT'
+                ? 'Requiere atención'
+                : 'IA respondiendo'}
+            </Typography>
+          </Box>
+        </Box>
+        <Button
+          size='small'
+          variant={isAgent ? 'outlined' : 'contained'}
+          color={isAgent ? 'secondary' : 'success'}
+          onClick={isAgent ? onReleaseToBot : onTakeOver}
+          startIcon={<Icon icon={isAgent ? 'tabler:robot' : 'tabler:headset'} fontSize='1rem' />}
+          sx={{ flexShrink: 0, px: 2 }}
+        >
+          {isAgent ? 'A la IA' : 'Tomar'}
+        </Button>
+        <IconButton size='small' onClick={onToggleRightSidebar} aria-label='Ficha del cliente'>
+          <Icon icon='tabler:info-circle' />
+        </IconButton>
+      </Box>
+    )
+  }
 
   return (
   <Box
@@ -50,11 +111,6 @@ const ChatConversationHeader = (props: Props) => {
     }}
   >
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-      {!mdAbove && (
-        <IconButton onClick={onToggleLeftSidebar}>
-          <Icon icon='tabler:menu-2' />
-        </IconButton>
-      )}
       <Box onClick={onToggleRightSidebar} sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: 3 }}>
         <CustomAvatar skin='light' color='success' sx={{ width: 38, height: 38, fontWeight: 600 }}>
           {conversation.customer.initials}

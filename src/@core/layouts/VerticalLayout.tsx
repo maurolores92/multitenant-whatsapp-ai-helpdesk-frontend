@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 // ** MUI Imports
 import Fab from '@mui/material/Fab'
-import { styled } from '@mui/material/styles'
+import { styled, useTheme } from '@mui/material/styles'
 import Box, { BoxProps } from '@mui/material/Box'
 
 // ** Icon Imports
@@ -48,7 +48,19 @@ const ContentWrapper = styled('main')(({ theme }) => ({
 
 const VerticalLayout = (props: LayoutProps) => {
   // ** Props
-  const { hidden, settings, children, scrollToTop, footerProps, contentHeightFixed, verticalLayoutProps } = props
+  const {
+    hidden,
+    settings,
+    children,
+    scrollToTop,
+    footerProps,
+    contentHeightFixed,
+    fullBleedOnMobile,
+    verticalLayoutProps
+  } = props
+
+  // ** Hooks
+  const theme = useTheme()
 
   // ** Vars
   const { skin, navHidden, contentWidth } = settings
@@ -110,14 +122,22 @@ const VerticalLayout = (props: LayoutProps) => {
                 mx: 'auto',
                 '@media (min-width:1440px)': { maxWidth: 1440 },
                 '@media (min-width:1200px)': { maxWidth: '100%' }
-              })
+              }),
+              ...(fullBleedOnMobile && { [theme.breakpoints.down('md')]: { p: 0 } })
             }}
           >
             {children}
           </ContentWrapper>
 
           {/* Footer Component */}
-          <Footer footerStyles={footerProps?.sx} footerContent={footerProps?.content} {...props} />
+          <Footer
+            footerStyles={{
+              ...footerProps?.sx,
+              ...(fullBleedOnMobile && { [theme.breakpoints.down('md')]: { display: 'none' } })
+            }}
+            footerContent={footerProps?.content}
+            {...props}
+          />
         </MainContentWrapper>
       </VerticalLayoutWrapper>
 

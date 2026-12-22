@@ -32,8 +32,12 @@ interface Props {
   onOpenGreeting?: () => void
   onTakeOver: () => void
   onReleaseToBot: () => void
-  mdAbove: boolean
-  onToggleLeftSidebar: () => void
+
+  /** Celular: el chat ocupa toda la pantalla con controles más compactos. */
+  compact: boolean
+
+  /** Celular: vuelve a la bandeja. */
+  onBack?: () => void
   onToggleRightSidebar: () => void
 }
 
@@ -47,11 +51,12 @@ const ChatMainContent = (props: Props) => {
     onOpenGreeting,
     onTakeOver,
     onReleaseToBot,
-    mdAbove,
-    onToggleLeftSidebar,
+    compact,
+    onBack,
     onToggleRightSidebar
   } = props
 
+  const alertSx = { py: compact ? 0 : 0.5, mb: compact ? 1.5 : 2, fontSize: compact ? '0.72rem' : '0.78rem' }
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null)
 
@@ -85,6 +90,22 @@ const ChatMainContent = (props: Props) => {
     )
   }
 
+  const messageInput = (
+    <CustomTextField
+      fullWidth
+      value={inputMessage}
+      onChange={e => onInputChange(e.target.value)}
+      onKeyDown={e => e.key === 'Enter' && onSendMessage()}
+      placeholder={
+        compact
+          ? 'Escribe un mensaje...'
+          : activeConv.status === 'BOT_HANDLING'
+          ? 'Escribe para intervenir y responder como operador humano...'
+          : 'Escribe tu respuesta técnica oficial por WhatsApp...'
+      }
+    />
+  )
+
   return (
     <Box
       sx={{
@@ -99,15 +120,15 @@ const ChatMainContent = (props: Props) => {
       <ChatConversationHeader
         conversation={activeConv}
         currentUserName={currentUserName}
-        mdAbove={mdAbove}
+        compact={compact}
+        onBack={onBack}
         onTakeOver={onTakeOver}
         onReleaseToBot={onReleaseToBot}
-        onToggleLeftSidebar={onToggleLeftSidebar}
         onToggleRightSidebar={onToggleRightSidebar}
       />
 
       {/* Messages Area */}
-      <Box sx={{ flex: 1, p: 4, overflowY: 'auto' }}>
+      <Box sx={{ flex: 1, p: compact ? 3 : 4, overflowY: 'auto' }}>
         <Stack spacing={2.5}>
           {activeConv.messages.map(msg => (
             <ChatMessageBubble key={msg.id} message={msg} onPreviewImage={setPreviewImageUrl} />
@@ -119,60 +140,85 @@ const ChatMainContent = (props: Props) => {
       {/* Input Area */}
       <Box
         sx={{
-          p: 3,
+          p: compact ? 2.5 : 3,
           backgroundColor: 'background.paper',
           borderTop: theme => `1px solid ${theme.palette.divider}`
         }}
       >
         {activeConv.status === 'BOT_HANDLING' ? (
-          <Alert severity='info' sx={{ py: 0.5, mb: 2, fontSize: '0.78rem' }}>
-            La IA está respondiendo automáticamente. Si escribes un mensaje, tomarás el control y pausarás al bot.
+          <Alert severity='info' sx={alertSx}>
+            {compact
+              ? 'La IA está respondiendo. Si escribes, tomás el control.'
+              : 'La IA está respondiendo automáticamente. Si escribes un mensaje, tomarás el control y pausarás al bot.'}
           </Alert>
         ) : activeConv.status === 'WAITING_AGENT' ? (
-          <Alert severity='warning' sx={{ py: 0.5, mb: 2, fontSize: '0.78rem' }}>
-            El caso espera a un operador. Mientras nadie tome el chat, la IA habilitada puede seguir respondiendo. Si
-            escribes un mensaje, tomarás el control.
+          <Alert severity='warning' sx={alertSx}>
+            {compact
+              ? 'Espera a un operador. Si escribes, tomás el control.'
+              : 'El caso espera a un operador. Mientras nadie tome el chat, la IA habilitada puede seguir respondiendo. Si escribes un mensaje, tomarás el control.'}
           </Alert>
         ) : (
-          <Alert severity='success' sx={{ py: 0.5, mb: 2, fontSize: '0.78rem' }}>
-            Estás en control del chat. Tu mensaje se enviará por WhatsApp firmado a nombre de{' '}
+          <Alert severity='success' sx={alertSx}>
+            {compact ? 'Respondés' : 'Estás en control del chat. Tu mensaje se enviará por WhatsApp firmado a nombre de'}{' '}
+            {compact ? 'como ' : ''}
             <strong>{currentUserName}</strong>.
           </Alert>
         )}
 
-        <Stack direction='row' spacing={2} sx={{ alignItems: 'center' }}>
-          <CustomTextField
-            fullWidth
-            value={inputMessage}
-            onChange={e => onInputChange(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && onSendMessage()}
-            placeholder={
-              activeConv.status === 'BOT_HANDLING'
-                ? 'Escribe para intervenir y responder como operador humano...'
-                : 'Escribe tu respuesta técnica oficial por WhatsApp...'
-            }
-          />
-          {onOpenGreeting && (
+        {compact ? (
+
+          // Celular: el campo ocupa todo el ancho y las acciones van debajo
+          <Stack spacing={1.5}>
+            {messageInput}
+            <Stack direction='row' spacing={1.5} sx={{ justifyContent: 'flex-end' }}>
+              {onOpenGreeting && (
+                <Button
+                  variant='tonal'
+                  color='secondary'
+                  onClick={onOpenGreeting}
+                  title='Para retomar el contacto si el cliente no escribió en las últimas 24 h'
+                  startIcon={<Icon icon='tabler:hand-stop' />}
+                  sx={{ flex: 1 }}
+                >
+                  Saludar
+                </Button>
+              )}
+              <Button
+                variant='contained'
+                color='success'
+                onClick={onSendMessage}
+                endIcon={<Icon icon='tabler:send' />}
+                sx={{ flex: 1 }}
+              >
+                Enviar
+              </Button>
+            </Stack>
+          </Stack>
+        ) : (
+          <Stack direction='row' spacing={2} sx={{ alignItems: 'center' }}>
+            {messageInput}
+            {onOpenGreeting && (
+              <Button
+                variant='tonal'
+                color='secondary'
+                onClick={onOpenGreeting}
+                title='Para retomar el contacto si el cliente no escribió en las últimas 24 h'
+                sx={{ px: 4, py: 2, flexShrink: 0 }}
+              >
+                Saludar
+              </Button>
+            )}
             <Button
-              variant='tonal'
-              color='secondary'
-              onClick={onOpenGreeting}
-              title='Para retomar el contacto si el cliente no escribió en las últimas 24 h'
-              sx={{ px: 4, py: 2, flexShrink: 0 }}
+              variant='contained'
+              color='success'
+              onClick={onSendMessage}
+              endIcon={<Icon icon='tabler:send' />}
+              sx={{ px: 5, py: 2, flexShrink: 0 }}
             >
-              Saludar
+              Enviar
             </Button>
-          )}
-          <Button
-            variant='contained'
-            color='success'
-            onClick={onSendMessage}
-            endIcon={<Icon icon='tabler:send' />}
-            sx={{ px: 5, py: 2, flexShrink: 0 }}
-          >
-            Enviar
-          </Button>
-        </Stack>
+          </Stack>
+        )}
       </Box>
 
       <Dialog open={Boolean(previewImageUrl)} onClose={() => setPreviewImageUrl(null)} maxWidth='md'>

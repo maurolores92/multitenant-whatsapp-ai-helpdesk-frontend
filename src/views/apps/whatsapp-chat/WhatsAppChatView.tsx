@@ -23,6 +23,7 @@ import { useChatActions } from './useChatActions'
 import { useSupportGreeting } from './useSupportGreeting'
 import SupportGreetingDialog from './SupportGreetingDialog'
 import { useServiceOrderNotice } from './useServiceOrderNotice'
+import { useMobileChatNavigation } from './useMobileChatNavigation'
 
 /**
  * Chats de IA: bandeja de WhatsApp de la línea (módulo) seleccionada.
@@ -38,20 +39,32 @@ const WhatsAppChatView = () => {
   const sidebarWidth = smAbove ? 340 : 300
 
   const [searchQuery, setSearchQuery] = useState<string>('')
-  const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
   const [rightSidebarOpen, setRightSidebarOpen] = useState<boolean>(false)
 
   const currentUser = { id: String(user?.id ?? ''), name: user?.name || 'Operador', role: user?.role || 'OPERATOR' }
 
   const chatModules = useChatModules()
-  const { conversations, setConversations, selectedConvId, setSelectedConvId, activeConv, loadConversations, isRefreshing } =
-    useConversations(chatModules.selectedModule?.area ?? null)
+  const {
+    conversations,
+    setConversations,
+    selectedConvId,
+    setSelectedConvId,
+    openConversation,
+    activeConv,
+    loadConversations,
+    isRefreshing
+  } = useConversations(chatModules.selectedModule?.area ?? null)
+  const mobileNav = useMobileChatNavigation({
+    isMobile: !mdAbove,
+    conversationIds: conversations.map(c => c.id),
+    selectedConvId,
+    onOpenConversation: openConversation,
+    onSyncSelection: setSelectedConvId
+  })
   const actions = useChatActions({ activeConv, setConversations, currentUser })
   const orderNotice = useServiceOrderNotice(activeConv)
   const greeting = useSupportGreeting({ activeConv, setConversations, currentUser })
   const canSendGreeting = chatModules.selectedModule?.area === 'TECHNICAL_SERVICE'
-
-  const toggleLeftSidebar = () => setLeftSidebarOpen(!leftSidebarOpen)
 
   return (
     <Box
@@ -60,25 +73,28 @@ const WhatsAppChatView = () => {
         width: '100%',
         height: '100%',
         display: 'flex',
-        borderRadius: 1,
         overflow: 'hidden',
         position: 'relative',
         backgroundColor: 'background.paper',
-        boxShadow: settings.skin === 'bordered' ? 0 : 6,
-        ...(settings.skin === 'bordered' && { border: `1px solid ${theme.palette.divider}` })
+        ...(mdAbove
+          ? {
+              borderRadius: 1,
+              boxShadow: settings.skin === 'bordered' ? 0 : 6,
+              ...(settings.skin === 'bordered' && { border: `1px solid ${theme.palette.divider}` })
+            }
+          : { borderTop: `1px solid ${theme.palette.divider}` })
       }}
     >
+      {mobileNav.showList && (
       <ChatSidebarLeft
         conversations={conversations}
         selectedConvId={selectedConvId}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onSelectConv={setSelectedConvId}
+        onSelectConv={mobileNav.openChat}
         onRefresh={loadConversations}
         isRefreshing={isRefreshing}
-        mdAbove={mdAbove}
-        leftSidebarOpen={leftSidebarOpen}
-        onToggleLeftSidebar={toggleLeftSidebar}
+        fullWidth={!mdAbove}
         sidebarWidth={sidebarWidth}
         operatorName={currentUser.name}
         operatorInitials={getInitials(currentUser.name)}
@@ -92,7 +108,9 @@ const WhatsAppChatView = () => {
           />
         }
       />
+      )}
 
+      {mobileNav.showChat && (
       <ChatMainContent
         activeConv={activeConv ?? undefined}
         currentUserName={currentUser.name}
@@ -102,10 +120,11 @@ const WhatsAppChatView = () => {
         onOpenGreeting={canSendGreeting ? greeting.openDialog : undefined}
         onTakeOver={actions.handleTakeOver}
         onReleaseToBot={actions.handleReleaseToBot}
-        mdAbove={mdAbove}
-        onToggleLeftSidebar={toggleLeftSidebar}
+        compact={!mdAbove}
+        onBack={mdAbove ? undefined : mobileNav.backToList}
         onToggleRightSidebar={() => setRightSidebarOpen(!rightSidebarOpen)}
       />
+      )}
 
       <ChatDetailsSidebar
         activeConv={activeConv ?? undefined}

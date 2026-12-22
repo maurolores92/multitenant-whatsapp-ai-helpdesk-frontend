@@ -28,9 +28,10 @@ import { useSettings } from 'src/@core/hooks/useSettings'
 interface Props {
   children: ReactNode
   contentHeightFixed?: boolean
+  fullBleedOnMobile?: boolean
 }
 
-const UserLayout = ({ children, contentHeightFixed }: Props) => {
+const UserLayout = ({ children, contentHeightFixed, fullBleedOnMobile }: Props) => {
   // ** Hooks
   const { settings: savedSettings, saveSettings } = useSettings()
 
@@ -58,6 +59,7 @@ const UserLayout = ({ children, contentHeightFixed }: Props) => {
       settings={settings}
       saveSettings={saveSettings}
       contentHeightFixed={contentHeightFixed}
+      fullBleedOnMobile={fullBleedOnMobile}
       verticalLayoutProps={{
         navMenu: {
           navItems: VerticalNavItems(),

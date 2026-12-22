@@ -30,9 +30,9 @@ interface Props {
   onSelectConv: (id: string) => void
   onRefresh: () => void
   isRefreshing: boolean
-  mdAbove: boolean
-  leftSidebarOpen: boolean
-  onToggleLeftSidebar: () => void
+
+  /** Celular: la bandeja ocupa toda la pantalla (el chat se abre aparte). */
+  fullWidth: boolean
   sidebarWidth: number
   operatorName: string
   operatorInitials: string
@@ -48,9 +48,7 @@ const ChatSidebarLeft = (props: Props) => {
     onSelectConv,
     onRefresh,
     isRefreshing,
-    mdAbove,
-    leftSidebarOpen,
-    onToggleLeftSidebar,
+    fullWidth,
     sidebarWidth,
     operatorName,
     operatorInitials,
@@ -70,26 +68,19 @@ const ChatSidebarLeft = (props: Props) => {
 
   return (
     <Drawer
-      open={leftSidebarOpen}
-      onClose={onToggleLeftSidebar}
-      variant={mdAbove ? 'permanent' : 'temporary'}
-      ModalProps={{ disablePortal: true, keepMounted: true }}
+      open
+      variant='permanent'
       sx={{
-        zIndex: 7,
         height: '100%',
         display: 'block',
-        position: mdAbove ? 'static' : 'absolute',
+        ...(fullWidth && { width: '100%' }),
         '& .MuiDrawer-paper': {
           boxShadow: 'none',
-          width: sidebarWidth,
-          position: mdAbove ? 'static' : 'absolute',
+          width: fullWidth ? '100%' : sidebarWidth,
+          position: 'static',
           borderTopLeftRadius: theme => theme.shape.borderRadius,
-          borderBottomLeftRadius: theme => theme.shape.borderRadius
-        },
-        '& > .MuiBackdrop-root': {
-          borderRadius: 1,
-          position: 'absolute',
-          zIndex: theme => theme.zIndex.drawer - 1
+          borderBottomLeftRadius: theme => theme.shape.borderRadius,
+          ...(fullWidth && { borderRight: 0, borderRadius: 1 })
         }
       }}
     >
@@ -148,11 +139,6 @@ const ChatSidebarLeft = (props: Props) => {
           </IconButton>
         </Tooltip>
 
-        {!mdAbove && (
-          <IconButton size='small' onClick={onToggleLeftSidebar}>
-            <Icon icon='tabler:x' />
-          </IconButton>
-        )}
       </Box>
 
       {/* Línea de WhatsApp (módulo) */}
@@ -178,10 +164,7 @@ const ChatSidebarLeft = (props: Props) => {
                     key={conv.id}
                     conv={conv}
                     isSelected={conv.id === selectedConvId}
-                    onSelect={() => {
-                      onSelectConv(conv.id)
-                      if (!mdAbove) onToggleLeftSidebar()
-                    }}
+                    onSelect={() => onSelectConv(conv.id)}
                   />
                 ))
               )}
