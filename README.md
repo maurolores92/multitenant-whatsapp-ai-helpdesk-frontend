@@ -1,100 +1,84 @@
-# Vuexy Next.js Admin Template
+# WhatsApp Helpdesk
 
-Welcome to the **Vuexy Next.js Admin Template** project! This is a modern, responsive, and highly customizable React-based admin template built with Next.js and Material-UI (MUI). It provides a solid foundation for building enterprise-level dashboards and single-page applications.
+Panel para atender clientes por WhatsApp con ayuda de IA. La IA responde las consultas, crea los tickets y deriva a una persona cuando hace falta; el equipo sigue todo desde un mismo lugar.
 
-## 🚀 Features
+Está pensado para empresas de servicio técnico de impresoras: conoce a los clientes, sus equipos y el tipo de contrato que tiene cada uno.
 
-- **Built with Next.js 13**: Leveraging the power of React, Server-Side Rendering (SSR), and Static Site Generation (SSG).
-- **Material-UI (MUI v5)**: Comprehensive set of UI components tailored for an excellent developer experience and beautiful designs.
-- **Form Management**: Easy and robust forms with `react-hook-form` and validation via `yup`.
-- **State Management**: Predictable state management using Redux Toolkit (`@reduxjs/toolkit`).
-- **Data Tables**: Feature-rich data grids and tables with `@mui/x-data-grid`.
-- **Charts & Graphs**: Interactive visualizations using `chart.js`, `recharts`, and `react-apexcharts`.
-- **Internationalization (i18n)**: Out-of-the-box support for multiple languages using `i18next` and `react-i18next`.
-- **Authentication**: JWT-based authentication context ready to be connected to your backend.
-- **Calendar & Events**: Event management components powered by `@fullcalendar/react`.
-- **Fully Responsive**: Carefully designed layouts that work perfectly on desktop, tablet, and mobile devices.
+La API está en [multitenant-whatsapp-ai-helpdesk-backend](https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-backend) (NestJS, PostgreSQL, WhatsApp Cloud API y Gemini).
 
-## 📦 Getting Started
+## Qué se puede hacer
 
-Follow these steps to set up the project locally.
+- **Chats:** ver las conversaciones en tiempo real, tomar una para responder en persona y devolverla después a la IA. Se adapta al celular.
+- **Tickets de soporte:** seguir los que crea la IA, con prioridad, equipo y motivo, y avisar al cliente por WhatsApp cuando tiene orden de servicio.
+- **Pedidos de insumos:** gestionar las solicitudes de compra que llegan por chat.
+- **Clientes y equipos:** consultar la ficha de cada cliente, sincronizada a diario con el ERP.
+- **Contadores:** pedir cada mes las lecturas de las impresoras con mensajes programados y ver quién no respondió.
+- **Clientes VIP:** marcar los contactos a los que siempre responde una persona.
+- **Entrenamiento de la IA:** cargar reglas, conocimiento técnico y ejemplos, y probar las respuestas en un simulador.
+- **Usuarios y permisos:** elegir qué módulos y acciones tiene cada operador.
 
-### Prerequisites
+Cada módulo, como Soporte Técnico o Contadores, tiene su propia línea de WhatsApp y su propia IA.
 
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine. This project is tested with Node.js 18+.
+## Tecnologías
 
-### Installation
+Next.js 16 (Pages Router) · React 19 · TypeScript · MUI 9 · React Hook Form · Yup · CASL · Socket.IO · Recharts
 
-1. Clone the repository:
+La interfaz parte de la plantilla de administración Vuexy, adaptada a este proyecto.
 
-   ```bash
-   git clone https://github.com/maurolores92/Template-vuexy-front.git
-   cd Template-vuexy-front
-   ```
+## Ponerlo en marcha
 
-2. Install dependencies (Using npm or yarn):
-
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-### Running the Development Server
-
-To start the development server:
+Necesitas Node.js 26, pnpm y el [backend](https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-backend) funcionando en el puerto 5000. No tiene modo demo.
 
 ```bash
-npm run dev
-# or
-yarn dev
+git clone https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-frontend.git
+cd multitenant-whatsapp-ai-helpdesk-frontend
+cp .env.example .env
+pnpm install
+pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result. The page will auto-reload when you make changes.
+Abre <http://localhost:3000> e ingresa con un usuario del backend.
 
-### Building for Production
+| Variable              | Para qué sirve                    | Valor local                 |
+| --------------------- | --------------------------------- | --------------------------- |
+| `NEXT_PUBLIC_API_URL` | Dirección de la API               | `http://localhost:5000/api` |
+| `NEXT_PUBLIC_WS_URL`  | Servidor de avisos en tiempo real | `http://localhost:5000`     |
 
-To create an optimized production build:
+Las dos se incorporan al compilar: si cambian, hay que volver a generar la aplicación.
+
+### Con Docker
 
 ```bash
-npm run build
-# or
-yarn build
+docker compose up --build
 ```
 
-You can then run the built application using:
+## Comandos
 
-```bash
-npm run start
-# or
-yarn start
+| Comando       | Qué hace                                |
+| ------------- | --------------------------------------- |
+| `pnpm dev`    | Inicia el entorno de desarrollo         |
+| `pnpm build`  | Compila para producción                 |
+| `pnpm start`  | Sirve la versión compilada              |
+| `pnpm lint`   | Revisa el código y corrige lo que puede |
+| `pnpm format` | Da formato con Prettier                 |
+
+## Estructura
+
+```text
+src/
+├── @core/        Base de la plantilla: tema, layout y componentes genéricos
+├── configs/      API, permisos y tema
+├── context/      Sesión del usuario
+├── hooks/        Sesión, datos remotos y conexión en tiempo real
+├── navigation/   Menú
+├── pages/        Rutas y permiso que exige cada una
+└── views/
+    ├── apps/       Chats, tickets, clientes, módulos y usuarios
+    └── dashboard/  Paneles de Soporte Técnico y Contadores
 ```
 
-## 📂 Project Structure
+Los permisos se definen en `src/configs/permissions.ts` y se aplican con CASL en el menú, las rutas y las acciones. El backend también los comprueba.
 
-A quick look at the top-level files and directories you'll see in this project:
+## Autor
 
-- `src/`
-  - `pages/`: Next.js routing. Each file represents a route.
-  - `views/`: React components separated by domain/feature (e.g., apps, dashboards, forms, ui, etc.).
-  - `@core/`: Core layout components, theme overrides, and generic UI elements.
-  - `types/`: TypeScript definitions and interfaces used across the app.
-  - `store/`: Redux slices and store configuration.
-  - `configs/`: Application-wide configurations (theme, navigation, i18n).
-- `public/`: Static assets like images and fonts.
-- `styles/`: Global CSS styles.
-
-## 🛠 Commands
-
-- `npm run dev`: Starts the Next.js development server.
-- `npm run build`: Builds the app for production.
-- `npm run start`: Starts the production server.
-- `npm run lint`: Runs ESLint to catch syntax and style issues.
-- `npm run format`: Runs Prettier to format the codebase.
-- `npm run build:icons`: Bundles the custom Iconify icons.
-
-## 📝 License
-
-This project is intended for educational and developmental purposes.
-
----
+Mauricio Lores · [codewithmauricio.tech](https://codewithmauricio.tech) · [LinkedIn](https://www.linkedin.com/in/mauriciolores/)
