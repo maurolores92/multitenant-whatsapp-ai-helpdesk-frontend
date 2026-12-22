@@ -8,11 +8,23 @@ import toast from 'react-hot-toast'
 import api from 'src/configs/api'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { useRemoteData } from 'src/hooks/useRemoteData'
-import { ContractKindFilter, CustomerOrigin, ErpCustomersPage } from './types'
+import { ALL_CONTRACT_TYPES, ContractTypeOption, CustomerOrigin, ErpCustomersPage } from './types'
 
 const SEARCH_DEBOUNCE_MS = 400
 
 const EMPTY_PAGE: ErpCustomersPage = { items: [], total: 0, lastSyncAt: null, lastSyncStatus: null }
+
+const NO_CONTRACT_TYPES: ContractTypeOption[] = []
+
+const fetchContractTypes = async (): Promise<ContractTypeOption[]> => {
+  try {
+    const res = await api.get('/erp-customers/contract-types')
+
+    return Array.isArray(res.data) ? res.data : NO_CONTRACT_TYPES
+  } catch {
+    return NO_CONTRACT_TYPES
+  }
+}
 
 const fetchCustomersPage = async (query: string): Promise<ErpCustomersPage> => {
   try {
@@ -36,7 +48,7 @@ export const useErpCustomers = () => {
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [origin, setOriginFilter] = useState<CustomerOrigin>('erp')
-  const [contractKind, setContractKindFilter] = useState<ContractKindFilter>('ALL')
+  const [contractType, setContractTypeFilter] = useState<string>(ALL_CONTRACT_TYPES)
 
   // Al cambiar un filtro se vuelve a la primera página
   const resetPage = () => setPaginationModel(prev => (prev.page === 0 ? prev : { ...prev, page: 0 }))
@@ -52,12 +64,12 @@ export const useErpCustomers = () => {
 
   const setOrigin = (value: CustomerOrigin) => {
     setOriginFilter(value)
-    if (value === 'whatsapp') setContractKindFilter('ALL')
+    if (value === 'whatsapp') setContractTypeFilter(ALL_CONTRACT_TYPES)
     resetPage()
   }
 
-  const setContractKind = (value: ContractKindFilter) => {
-    setContractKindFilter(value)
+  const setContractType = (value: string) => {
+    setContractTypeFilter(value)
     resetPage()
   }
 
@@ -67,10 +79,11 @@ export const useErpCustomers = () => {
     origin
   })
   if (debouncedSearch) params.set('search', debouncedSearch)
-  if (contractKind !== 'ALL') params.set('contractKind', contractKind)
+  if (contractType !== ALL_CONTRACT_TYPES) params.set('contractType', contractType)
   const query = params.toString()
 
   const { isLoading } = useRemoteData(query, () => fetchCustomersPage(query), setData)
+  const { data: contractTypes } = useRemoteData('erp-contract-types', fetchContractTypes)
 
   return {
     customers: data.items,
@@ -84,7 +97,8 @@ export const useErpCustomers = () => {
     setSearch,
     origin,
     setOrigin,
-    contractKind,
-    setContractKind
+    contractType,
+    setContractType,
+    contractTypes: contractTypes ?? NO_CONTRACT_TYPES
   }
 }

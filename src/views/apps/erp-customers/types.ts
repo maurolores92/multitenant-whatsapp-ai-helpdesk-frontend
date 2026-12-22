@@ -1,6 +1,18 @@
 export type ContractKind = 'SUBSCRIBER' | 'TYM' | 'OTHER'
 export type CustomerOrigin = 'erp' | 'whatsapp'
-export type ContractKindFilter = ContractKind | 'ALL'
+
+/** Tipo de contrato del ERP (tipo de máquina, ej. "CLIENTE ABONADO 2") con su clase. */
+export interface ContractTypeTag {
+  name: string
+  kind: ContractKind
+}
+
+/** Tipo de contrato sincronizado, con cuántos equipos lo tienen (filtro del listado). */
+export interface ContractTypeOption extends ContractTypeTag {
+  equipmentsCount: number
+}
+
+export const ALL_CONTRACT_TYPES = 'ALL'
 
 type ChipColor = 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'info'
 
@@ -27,6 +39,7 @@ export interface ErpCustomerItem {
   equipmentsCount: number
   openTicketsCount: number
   contractKinds: ContractKind[]
+  contractTypes: ContractTypeTag[]
 }
 
 export interface ErpCustomersPage {

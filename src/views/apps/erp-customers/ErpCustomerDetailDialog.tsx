@@ -17,7 +17,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 
 // ** Hooks, Types & Subcomponents
 import { useErpCustomerDetail } from './useErpCustomerDetail'
-import EquipmentContractCard from './EquipmentContractCard'
+import CustomerEquipmentsTable from './CustomerEquipmentsTable'
 import { CustomerTicket, ErpCustomerDetail, formatDate } from './types'
 import { TICKET_STATUS_META, TicketStatus } from '../tickets/types'
 
@@ -91,11 +91,7 @@ const CustomerDetailContent = ({ detail }: { detail: ErpCustomerDetail }) => (
         El cliente no tiene equipos sincronizados.
       </Typography>
     ) : (
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        {detail.equipments.map(equipment => (
-          <EquipmentContractCard key={equipment.id} equipment={equipment} />
-        ))}
-      </Box>
+      <CustomerEquipmentsTable equipments={detail.equipments} />
     )}
 
     <SectionTitle>Últimos tickets</SectionTitle>
@@ -114,7 +110,7 @@ const ErpCustomerDetailDialog = ({ customerId, onClose }: Props) => {
   const { detail, isLoading } = useErpCustomerDetail(customerId)
 
   return (
-    <Dialog open={customerId !== null} onClose={onClose} fullWidth maxWidth='md' scroll='body'>
+    <Dialog open={customerId !== null} onClose={onClose} fullWidth maxWidth='lg' scroll='body'>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant='h5' noWrap>

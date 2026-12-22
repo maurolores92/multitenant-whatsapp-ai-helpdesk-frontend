@@ -7,10 +7,10 @@ import { GridColDef } from '@mui/x-data-grid'
 
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
-import CustomChip from 'src/@core/components/mui/chip'
 
 // ** Types
-import { CONTRACT_KIND_META, ErpCustomerItem } from './types'
+import { ErpCustomerItem } from './types'
+import ContractTypeChip from './ContractTypeChip'
 
 /** Columnas del listado de clientes sincronizados del ERP. */
 export const buildErpCustomerColumns = (onOpen: (customer: ErpCustomerItem) => void): GridColDef[] => [
@@ -31,11 +31,11 @@ export const buildErpCustomerColumns = (onOpen: (customer: ErpCustomerItem) => v
     sortable: false,
     renderCell: ({ row }: { row: ErpCustomerItem }) => (
       <Box sx={{ minWidth: 0 }}>
-        <Typography noWrap variant='body2' sx={{ fontWeight: 600 }}>
+        <Typography noWrap variant='body2' sx={{ fontWeight: 600, lineHeight: 1.3 }}>
           {row.name}
         </Typography>
         {row.companyName && row.companyName !== row.name && (
-          <Typography noWrap variant='caption' sx={{ color: 'text.secondary', display: 'block' }}>
+          <Typography noWrap variant='caption' sx={{ color: 'text.secondary', display: 'block', lineHeight: 1.3 }}>
             {row.companyName}
           </Typography>
         )}
@@ -51,28 +51,21 @@ export const buildErpCustomerColumns = (onOpen: (customer: ErpCustomerItem) => v
     valueGetter: (_value, row: ErpCustomerItem) => row.locality || '—'
   },
   {
-    flex: 0.18,
-    minWidth: 160,
-    field: 'contractKinds',
+    flex: 0.24,
+    minWidth: 200,
+    field: 'contractTypes',
     display: 'flex',
     headerName: 'Contratos',
     sortable: false,
     renderCell: ({ row }: { row: ErpCustomerItem }) =>
-      row.contractKinds.length === 0 ? (
+      row.contractTypes.length === 0 ? (
         <Typography variant='body2' sx={{ color: 'text.disabled' }}>
           Sin contrato
         </Typography>
       ) : (
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          {row.contractKinds.map(kind => (
-            <CustomChip
-              key={kind}
-              rounded
-              size='small'
-              skin='light'
-              color={CONTRACT_KIND_META[kind].color}
-              label={CONTRACT_KIND_META[kind].label}
-            />
+        <Box sx={{ display: 'flex', gap: 1, overflow: 'hidden' }}>
+          {row.contractTypes.map(type => (
+            <ContractTypeChip key={type.name} name={type.name} kind={type.kind} />
           ))}
         </Box>
       )

@@ -20,7 +20,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import { useErpCustomers } from './useErpCustomers'
 import { buildErpCustomerColumns } from './ErpCustomersTableColumns'
 import ErpCustomerDetailDialog from './ErpCustomerDetailDialog'
-import { CONTRACT_KIND_META, ContractKind, ContractKindFilter, CustomerOrigin, formatDate } from './types'
+import { ALL_CONTRACT_TYPES, CustomerOrigin, formatDate } from './types'
 
 const SYNC_STATUS_COLOR: Record<string, 'success' | 'warning' | 'error'> = {
   SUCCESS: 'success',
@@ -62,6 +62,7 @@ const ErpCustomersView = () => {
                 <CustomTextField
                   fullWidth
                   value={list.search}
+                  label='Buscar'
                   onChange={e => list.setSearch(e.target.value)}
                   placeholder='Buscar por nombre, razón social, código, CUIT o teléfono...'
                   slotProps={{
@@ -92,14 +93,14 @@ const ErpCustomersView = () => {
                   select
                   fullWidth
                   label='Tipo de contrato'
-                  value={list.contractKind}
+                  value={list.contractType}
                   disabled={list.origin === 'whatsapp'}
-                  onChange={e => list.setContractKind(e.target.value as ContractKindFilter)}
+                  onChange={e => list.setContractType(e.target.value)}
                 >
-                  <MenuItem value='ALL'>Todos</MenuItem>
-                  {(Object.keys(CONTRACT_KIND_META) as ContractKind[]).map(kind => (
-                    <MenuItem key={kind} value={kind}>
-                      {CONTRACT_KIND_META[kind].label}
+                  <MenuItem value={ALL_CONTRACT_TYPES}>Todos</MenuItem>
+                  {list.contractTypes.map(type => (
+                    <MenuItem key={type.name} value={type.name}>
+                      {type.name} ({type.equipmentsCount} {type.equipmentsCount === 1 ? 'equipo' : 'equipos'})
                     </MenuItem>
                   ))}
                 </CustomTextField>
@@ -109,7 +110,7 @@ const ErpCustomersView = () => {
           <Divider sx={{ m: '0 !important' }} />
           <DataGrid
             autoHeight
-            rowHeight={60}
+            rowHeight={46}
             loading={list.isLoading}
             rows={list.customers}
             columns={columns}
