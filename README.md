@@ -23,7 +23,7 @@ Cada módulo, como Soporte Técnico o Contadores, tiene su propia línea de What
 
 Next.js 16 (Pages Router) · React 19 · TypeScript · MUI 9 · React Hook Form · Yup · CASL · Socket.IO · Recharts
 
-La interfaz parte de la plantilla de administración Vuexy, adaptada a este proyecto.
+La interfaz parte de la plantilla comercial [Vuexy](https://themeforest.net/item/vuexy-vuejs-html-laravel-admin-dashboard-template/23328599), adaptada a este proyecto. La uso con una licencia comprada; la plantilla no es de mi autoría y conserva su propia licencia.
 
 ## Ponerlo en marcha
 
