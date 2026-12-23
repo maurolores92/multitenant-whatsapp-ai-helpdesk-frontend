@@ -36,6 +36,12 @@ Cada módulo, como Soporte Técnico o Contadores, tiene su propia línea de What
 
 Las capturas usan datos inventados.
 
+## Demo
+
+El botón **Probar la demo** abre el panel completo en el navegador, sin registro ni backend, con datos inventados. Los cambios quedan solo en ese navegador y se pueden reiniciar desde el menú del usuario.
+
+La demo no incluye el entrenamiento de la IA, la conexión con WhatsApp, la sincronización con el ERP ni los archivos Excel, porque dependen de servicios externos. Las respuestas de la IA que se ven en los chats son ejemplos.
+
 ## Tecnologías
 
 Next.js 16 (Pages Router) · React 19 · TypeScript · MUI 9 · React Hook Form · Yup · CASL · Socket.IO · Recharts
@@ -44,7 +50,7 @@ La interfaz parte de la plantilla comercial [Vuexy](https://themeforest.net/item
 
 ## Ponerlo en marcha
 
-Necesitas Node.js 26, pnpm y el [backend](https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-backend) funcionando en el puerto 5000. No tiene modo demo.
+Necesitas Node.js 26, pnpm y el [backend](https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-backend) funcionando en el puerto 5000. Para verlo sin backend, elige **Probar la demo** en la pantalla de ingreso.
 
 ```bash
 git clone https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-frontend.git
@@ -61,7 +67,7 @@ Abre <http://localhost:3000> e ingresa con un usuario del backend.
 | `NEXT_PUBLIC_API_URL` | Dirección de la API               | `http://localhost:5000/api` |
 | `NEXT_PUBLIC_WS_URL`  | Servidor de avisos en tiempo real | `http://localhost:5000`     |
 
-Las dos se incorporan al compilar: si cambian, hay que volver a generar la aplicación.
+Las dos se incorporan al compilar: si cambian, hay que volver a generar la aplicación. Si `NEXT_PUBLIC_API_URL` queda vacía, la versión compilada ofrece solo la demo.
 
 ### Con Docker
 
@@ -87,6 +93,7 @@ src/
 ├── @core/        Base de la plantilla: tema, layout y componentes genéricos
 ├── configs/      API, permisos y tema
 ├── context/      Sesión del usuario
+├── demo/         API simulada en el navegador
 ├── hooks/        Sesión, datos remotos y conexión en tiempo real
 ├── navigation/   Menú
 ├── pages/        Rutas y permiso que exige cada una

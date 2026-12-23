@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 import { io, Socket } from 'socket.io-client'
 import authConfig from 'src/configs/auth'
+import { isDemoSession } from 'src/configs/session'
 
 export interface UseSocketOptions {
   token?: string
@@ -96,7 +97,7 @@ export function useSocket(options: UseSocketOptions = {}) {
     const wsUrl = process.env.NEXT_PUBLIC_WS_URL
     const activeToken = token || window.localStorage.getItem(authConfig.storageTokenKeyName)
 
-    if (!wsUrl || !activeToken) {
+    if (!wsUrl || !activeToken || isDemoSession()) {
       if (!activeToken) disconnectGlobalSocket()
 
       return

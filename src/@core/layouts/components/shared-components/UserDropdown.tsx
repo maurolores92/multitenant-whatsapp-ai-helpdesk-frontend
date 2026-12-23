@@ -20,8 +20,9 @@ import Icon from 'src/@core/components/icon'
 import CustomAvatar from 'src/@core/components/mui/avatar'
 import { getInitials } from 'src/@core/utils/get-initials'
 
-// ** Context
+// ** Context & Config
 import { useAuth } from 'src/hooks/useAuth'
+import { isDemoSession } from 'src/configs/session'
 
 // ** Type Imports
 import { Settings } from 'src/@core/context/settingsContext'
@@ -92,6 +93,12 @@ const UserDropdown = (props: Props) => {
       fontSize: '1.5rem',
       color: 'text.secondary'
     }
+  }
+
+  const restartDemo = async () => {
+    const { resetDatabase } = await import('src/demo/database')
+    resetDatabase()
+    router.reload()
   }
 
   const handleLogout = () => {
@@ -196,6 +203,14 @@ const UserDropdown = (props: Props) => {
           </>
         )}
         <Divider sx={{ my: theme => `${theme.spacing(2)} !important` }} />
+        {isDemoSession() && (
+          <MenuItemStyled sx={{ p: 0 }} onClick={restartDemo}>
+            <Box sx={styles}>
+              <Icon icon='tabler:refresh' />
+              Reiniciar la demo
+            </Box>
+          </MenuItemStyled>
+        )}
         <MenuItemStyled sx={{ p: 0 }} onClick={handleLogout}>
           <Box sx={{ ...styles, color: 'error.main', '& svg': { mr: 2.5, fontSize: '1.5rem', color: 'error.main' } }}>
             <Icon icon='tabler:logout' />

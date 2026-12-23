@@ -25,6 +25,9 @@ import NotificationDropdown, {
 } from 'src/@core/layouts/components/shared-components/NotificationDropdown'
 import ShortcutsDropdown, { ShortcutsType } from 'src/@core/layouts/components/shared-components/ShortcutsDropdown'
 
+// ** Config
+import { isDemoSession } from 'src/configs/session'
+
 // ** Hook Import
 import { useAuth } from 'src/hooks/useAuth'
 import { useSocket } from 'src/hooks/useSocket'
@@ -146,7 +149,10 @@ const AppBarContent = (props: Props) => {
         )}
       </Box>
       <Box className='actions-right' sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {auth.user && (
+        {auth.user && isDemoSession() && (
+          <CustomChip rounded skin='light' size='small' color='warning' label='Demo' sx={{ mr: 1 }} />
+        )}
+        {auth.user && !isDemoSession() && (
           <CustomChip
             rounded
             skin='light'
