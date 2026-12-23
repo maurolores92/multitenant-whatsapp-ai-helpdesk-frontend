@@ -21,7 +21,7 @@ import { useOutreachTemplates } from './useOutreachTemplates'
 import { outreachSchema } from './outreachSchema'
 import OutreachScheduleFields from './OutreachScheduleFields'
 import { OutreachFinalMessageField, OutreachTemplateFields } from './OutreachMessageFields'
-import { emptyTemplateMessage, OutreachConfig, OutreachFormValues, reachableMessages } from './types'
+import { emptyTemplateMessage, OutreachConfig, OutreachFormValues, requiredTemplateMessages, totalSends } from './types'
 
 const toFormValues = (config: OutreachConfig): OutreachFormValues => ({
   isEnabled: config.isEnabled,
@@ -51,6 +51,7 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
   const sendDays = useWatch({ control, name: 'sendDays' })
   const sendTimes = useWatch({ control, name: 'sendTimes' })
   const sendTimesCount = sendTimes?.length ?? 0
+  const campaignSends = totalSends(Number(sendDays) || 1, sendTimesCount)
 
   useEffect(() => {
     if (config) reset(toFormValues(config))
@@ -58,7 +59,7 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
 
   // Un mensaje por horario de envío: después del inicial, una insistencia por cada horario siguiente (hasta 2)
   useEffect(() => {
-    const target = reachableMessages(Number(sendDays) || 1, sendTimesCount) - 1
+    const target = requiredTemplateMessages(Number(sendDays) || 1, sendTimesCount) - 1
     if (fields.length < target) append(Array.from({ length: target - fields.length }, emptyTemplateMessage))
     if (fields.length > target) remove(Array.from({ length: fields.length - target }, (_, i) => target + i))
   }, [sendDays, sendTimesCount, fields.length, append, remove])
@@ -85,7 +86,8 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
     >
       <Alert severity='info'>
         En cada horario de envío se manda el mensaje siguiente al cliente que todavía no respondió: primero el inicial,
-        después la insistencia nivel 1 y la nivel 2 (máximo 3 mensajes por mes). Como inician la conversación, WhatsApp
+        después las insistencias, un mensaje por cada horario configurado (desde el 4.º envío se repite la insistencia
+        nivel 2). Como inician la conversación, WhatsApp
         exige que sean <strong>plantillas aprobadas en Meta</strong>: creálas en WhatsApp Manager y elegílas acá. Cuando
         el cliente responde a cualquiera de ellos se le envía la respuesta automática y no se le escribe más en el mes.
         Al principio de cada mes se reinicia "Respondió" de todos los clientes. Los clientes inactivos no reciben
@@ -153,7 +155,11 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
           path={`messages.insistences.${index}`}
           templates={templates}
           title={`Insistencia nivel ${index + 1} (${index + 2}.º envío)`}
-          description={`Se envía en el horario siguiente al ${index === 0 ? 'mensaje inicial' : 'nivel 1'} si el cliente sigue sin responder.`}
+          description={`Se envía en el horario siguiente al ${index === 0 ? 'mensaje inicial' : 'nivel 1'} si el cliente sigue sin responder.${
+            index === fields.length - 1 && campaignSends > fields.length + 1
+              ? ' Se repite en los horarios siguientes mientras no responda.'
+              : ''
+          }`}
         />
       ))}
       <OutreachFinalMessageField control={control} errors={errors} />
