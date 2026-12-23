@@ -24,6 +24,8 @@ import { buildAccountingClientColumns } from './AccountingClientsTableColumns'
 import AccountingClientFormDialog from './AccountingClientFormDialog'
 import DeleteAccountingClientDialog from './DeleteAccountingClientDialog'
 import AccountingClientOptOutDialog from './AccountingClientOptOutDialog'
+import AccountingClientReplyResetDialog from './AccountingClientReplyResetDialog'
+import { useAccountingClientReplyReset } from './useAccountingClientReplyReset'
 import ImportAccountingClientsDialog from './ImportAccountingClientsDialog'
 import { AccountingClientItem, RepliedFilter, StatusFilter } from './types'
 
@@ -39,6 +41,8 @@ const AccountingClientsView = () => {
   const [clientToDelete, setClientToDelete] = useState<AccountingClientItem | null>(null)
   const [clientToToggleOptOut, setClientToToggleOptOut] = useState<AccountingClientItem | null>(null)
   const { toggleOptOut } = useAccountingClientOptOut(list.loadClients)
+  const [clientToResetReply, setClientToResetReply] = useState<AccountingClientItem | null>(null)
+  const { resetReply } = useAccountingClientReplyReset(list.loadClients)
   const [isImportOpen, setIsImportOpen] = useState(false)
 
   const columns = useMemo(
@@ -46,6 +50,7 @@ const AccountingClientsView = () => {
       buildAccountingClientColumns({
         onToggleStatus: list.toggleStatus,
         onToggleOptOut: setClientToToggleOptOut,
+        onResetReply: setClientToResetReply,
         onEdit: client => setFormState({ open: true, client }),
         onDelete: setClientToDelete
       }),
@@ -164,6 +169,11 @@ const AccountingClientsView = () => {
         client={clientToToggleOptOut}
         onClose={() => setClientToToggleOptOut(null)}
         onConfirm={toggleOptOut}
+      />
+      <AccountingClientReplyResetDialog
+        client={clientToResetReply}
+        onClose={() => setClientToResetReply(null)}
+        onConfirm={resetReply}
       />
     </Grid>
   )

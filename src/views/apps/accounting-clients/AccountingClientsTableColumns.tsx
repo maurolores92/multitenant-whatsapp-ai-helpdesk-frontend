@@ -16,6 +16,7 @@ import { AccountingClientItem } from './types'
 interface ColumnHandlers {
   onToggleStatus: (client: AccountingClientItem) => void
   onToggleOptOut: (client: AccountingClientItem) => void
+  onResetReply: (client: AccountingClientItem) => void
   onEdit: (client: AccountingClientItem) => void
   onDelete: (client: AccountingClientItem) => void
 }
@@ -43,6 +44,7 @@ const DateCell = ({ value }: { value?: string | null }) => (
 export const buildAccountingClientColumns = ({
   onToggleStatus,
   onToggleOptOut,
+  onResetReply,
   onEdit,
   onDelete
 }: ColumnHandlers): GridColDef[] => [
@@ -93,15 +95,21 @@ export const buildAccountingClientColumns = ({
     headerAlign: 'center',
     align: 'center',
     headerName: 'Respondió',
-    renderCell: ({ row }: { row: AccountingClientItem }) => (
-      <CustomChip
-        rounded
-        size='small'
-        skin='light'
-        color={row.hasReplied ? 'success' : 'secondary'}
-        label={row.hasReplied ? 'Sí' : 'No'}
-      />
-    )
+    renderCell: ({ row }: { row: AccountingClientItem }) =>
+      row.hasReplied ? (
+        <Tooltip title='Marcar como No para que vuelva a recibir los mensajes de este mes'>
+          <CustomChip
+            rounded
+            size='small'
+            skin='light'
+            color='success'
+            label='Sí'
+            onClick={() => onResetReply(row)}
+          />
+        </Tooltip>
+      ) : (
+        <CustomChip rounded size='small' skin='light' color='secondary' label='No' />
+      )
   },
   {
     flex: 0.09,
