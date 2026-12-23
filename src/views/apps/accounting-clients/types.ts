@@ -31,8 +31,21 @@ export interface AccountingClientItem {
 export interface AccountingCounterReading {
   id: string
   value: number
-  source: 'WHATSAPP' | 'OPERATOR'
+  source: 'WHATSAPP' | 'OPERATOR' | 'AI_PHOTO'
+
+  /** PENDING_REVIEW: dudoso o leído de una foto por la IA; no cuenta hasta que se confirme */
+  status?: 'CONFIRMED' | 'PENDING_REVIEW'
+  reviewReason?: string | null
   createdAt: string
+}
+
+/** Solo los confirmados cuentan para el mes (los por revisar esperan al operador) */
+export const isConfirmedReading = (reading: AccountingCounterReading) => reading.status !== 'PENDING_REVIEW'
+
+export const COUNTER_SOURCE_LABEL: Record<AccountingCounterReading['source'], string> = {
+  WHATSAPP: 'Por WhatsApp',
+  OPERATOR: 'Cargado a mano',
+  AI_PHOTO: 'Leído de la foto (IA)'
 }
 
 /** Contador con separador de miles: 45.320 */

@@ -13,16 +13,24 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import DialogTitle from '@mui/material/DialogTitle'
 import ListItemText from '@mui/material/ListItemText'
+import Stack from '@mui/material/Stack'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
+import CustomChip from 'src/@core/components/mui/chip'
 import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** Subcomponents & Types
 import AccountingClientMediaPanel from './AccountingClientMediaPanel'
-import { AccountingClientItem, AccountingCounterReading, formatCounter } from './types'
+import {
+  AccountingClientItem,
+  AccountingCounterReading,
+  COUNTER_SOURCE_LABEL,
+  formatCounter,
+  isConfirmedReading
+} from './types'
 import { compareWithPreviousMonth, formatDifference } from './accountingClientStatus'
 
 interface Props {
@@ -30,6 +38,7 @@ interface Props {
   onClose: () => void
   onAdd: (clientId: string, value: number) => Promise<AccountingCounterReading[] | null>
   onRemove: (clientId: string, readingId: string) => Promise<AccountingCounterReading[] | null>
+  onConfirm: (clientId: string, readingId: string) => Promise<AccountingCounterReading[] | null>
 }
 
 const COUNTER_INPUT = /^\d{1,9}$/
@@ -48,7 +57,7 @@ const formatDateTime = (value: string) =>
  * Contadores del mes de un Cliente Contador: los que mandó por WhatsApp y los cargados a mano
  * (ej. mandó una foto). Con el primero del mes ya no se le escribe; si se borran todos, vuelve a recibir mensajes.
  */
-const AccountingClientCountersDialog = ({ client, onClose, onAdd, onRemove }: Props) => {
+const AccountingClientCountersDialog = ({ client, onClose, onAdd, onRemove, onConfirm }: Props) => {
   const [readings, setReadings] = useState<AccountingCounterReading[]>(client.counterReadings ?? [])
   const [input, setInput] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -76,8 +85,9 @@ const AccountingClientCountersDialog = ({ client, onClose, onAdd, onRemove }: Pr
       <DialogTitle>Contadores de {client.name}</DialogTitle>
       <DialogContent>
         <Typography variant='body2' sx={{ color: 'text.secondary', mb: 3 }}>
-          Los que manda por WhatsApp se cargan solos. Si mandó una foto, cargá el número acá. Con el primer contador del
-          mes ya no se le escribe; si borrás todos, vuelve a recibir los mensajes.
+          Los que manda por WhatsApp se cargan solos. Si mandó una foto, la IA intenta leer el número y lo deja para
+          que lo confirmes; si no, cargalo acá. Los dudosos (menores que el anterior, por ejemplo) también esperan tu
+          confirmación. Con el primer contador confirmado del mes ya no se le escribe.
         </Typography>
 
         <AccountingClientMediaPanel clientId={client.id} />
@@ -88,31 +98,64 @@ const AccountingClientCountersDialog = ({ client, onClose, onAdd, onRemove }: Pr
           </Typography>
         ) : (
           <List dense sx={{ mb: 3 }}>
-            {readings.map(reading => (
-              <ListItem
-                key={reading.id}
-                disableGutters
-                secondaryAction={
-                  <Tooltip title='Borrar (cargado por error)'>
-                    <IconButton
-                      edge='end'
-                      size='small'
-                      color='error'
-                      disabled={isSaving}
-                      aria-label={`Borrar contador ${formatCounter(reading.value)}`}
-                      onClick={() => run(() => onRemove(client.id, reading.id))}
-                    >
-                      <Icon icon='tabler:trash' fontSize='1.125rem' />
-                    </IconButton>
-                  </Tooltip>
-                }
-              >
-                <ListItemText
-                  primary={formatCounter(reading.value)}
-                  secondary={`${reading.source === 'WHATSAPP' ? 'Por WhatsApp' : 'Cargado a mano'} · ${formatDateTime(reading.createdAt)}`}
-                />
-              </ListItem>
-            ))}
+            {readings.map(reading => {
+              const isPending = !isConfirmedReading(reading)
+
+              return (
+                <ListItem
+                  key={reading.id}
+                  disableGutters
+                  sx={isPending ? { pr: 22 } : undefined}
+                  secondaryAction={
+                    <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
+                      {isPending && (
+                        <Button
+                          size='small'
+                          variant='contained'
+                          color='success'
+                          disabled={isSaving}
+                          startIcon={<Icon icon='tabler:check' />}
+                          onClick={() => run(() => onConfirm(client.id, reading.id))}
+                        >
+                          Confirmar
+                        </Button>
+                      )}
+                      <Tooltip title={isPending ? 'Descartar' : 'Borrar (cargado por error)'}>
+                        <IconButton
+                          edge='end'
+                          size='small'
+                          color='error'
+                          disabled={isSaving}
+                          aria-label={`Borrar contador ${formatCounter(reading.value)}`}
+                          onClick={() => run(() => onRemove(client.id, reading.id))}
+                        >
+                          <Icon icon='tabler:trash' fontSize='1.125rem' />
+                        </IconButton>
+                      </Tooltip>
+                    </Stack>
+                  }
+                >
+                  <ListItemText
+                    primary={
+                      <Box component='span' sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        {formatCounter(reading.value)}
+                        {isPending && <CustomChip rounded size='small' skin='light' color='info' label='Por revisar' />}
+                      </Box>
+                    }
+                    secondary={
+                      <>
+                        {`${COUNTER_SOURCE_LABEL[reading.source]} · ${formatDateTime(reading.createdAt)}`}
+                        {isPending && reading.reviewReason && (
+                          <Box component='span' sx={{ display: 'block', color: 'info.main' }}>
+                            {reading.reviewReason}
+                          </Box>
+                        )}
+                      </>
+                    }
+                  />
+                </ListItem>
+              )
+            })}
           </List>
         )}
 

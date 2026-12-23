@@ -11,7 +11,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 
 // ** Subcomponents & Types
 import AccountingClientSendStatusCell from './AccountingClientSendStatusCell'
-import { AccountingClientItem, formatCounter } from './types'
+import { AccountingClientItem, formatCounter, isConfirmedReading } from './types'
 import { compareWithPreviousMonth, formatDifference, getAccountingClientStatus } from './accountingClientStatus'
 
 interface ColumnHandlers {
@@ -36,10 +36,16 @@ const formatDateTime = (value?: string | null) =>
       })
     : '—'
 
-const DateCell = ({ value }: { value?: string | null }) => (
-  <Typography variant='body2' sx={{ color: value ? 'text.primary' : 'text.disabled' }}>
-    {formatDateTime(value)}
-  </Typography>
+/** Una fecha de actividad con su ícono (enviado / respondió), para apilar dos en la misma celda. */
+const ActivityLine = ({ icon, label, value }: { icon: string; label: string; value?: string | null }) => (
+  <Tooltip title={label}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: value ? 'text.primary' : 'text.disabled' }}>
+      <Icon icon={icon} fontSize='0.875rem' aria-label={label} />
+      <Typography variant='caption' sx={{ color: 'inherit' }}>
+        {formatDateTime(value)}
+      </Typography>
+    </Box>
+  </Tooltip>
 )
 
 /** Columnas del listado de Clientes Contadores. */
@@ -57,38 +63,35 @@ export const buildAccountingClientColumns = ({
     field: 'name',
     display: 'flex',
     headerName: 'Cliente',
-    renderCell: ({ row }: { row: AccountingClientItem }) => (
-      <Typography
-        noWrap
-        variant='body2'
-        sx={{ fontWeight: 600, ...((!row.isActive || row.optedOutAt) && { color: 'text.disabled' }) }}
-      >
-        {row.name}
-      </Typography>
-    )
+    renderCell: ({ row }: { row: AccountingClientItem }) => {
+      const isMuted = !row.isActive || Boolean(row.optedOutAt)
+
+      return (
+        <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <Typography noWrap variant='body2' sx={{ fontWeight: 600, ...(isMuted && { color: 'text.disabled' }) }}>
+            {row.name}
+          </Typography>
+          <Typography noWrap variant='caption' sx={{ color: isMuted ? 'text.disabled' : 'text.secondary' }}>
+            {row.phone}
+          </Typography>
+        </Box>
+      )
+    }
   },
-  { flex: 0.15, minWidth: 150, field: 'phone', headerName: 'Teléfono' },
-  { flex: 0.1, minWidth: 110, field: 'aiMessageCount', headerName: 'Mensajes IA', headerAlign: 'center', align: 'center', },
-  { flex: 0.1, minWidth: 120, field: 'unansweredCount', headerName: 'Sin respuesta', headerAlign: 'center', align: 'center', },
+  { flex: 0.08, minWidth: 100, field: 'aiMessageCount', headerName: 'Mensajes', headerAlign: 'center', align: 'center' },
+  { flex: 0.08, minWidth: 110, field: 'unansweredCount', headerName: 'Sin respuesta', headerAlign: 'center', align: 'center' },
   {
-    flex: 0.15,
-    minWidth: 160,
+    flex: 0.16,
+    minWidth: 190,
     field: 'lastAiMessageAt',
     display: 'flex',
-    headerAlign: 'center',
-    align: 'center',
-    headerName: 'Último mensaje IA',
-    renderCell: ({ row }: { row: AccountingClientItem }) => <DateCell value={row.lastAiMessageAt} />
-  },
-  {
-    flex: 0.15,
-    minWidth: 160,
-    field: 'lastReplyAt',
-    display: 'flex',
-    headerAlign: 'center',
-    align: 'center',
-    headerName: 'Última respuesta',
-    renderCell: ({ row }: { row: AccountingClientItem }) => <DateCell value={row.lastReplyAt} />
+    headerName: 'Último mensaje / respuesta',
+    renderCell: ({ row }: { row: AccountingClientItem }) => (
+      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+        <ActivityLine icon='tabler:send' label='Último mensaje enviado' value={row.lastAiMessageAt} />
+        <ActivityLine icon='tabler:message-reply' label='Última respuesta del cliente' value={row.lastReplyAt} />
+      </Box>
+    )
   },
   {
     flex: 0.14,
@@ -104,7 +107,7 @@ export const buildAccountingClientColumns = ({
 
       // Foto o contador: se abre el panel de contadores. Sin dato: se puede volver a escribirle hoy.
       const action =
-        status.key === 'media' || status.key === 'counter'
+        status.key === 'media' || status.key === 'counter' || status.key === 'review'
           ? () => onOpenCounters(row)
           : status.key === 'no_data'
             ? () => onResetReply(row)
@@ -138,7 +141,9 @@ export const buildAccountingClientColumns = ({
     align: 'center',
     headerName: 'Contador',
     renderCell: ({ row }: { row: AccountingClientItem }) => {
-      const values = (row.counterReadings ?? []).map(reading => formatCounter(reading.value))
+      const readings = row.counterReadings ?? []
+      const values = readings.filter(isConfirmedReading).map(reading => formatCounter(reading.value))
+      const pending = readings.filter(reading => !isConfirmedReading(reading))
       const comparison = compareWithPreviousMonth(row.counterReadings, row.previousCounterReadings)
       const comparisonHint = comparison
         ? ` · Mes anterior: ${formatCounter(comparison.previousTotal)} (${formatDifference(comparison.difference)})`
@@ -146,22 +151,39 @@ export const buildAccountingClientColumns = ({
 
       return (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Tooltip
-            title={
-              values.length > 0
-                ? `Ver o corregir los contadores del mes${comparisonHint}`
-                : 'Cargar el contador a mano'
-            }
-          >
-            <CustomChip
-              rounded
-              size='small'
-              skin='light'
-              color={values.length > 0 ? 'success' : 'warning'}
-              label={values.length > 0 ? values.join(' · ') : 'Falta'}
-              onClick={() => onOpenCounters(row)}
-            />
-          </Tooltip>
+          {(values.length > 0 || pending.length === 0) && (
+            <Tooltip
+              title={
+                values.length > 0
+                  ? `Ver o corregir los contadores del mes${comparisonHint}`
+                  : 'Cargar el contador a mano'
+              }
+            >
+              <CustomChip
+                rounded
+                size='small'
+                skin='light'
+                color={values.length > 0 ? 'success' : 'warning'}
+                label={values.length > 0 ? values.join(' · ') : 'Falta'}
+                onClick={() => onOpenCounters(row)}
+              />
+            </Tooltip>
+          )}
+          {pending.length > 0 && (
+            <Tooltip
+              title={`Por revisar: ${pending.map(reading => formatCounter(reading.value)).join(' · ')}. Abrí el panel para confirmarlo`}
+            >
+              <CustomChip
+                rounded
+                size='small'
+                skin='light'
+                color='info'
+                label={values.length > 0 ? `+${pending.length}` : formatCounter(pending[0].value) + ' ?'}
+                icon={<Icon icon='tabler:eye-check' fontSize='1rem' />}
+                onClick={() => onOpenCounters(row)}
+              />
+            </Tooltip>
+          )}
           {comparison?.isLower && (
             <Tooltip
               title={`Es menor que el mes anterior (${formatCounter(comparison.previousTotal)}): revisá si está bien cargado`}

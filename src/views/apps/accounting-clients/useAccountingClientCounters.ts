@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 // ** Configs & Types
 import api from 'src/configs/api'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
-import { AccountingClientMedia, AccountingCounterReading } from './types'
+import { AccountingClientMedia, AccountingCounterReading, isConfirmedReading } from './types'
 
 /** Fotos, documentos y videos que mandó el cliente este mes (los más recientes primero). */
 export const fetchClientMedia = async (clientId: string): Promise<AccountingClientMedia[]> => {
@@ -41,7 +41,9 @@ export const useAccountingClientCounters = (onChanged: () => Promise<void>) => {
   const removeCounter = async (clientId: string, readingId: string) => {
     try {
       const res = await api.delete<AccountingCounterReading[]>(`/accounting-clients/${clientId}/counters/${readingId}`)
-      toast.success(res.data.length === 0 ? 'Contador borrado: vuelve a recibir los mensajes' : 'Contador borrado')
+      toast.success(
+        res.data.some(isConfirmedReading) ? 'Contador borrado' : 'Contador borrado: vuelve a recibir los mensajes'
+      )
       await onChanged()
 
       return res.data
@@ -52,5 +54,21 @@ export const useAccountingClientCounters = (onChanged: () => Promise<void>) => {
     }
   }
 
-  return { addCounter, removeCounter }
+  const confirmCounter = async (clientId: string, readingId: string) => {
+    try {
+      const res = await api.patch<AccountingCounterReading[]>(
+        `/accounting-clients/${clientId}/counters/${readingId}/confirm`
+      )
+      toast.success('Contador confirmado: ya no se le escribe este mes')
+      await onChanged()
+
+      return res.data
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'No se pudo confirmar el contador'))
+
+      return null
+    }
+  }
+
+  return { addCounter, removeCounter, confirmCounter }
 }

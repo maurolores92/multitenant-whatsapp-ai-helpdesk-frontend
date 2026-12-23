@@ -187,6 +187,7 @@ const AccountingClientsView = () => {
           onClose={() => setClientForCounters(null)}
           onAdd={counters.addCounter}
           onRemove={counters.removeCounter}
+          onConfirm={counters.confirmCounter}
         />
       )}
     </Grid>

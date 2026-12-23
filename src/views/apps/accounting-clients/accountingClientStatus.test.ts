@@ -40,6 +40,15 @@ describe('getAccountingClientStatus', () => {
     expect(getAccountingClientStatus(client({ counterReadings: [reading(100)] })).key).toBe('counter')
   })
 
+  it('un contador por revisar tiene prioridad sobre "Contador recibido"', () => {
+    const pending = { ...reading(4532), status: 'PENDING_REVIEW' as const }
+    expect(getAccountingClientStatus(client({ counterReadings: [pending] })).key).toBe('review')
+    expect(
+      getAccountingClientStatus(client({ counterReceivedAt: '2026-12-10', counterReadings: [reading(100), pending] }))
+        .key
+    ).toBe('review')
+  })
+
   it('la baja manda sobre todo lo demás', () => {
     expect(getAccountingClientStatus(client({ optedOutAt: '2026-12-01', counterReceivedAt: '2026-12-10' })).key).toBe(
       'opted_out'
@@ -62,6 +71,12 @@ describe('compareWithPreviousMonth', () => {
 
   it('avisa si el total bajó', () => {
     expect(compareWithPreviousMonth([reading(900)], [reading(1000)])?.isLower).toBe(true)
+  })
+
+  it('no cuenta los contadores por revisar', () => {
+    const pending = { ...reading(500), status: 'PENDING_REVIEW' as const }
+    expect(compareWithPreviousMonth([pending], [reading(1000)])).toBeNull()
+    expect(compareWithPreviousMonth([reading(1200), pending], [reading(1000)])?.difference).toBe(200)
   })
 
   it('no compara si falta alguno de los dos meses', () => {

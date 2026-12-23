@@ -1,7 +1,14 @@
 // ** Types
-import { AccountingClientItem, AccountingCounterReading } from './types'
+import { AccountingClientItem, AccountingCounterReading, isConfirmedReading } from './types'
 
-export type AccountingClientStatusKey = 'opted_out' | 'inactive' | 'counter' | 'media' | 'no_data' | 'waiting'
+export type AccountingClientStatusKey =
+  | 'opted_out'
+  | 'inactive'
+  | 'review'
+  | 'counter'
+  | 'media'
+  | 'no_data'
+  | 'waiting'
 
 export interface AccountingClientStatus {
   key: AccountingClientStatusKey
@@ -25,6 +32,13 @@ const STATUSES: Record<AccountingClientStatusKey, AccountingClientStatus> = {
     icon: 'tabler:player-pause',
     color: 'secondary',
     hint: 'Los envíos están pausados para este cliente'
+  },
+  review: {
+    key: 'review',
+    label: 'Contador por revisar',
+    icon: 'tabler:eye-check',
+    color: 'info',
+    hint: 'Hay un contador dudoso o leído de una foto por la IA: confirmalo o borralo'
   },
   counter: {
     key: 'counter',
@@ -57,12 +71,14 @@ const STATUSES: Record<AccountingClientStatusKey, AccountingClientStatus> = {
 }
 
 /**
- * Estado del mes de un Cliente Contador, en orden de prioridad: la baja y la pausa mandan,
- * después si ya está el contador, si mandó foto, si respondió sin dato o si no respondió.
+ * Estado del mes de un Cliente Contador, en orden de prioridad: la baja manda, después lo que hay
+ * que revisar, si ya está el contador, la pausa, si mandó foto, si respondió sin dato o si no respondió.
  */
 export const getAccountingClientStatus = (client: AccountingClientItem): AccountingClientStatus => {
+  const readings = client.counterReadings ?? []
   if (client.optedOutAt) return STATUSES.opted_out
-  if (client.counterReceivedAt || (client.counterReadings?.length ?? 0) > 0) return STATUSES.counter
+  if (readings.some(reading => !isConfirmedReading(reading))) return STATUSES.review
+  if (client.counterReceivedAt || readings.some(isConfirmedReading)) return STATUSES.counter
   if (!client.isActive) return STATUSES.inactive
   if (client.pendingMediaAt) return STATUSES.media
   if (client.hasReplied) return STATUSES.no_data
@@ -80,14 +96,15 @@ export interface CounterComparison {
 
 const sumCounters = (readings: AccountingCounterReading[]) => readings.reduce((total, r) => total + r.value, 0)
 
-/** Compara el total de este mes con el del anterior. Null si falta alguno de los dos. */
+/** Compara el total confirmado de este mes con el del anterior. Null si falta alguno de los dos. */
 export const compareWithPreviousMonth = (
   current: AccountingCounterReading[] = [],
   previous: AccountingCounterReading[] = []
 ): CounterComparison | null => {
-  if (current.length === 0 || previous.length === 0) return null
+  const confirmed = current.filter(isConfirmedReading)
+  if (confirmed.length === 0 || previous.length === 0) return null
   const previousTotal = sumCounters(previous)
-  const difference = sumCounters(current) - previousTotal
+  const difference = sumCounters(confirmed) - previousTotal
 
   return { previousTotal, difference, isLower: difference < 0 }
 }

@@ -25,7 +25,7 @@ interface StageOption {
 const STAGE_OPTIONS: StageOption[] = [
   { value: 'ALL', label: 'Todos', icon: 'tabler:list', color: 'primary' },
   { value: 'missing', label: 'Faltan', icon: 'tabler:clock-filled', color: 'warning', count: s => s.missing },
-  { value: 'media', label: 'Fotos por revisar', icon: 'tabler:photo-filled', color: 'info', count: s => s.media },
+  { value: 'media', label: 'Por revisar', icon: 'tabler:eye-check', color: 'info', count: s => s.media },
   {
     value: 'no_data',
     label: 'Respondieron sin dato',
@@ -36,7 +36,7 @@ const STAGE_OPTIONS: StageOption[] = [
   { value: 'done', label: 'Listos', icon: 'tabler:circle-check-filled', color: 'success', count: s => s.done }
 ]
 
-/** Filtros rápidos del mes con sus totales: qué falta y qué hay que revisar. */
+/** Filtros rápidos del mes con sus totales: qué falta y qué hay que revisar (fotos y contadores dudosos). */
 const AccountingClientStageFilters = ({ value, summary, onChange }: Props) => (
   <Box role='group' aria-label='Filtrar por estado del mes' sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
     {STAGE_OPTIONS.map(option => {
