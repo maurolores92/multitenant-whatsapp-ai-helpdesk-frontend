@@ -50,7 +50,7 @@ const UsersView = () => {
         <CardStatsHorizontalWithDetails
           stats={String(counts.total)}
           trend='positive'
-          trendDiff='+100'
+          trendDiff='Total'
           title='Total Usuarios'
           subtitle='Miembros registrados'
           avatarColor='primary'

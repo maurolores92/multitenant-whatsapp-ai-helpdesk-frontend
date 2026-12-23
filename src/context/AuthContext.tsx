@@ -7,6 +7,7 @@ import { useRouter } from 'next/router'
 // ** Config & API
 import api from 'src/configs/api'
 import authConfig from 'src/configs/auth'
+import { startDemoSession } from 'src/configs/session'
 import getHomeRoute from 'src/layouts/components/acl/getHomeRoute'
 import { disconnectGlobalSocket } from 'src/hooks/useSocket'
 
@@ -20,6 +21,7 @@ const defaultProvider: AuthValuesType = {
   setUser: () => null,
   setLoading: () => Boolean,
   login: () => Promise.resolve(),
+  enterDemo: () => Promise.resolve(),
   logout: () => Promise.resolve()
 }
 
@@ -83,29 +85,37 @@ const AuthProvider = ({ children }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const openSession = (data: any) => {
+    const userData: UserDataType = {
+      ...data.user,
+      fullName: data.user?.name,
+      tenant: data.tenant || null,
+      permissions: data.permissions || []
+    }
+
+    window.localStorage.setItem(authConfig.storageUserKeyName, JSON.stringify(userData))
+    window.localStorage.setItem('userData', JSON.stringify(userData))
+
+    setUser(userData)
+
+    const returnUrl = router.query.returnUrl
+    const defaultHome = getHomeRoute(userData.role)
+    const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : defaultHome
+
+    router.replace(redirectURL as string)
+  }
+
+  const handleEnterDemo = async () => {
+    startDemoSession()
+    openSession((await api.get(authConfig.meEndpoint)).data)
+  }
+
   const handleLogin = (params: LoginParams, errorCallback?: ErrCallbackType) => {
     api
       .post(authConfig.loginEndpoint, { email: params.email, password: params.password })
       .then(async response => {
-        const result = response.data
-        const userData: UserDataType = {
-          ...result.user,
-          fullName: result.user?.name,
-          tenant: result.tenant || null,
-          permissions: result.permissions || []
-        }
-
-        window.localStorage.setItem(authConfig.storageTokenKeyName, result.accessToken)
-        window.localStorage.setItem(authConfig.storageUserKeyName, JSON.stringify(userData))
-        window.localStorage.setItem('userData', JSON.stringify(userData))
-
-        setUser(userData)
-
-        const returnUrl = router.query.returnUrl
-        const defaultHome = getHomeRoute(userData.role)
-        const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : defaultHome
-
-        router.replace(redirectURL as string)
+        window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken)
+        openSession(response.data)
       })
       .catch(err => {
         if (errorCallback) {
@@ -128,6 +138,7 @@ const AuthProvider = ({ children }: Props) => {
     setUser,
     setLoading,
     login: handleLogin,
+    enterDemo: handleEnterDemo,
     logout: handleLogout
   }
 

@@ -33,6 +33,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useAuth } from 'src/hooks/useAuth'
 
 // ** Configs & Logo
+import { HAS_BACKEND } from 'src/configs/api'
 import themeConfig from 'src/configs/themeConfig'
 import AppLogo from 'src/layouts/components/AppLogo'
 import AppBrandName from 'src/layouts/components/AppBrandName'
@@ -78,10 +79,7 @@ const FormControlLabel = styled(MuiFormControlLabel)<FormControlLabelProps>(({ t
 }))
 
 const schema = yup.object().shape({
-  email: yup
-    .string()
-    .email('Ingresa un correo electrónico válido')
-    .required('El correo electrónico es obligatorio'),
+  email: yup.string().email('Ingresa un correo electrónico válido').required('El correo electrónico es obligatorio'),
   password: yup
     .string()
     .min(6, 'La contraseña debe contener al menos 6 caracteres')
@@ -103,6 +101,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false)
   const [authError, setAuthError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+  const [isOpeningDemo, setIsOpeningDemo] = useState<boolean>(false)
 
   // ** Hooks
   const auth = useAuth()
@@ -118,6 +117,17 @@ const LoginPage = () => {
     mode: 'onBlur',
     resolver: yupResolver(schema)
   })
+
+  const openDemo = async () => {
+    setAuthError(null)
+    setIsOpeningDemo(true)
+    try {
+      await auth.enterDemo()
+    } catch {
+      setAuthError('No se pudo abrir la demo. Recargá la página y probá de nuevo.')
+      setIsOpeningDemo(false)
+    }
+  }
 
   const onSubmit = (data: FormData) => {
     setAuthError(null)
@@ -181,98 +191,119 @@ const LoginPage = () => {
               </Alert>
             )}
 
-            <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
-              <Box sx={{ mb: 4 }}>
-                <Controller
-                  name='email'
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field: { value, onChange, onBlur } }) => (
-                    <CustomTextField
-                      fullWidth
-                      autoFocus
-                      label='Correo Electrónico'
-                      value={value}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      placeholder='ejemplo@empresa.com'
-                      error={Boolean(errors.email)}
-                      {...(errors.email && { helperText: errors.email.message })}
+            <Button
+              fullWidth
+              size='large'
+              variant='contained'
+              disabled={isOpeningDemo}
+              onClick={openDemo}
+              startIcon={<Icon icon='tabler:player-play' />}
+            >
+              Probar la demo
+            </Button>
+            <Typography variant='body2' sx={{ mt: 2, textAlign: 'center', color: 'text.secondary' }}>
+              Sin registro. Los datos son inventados y tus cambios quedan solo en tu navegador.
+            </Typography>
+
+            {HAS_BACKEND && (
+              <>
+                <Divider sx={{ my: 5 }}>o ingresá con tu cuenta</Divider>
+                <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
+                  <Box sx={{ mb: 4 }}>
+                    <Controller
+                      name='email'
+                      control={control}
+                      rules={{ required: true }}
+                      render={({ field: { value, onChange, onBlur } }) => (
+                        <CustomTextField
+                          fullWidth
+                          autoFocus
+                          label='Correo Electrónico'
+                          value={value}
+                          onBlur={onBlur}
+                          onChange={onChange}
+                          placeholder='ejemplo@empresa.com'
+                          error={Boolean(errors.email)}
+                          {...(errors.email && { helperText: errors.email.message })}
+                        />
+                      )}
                     />
-                  )}
-                />
-              </Box>
-              <Box sx={{ mb: 1.5 }}>
-                <Controller
-                  name='password'
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field: { value, onChange, onBlur } }) => (
-                    <CustomTextField
-                      fullWidth
-                      value={value}
-                      onBlur={onBlur}
-                      label='Contraseña'
-                      onChange={onChange}
-                      id='auth-login-v2-password'
-                      error={Boolean(errors.password)}
-                      {...(errors.password && { helperText: errors.password.message })}
-                      type={showPassword ? 'text' : 'password'}
-                      slotProps={{ input: {
-                        endAdornment: (
-                          <InputAdornment position='end'>
-                            <IconButton
-                              edge='end'
-                              onMouseDown={e => e.preventDefault()}
-                              onClick={() => setShowPassword(!showPassword)}
-                            >
-                              <Icon fontSize='1.25rem' icon={showPassword ? 'tabler:eye' : 'tabler:eye-off'} />
-                            </IconButton>
-                          </InputAdornment>
-                        )
-                      } }}
+                  </Box>
+                  <Box sx={{ mb: 1.5 }}>
+                    <Controller
+                      name='password'
+                      control={control}
+                      rules={{ required: true }}
+                      render={({ field: { value, onChange, onBlur } }) => (
+                        <CustomTextField
+                          fullWidth
+                          value={value}
+                          onBlur={onBlur}
+                          label='Contraseña'
+                          onChange={onChange}
+                          id='auth-login-v2-password'
+                          error={Boolean(errors.password)}
+                          {...(errors.password && { helperText: errors.password.message })}
+                          type={showPassword ? 'text' : 'password'}
+                          slotProps={{
+                            input: {
+                              endAdornment: (
+                                <InputAdornment position='end'>
+                                  <IconButton
+                                    edge='end'
+                                    onMouseDown={e => e.preventDefault()}
+                                    onClick={() => setShowPassword(!showPassword)}
+                                  >
+                                    <Icon fontSize='1.25rem' icon={showPassword ? 'tabler:eye' : 'tabler:eye-off'} />
+                                  </IconButton>
+                                </InputAdornment>
+                              )
+                            }
+                          }}
+                        />
+                      )}
                     />
-                  )}
-                />
-              </Box>
-              <Box
-                sx={{
-                  mb: 3,
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between'
-                }}
+                  </Box>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between'
+                    }}
+                  >
+                    <FormControlLabel
+                      label='Recordar sesión'
+                      control={<Checkbox checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} />}
+                    />
+                  </Box>
+                  <Button fullWidth type='submit' variant='outlined' disabled={isSubmitting} sx={{ mb: 4, py: 2.5 }}>
+                    {isSubmitting ? <CircularProgress size={22} color='inherit' /> : 'Iniciar Sesión'}
+                  </Button>
+                </form>
+              </>
+            )}
+
+            <Divider sx={{ my: theme => `${theme.spacing(6)} !important` }} />
+
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
+              <Icon icon='tabler:shield-check' fontSize='1.125rem' color={theme.palette.success.main} />
+              <Typography variant='caption' sx={{ color: 'text.secondary' }}>
+                Autenticación JWT con RBAC y Aislamiento Multi-Tenant
+              </Typography>
+            </Box>
+
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+              <Typography
+                component={Link}
+                href='/privacy-policy'
+                variant='caption'
+                sx={{ color: 'text.secondary', textDecoration: 'underline', '&:hover': { color: 'primary.main' } }}
               >
-                <FormControlLabel
-                  label='Recordar sesión'
-                  control={<Checkbox checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} />}
-                />
-              </Box>
-              <Button fullWidth type='submit' variant='contained' disabled={isSubmitting} sx={{ mb: 4, py: 2.5 }}>
-                {isSubmitting ? <CircularProgress size={22} color='inherit' /> : 'Iniciar Sesión'}
-              </Button>
-
-              <Divider sx={{ my: theme => `${theme.spacing(6)} !important` }} />
-
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
-                <Icon icon='tabler:shield-check' fontSize='1.125rem' color={theme.palette.success.main} />
-                <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                  Autenticación JWT con RBAC y Aislamiento Multi-Tenant
-                </Typography>
-              </Box>
-
-              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
-                <Typography
-                  component={Link}
-                  href='/privacy-policy'
-                  variant='caption'
-                  sx={{ color: 'text.secondary', textDecoration: 'underline', '&:hover': { color: 'primary.main' } }}
-                >
-                  Política de Privacidad y Términos de Uso
-                </Typography>
-              </Box>
-            </form>
+                Política de Privacidad y Términos de Uso
+              </Typography>
+            </Box>
           </Box>
         </Box>
       </RightWrapper>
