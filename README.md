@@ -38,7 +38,7 @@ Las capturas usan datos inventados.
 
 ## Demo
 
-El botón **Probar la demo** abre el panel completo en el navegador, sin registro ni backend, con datos inventados. Los cambios quedan solo en ese navegador y se pueden reiniciar desde el menú del usuario.
+**[Ver la demo](https://whatsapp-ai-helpdesk.vercel.app)**: el botón **Probar la demo** abre el panel completo en el navegador, sin registro ni backend, con datos inventados. Los cambios quedan solo en ese navegador y se pueden reiniciar desde el menú del usuario.
 
 La demo no incluye el entrenamiento de la IA, la conexión con WhatsApp, la sincronización con el ERP ni los archivos Excel, porque dependen de servicios externos. Las respuestas de la IA que se ven en los chats son ejemplos.
 
