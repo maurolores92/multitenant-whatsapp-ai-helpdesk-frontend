@@ -119,14 +119,15 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
 
       <Alert severity='info'>
         <Typography variant='caption'>
-          Los mensajes que lleguen a este Phone Number ID se enrutan a este módulo y a su IA.
+          Los mensajes que lleguen a este número (según su identificador del número de teléfono) se enrutan a este módulo.
         </Typography>
       </Alert>
 
       <CustomTextField
         fullWidth
-        label='WhatsApp Phone Number ID'
+        label='Identificador del número de teléfono'
         placeholder='Ej: 102938475610293'
+        helperText='En WhatsApp Manager > Números de teléfono, debajo del número (en la API: Phone Number ID)'
         value={form.whatsappPhoneNumberId}
         onChange={e => setForm({ ...form, whatsappPhoneNumberId: e.target.value })}
         slotProps={{ input: {
@@ -140,15 +141,16 @@ const ModuleWhatsAppForm = ({ module, onSaved }: Props) => {
 
       <CustomTextField
         fullWidth
-        label='WhatsApp Business Account ID (WABA ID)'
+        label='Identificador de la cuenta de WhatsApp Business'
         placeholder='Ej: 987654321098765'
+        helperText='En WhatsApp Manager > Resumen de la cuenta (en la API: WABA ID). Se usa para leer las plantillas'
         value={form.whatsappWabaId}
         onChange={e => setForm({ ...form, whatsappWabaId: e.target.value })}
       />
 
       <CustomTextField
         fullWidth
-        label='System User Permanent Access Token'
+        label='Token de acceso permanente (usuario del sistema)'
         type={showToken ? 'text' : 'password'}
         placeholder={module.hasWhatsAppToken ? 'Token guardado (escribí uno nuevo solo para reemplazarlo)' : 'EAA...'}
         value={form.whatsappAccessToken}
