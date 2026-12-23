@@ -23,6 +23,7 @@ export interface OutreachConfig extends OutreachFormValues {
 
 export const MAX_SEND_DAYS = 10
 export const MAX_SEND_TIMES = 4
+
 /** Mensajes programados por ciclo: inicial + 2 insistencias, uno por horario de envío */
 export const MAX_OUTREACH_MESSAGES = 3
 export const DEFAULT_AUTO_REPLY = 'Muchas gracias por responder.'
