@@ -1,10 +1,14 @@
 # WhatsApp Helpdesk
 
+[![CI](https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-frontend/actions/workflows/ci.yml)
+
 Panel para atender clientes por WhatsApp con ayuda de IA. La IA responde las consultas, crea los tickets y deriva a una persona cuando hace falta; el equipo sigue todo desde un mismo lugar.
 
 Está pensado para empresas de servicio técnico de impresoras: conoce a los clientes, sus equipos y el tipo de contrato que tiene cada uno.
 
 La API está en [multitenant-whatsapp-ai-helpdesk-backend](https://github.com/maurolores92/multitenant-whatsapp-ai-helpdesk-backend) (NestJS, PostgreSQL, WhatsApp Cloud API y Gemini).
+
+![Panel de Soporte Técnico con chats, tickets y conversaciones por día](docs/panel.png)
 
 ## Qué se puede hacer
 
@@ -18,6 +22,19 @@ La API está en [multitenant-whatsapp-ai-helpdesk-backend](https://github.com/ma
 - **Usuarios y permisos:** elegir qué módulos y acciones tiene cada operador.
 
 Cada módulo, como Soporte Técnico o Contadores, tiene su propia línea de WhatsApp y su propia IA.
+
+### El chat en el celular
+
+<p>
+  <img src="docs/chat-bandeja.png" alt="Bandeja de conversaciones en el celular" width="300">
+  <img src="docs/chat-celular.png" alt="Conversación atendida por la IA que espera a un operador" width="300">
+</p>
+
+### Permisos por persona
+
+![Edición de los permisos de un operador, agrupados por módulo](docs/permisos.png)
+
+Las capturas usan datos inventados.
 
 ## Tecnologías
 
@@ -59,6 +76,7 @@ docker compose up --build
 | `pnpm dev`    | Inicia el entorno de desarrollo         |
 | `pnpm build`  | Compila para producción                 |
 | `pnpm start`  | Sirve la versión compilada              |
+| `pnpm test`   | Ejecuta las pruebas                     |
 | `pnpm lint`   | Revisa el código y corrige lo que puede |
 | `pnpm format` | Da formato con Prettier                 |
 
