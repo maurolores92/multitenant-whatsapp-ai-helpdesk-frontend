@@ -114,15 +114,15 @@ interface FinalProps {
   errors: FieldErrors<OutreachFormValues>
 }
 
-/** Respuesta automática: texto libre, se envía apenas el cliente responde a cualquiera de los mensajes. */
+/** Confirmación del contador: texto libre, se envía cuando el cliente manda el contador. */
 export const OutreachFinalMessageField = ({ control, errors }: FinalProps) => (
   <Box sx={{ p: 4, borderRadius: 1, border: theme => `1px solid ${theme.palette.divider}` }}>
     <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
-      Respuesta automática
+      Confirmación del contador
     </Typography>
     <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block', mb: 3 }}>
-      Se envía una sola vez cuando el cliente contesta cualquiera de los mensajes programados, y se dejan de enviar
-      insistencias ese mes. No necesita plantilla de Meta.
+      Se envía cuando el cliente manda el contador (desde ahí no se le escribe más en el mes). Si responde sin el
+      contador, no se le contesta. No necesita plantilla de Meta.
     </Typography>
     <Controller
       name='messages.final.body'
@@ -133,10 +133,13 @@ export const OutreachFinalMessageField = ({ control, errors }: FinalProps) => (
           fullWidth
           multiline
           rows={3}
-          label='Texto de la respuesta automática'
+          label='Texto de la confirmación'
           placeholder={DEFAULT_AUTO_REPLY}
           error={Boolean(errors.messages?.final?.body)}
-          helperText={errors.messages?.final?.body?.message || 'Usá {{1}} para el nombre del cliente'}
+          helperText={
+            errors.messages?.final?.body?.message ||
+            'Usá {{contador}} para el número recibido y {{1}} para el nombre del cliente'
+          }
         />
       )}
     />

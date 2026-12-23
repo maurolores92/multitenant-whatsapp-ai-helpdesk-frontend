@@ -11,12 +11,14 @@ import CustomChip from 'src/@core/components/mui/chip'
 
 // ** Subcomponents & Types
 import AccountingClientSendStatusCell from './AccountingClientSendStatusCell'
-import { AccountingClientItem } from './types'
+import { AccountingClientItem, formatCounter } from './types'
+import { compareWithPreviousMonth, formatDifference, getAccountingClientStatus } from './accountingClientStatus'
 
 interface ColumnHandlers {
   onToggleStatus: (client: AccountingClientItem) => void
   onToggleOptOut: (client: AccountingClientItem) => void
   onResetReply: (client: AccountingClientItem) => void
+  onOpenCounters: (client: AccountingClientItem) => void
   onEdit: (client: AccountingClientItem) => void
   onDelete: (client: AccountingClientItem) => void
 }
@@ -45,6 +47,7 @@ export const buildAccountingClientColumns = ({
   onToggleStatus,
   onToggleOptOut,
   onResetReply,
+  onOpenCounters,
   onEdit,
   onDelete
 }: ColumnHandlers): GridColDef[] => [
@@ -88,28 +91,89 @@ export const buildAccountingClientColumns = ({
     renderCell: ({ row }: { row: AccountingClientItem }) => <DateCell value={row.lastReplyAt} />
   },
   {
-    flex: 0.09,
-    minWidth: 110,
-    field: 'hasReplied',
+    flex: 0.14,
+    minWidth: 170,
+    sortable: false,
+    field: 'monthStatus',
     display: 'flex',
     headerAlign: 'center',
     align: 'center',
-    headerName: 'Respondió',
-    renderCell: ({ row }: { row: AccountingClientItem }) =>
-      row.hasReplied ? (
-        <Tooltip title='Marcar como No para que vuelva a recibir los mensajes de este mes'>
+    headerName: 'Estado',
+    renderCell: ({ row }: { row: AccountingClientItem }) => {
+      const status = getAccountingClientStatus(row)
+
+      // Foto o contador: se abre el panel de contadores. Sin dato: se puede volver a escribirle hoy.
+      const action =
+        status.key === 'media' || status.key === 'counter'
+          ? () => onOpenCounters(row)
+          : status.key === 'no_data'
+            ? () => onResetReply(row)
+            : undefined
+
+      const actionHint =
+        status.key === 'no_data' ? ' · Clic para volver a escribirle desde el mensaje inicial' : ''
+
+      return (
+        <Tooltip title={`${status.hint}${actionHint}`}>
           <CustomChip
             rounded
             size='small'
             skin='light'
-            color='success'
-            label='Sí'
-            onClick={() => onResetReply(row)}
+            color={status.color}
+            label={status.label}
+            icon={<Icon icon={status.icon} fontSize='1rem' />}
+            onClick={action}
           />
         </Tooltip>
-      ) : (
-        <CustomChip rounded size='small' skin='light' color='secondary' label='No' />
       )
+    }
+  },
+  {
+    flex: 0.13,
+    minWidth: 150,
+    sortable: false,
+    field: 'counterReadings',
+    display: 'flex',
+    headerAlign: 'center',
+    align: 'center',
+    headerName: 'Contador',
+    renderCell: ({ row }: { row: AccountingClientItem }) => {
+      const values = (row.counterReadings ?? []).map(reading => formatCounter(reading.value))
+      const comparison = compareWithPreviousMonth(row.counterReadings, row.previousCounterReadings)
+      const comparisonHint = comparison
+        ? ` · Mes anterior: ${formatCounter(comparison.previousTotal)} (${formatDifference(comparison.difference)})`
+        : ''
+
+      return (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Tooltip
+            title={
+              values.length > 0
+                ? `Ver o corregir los contadores del mes${comparisonHint}`
+                : 'Cargar el contador a mano'
+            }
+          >
+            <CustomChip
+              rounded
+              size='small'
+              skin='light'
+              color={values.length > 0 ? 'success' : 'warning'}
+              label={values.length > 0 ? values.join(' · ') : 'Falta'}
+              onClick={() => onOpenCounters(row)}
+            />
+          </Tooltip>
+          {comparison?.isLower && (
+            <Tooltip
+              title={`Es menor que el mes anterior (${formatCounter(comparison.previousTotal)}): revisá si está bien cargado`}
+            >
+              <Box component='span' sx={{ display: 'flex', color: 'error.main' }}>
+                <Icon icon='tabler:alert-triangle' fontSize='1.125rem' />
+              </Box>
+            </Tooltip>
+          )}
+        </Box>
+      )
+    }
   },
   {
     flex: 0.09,

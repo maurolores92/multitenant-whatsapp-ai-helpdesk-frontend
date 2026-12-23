@@ -26,8 +26,11 @@ import DeleteAccountingClientDialog from './DeleteAccountingClientDialog'
 import AccountingClientOptOutDialog from './AccountingClientOptOutDialog'
 import AccountingClientReplyResetDialog from './AccountingClientReplyResetDialog'
 import { useAccountingClientReplyReset } from './useAccountingClientReplyReset'
+import AccountingClientCountersDialog from './AccountingClientCountersDialog'
+import { useAccountingClientCounters } from './useAccountingClientCounters'
 import ImportAccountingClientsDialog from './ImportAccountingClientsDialog'
-import { AccountingClientItem, RepliedFilter, StatusFilter } from './types'
+import AccountingClientStageFilters from './AccountingClientStageFilters'
+import { AccountingClientItem, StatusFilter } from './types'
 
 /**
  * Clientes Contadores: destinatarios de los mensajes mensuales por WhatsApp del módulo Contadores.
@@ -43,6 +46,8 @@ const AccountingClientsView = () => {
   const { toggleOptOut } = useAccountingClientOptOut(list.loadClients)
   const [clientToResetReply, setClientToResetReply] = useState<AccountingClientItem | null>(null)
   const { resetReply } = useAccountingClientReplyReset(list.loadClients)
+  const [clientForCounters, setClientForCounters] = useState<AccountingClientItem | null>(null)
+  const counters = useAccountingClientCounters(list.loadClients)
   const [isImportOpen, setIsImportOpen] = useState(false)
 
   const columns = useMemo(
@@ -51,6 +56,7 @@ const AccountingClientsView = () => {
         onToggleStatus: list.toggleStatus,
         onToggleOptOut: setClientToToggleOptOut,
         onResetReply: setClientToResetReply,
+        onOpenCounters: setClientForCounters,
         onEdit: client => setFormState({ open: true, client }),
         onDelete: setClientToDelete
       }),
@@ -67,6 +73,15 @@ const AccountingClientsView = () => {
             subheader='Clientes que reciben los mensajes mensuales por WhatsApp y el seguimiento de sus respuestas.'
             action={
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                <Button
+                  variant='outlined'
+                  color='secondary'
+                  disabled={list.isExporting}
+                  startIcon={<Icon icon='tabler:file-spreadsheet' />}
+                  onClick={list.exportCounters}
+                >
+                  {list.isExporting ? 'Exportando...' : 'Exportar contadores'}
+                </Button>
                 <Button
                   variant='outlined'
                   startIcon={<Icon icon='tabler:file-import' />}
@@ -86,7 +101,7 @@ const AccountingClientsView = () => {
           />
           <CardContent>
             <Grid container spacing={4}>
-              <Grid size={{ xs: 12, sm: 6 }}>
+              <Grid size={{ xs: 12, sm: 8 }}>
                 <CustomTextField
                   fullWidth
                   value={list.search}
@@ -101,7 +116,7 @@ const AccountingClientsView = () => {
                   } }}
                 />
               </Grid>
-              <Grid size={{ xs: 12, sm: 3 }}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <CustomTextField
                   select
                   fullWidth
@@ -109,24 +124,14 @@ const AccountingClientsView = () => {
                   onChange={e => list.setStatus(e.target.value as StatusFilter)}
                   slotProps={{ select: { displayEmpty: true } }}
                 >
-                  <MenuItem value='ALL'>Estado: todos</MenuItem>
-                  <MenuItem value='active'>Estado: activos</MenuItem>
-                  <MenuItem value='inactive'>Estado: inactivos</MenuItem>
-                  <MenuItem value='opted_out'>Estado: dados de baja</MenuItem>
+                  <MenuItem value='ALL'>Envíos: todos</MenuItem>
+                  <MenuItem value='active'>Envíos: activos</MenuItem>
+                  <MenuItem value='inactive'>Envíos: inactivos</MenuItem>
+                  <MenuItem value='opted_out'>Envíos: dados de baja</MenuItem>
                 </CustomTextField>
               </Grid>
-              <Grid size={{ xs: 12, sm: 3 }}>
-                <CustomTextField
-                  select
-                  fullWidth
-                  value={list.replied}
-                  onChange={e => list.setReplied(e.target.value as RepliedFilter)}
-                  slotProps={{ select: { displayEmpty: true } }}
-                >
-                  <MenuItem value='ALL'>Respondió: todos</MenuItem>
-                  <MenuItem value='yes'>Respondió: sí</MenuItem>
-                  <MenuItem value='no'>Respondió: no</MenuItem>
-                </CustomTextField>
+              <Grid size={12}>
+                <AccountingClientStageFilters value={list.stage} summary={list.summary} onChange={list.setStage} />
               </Grid>
             </Grid>
           </CardContent>
@@ -175,6 +180,15 @@ const AccountingClientsView = () => {
         onClose={() => setClientToResetReply(null)}
         onConfirm={resetReply}
       />
+      {clientForCounters && (
+        <AccountingClientCountersDialog
+          key={clientForCounters.id}
+          client={clientForCounters}
+          onClose={() => setClientForCounters(null)}
+          onAdd={counters.addCounter}
+          onRemove={counters.removeCounter}
+        />
+      )}
     </Grid>
   )
 }

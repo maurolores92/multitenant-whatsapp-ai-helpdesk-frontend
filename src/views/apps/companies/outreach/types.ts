@@ -28,7 +28,7 @@ export const MAX_SEND_TIMES = 24
 
 /** Plantillas que se configuran: inicial + 2 insistencias. Los envíos no tienen tope: uno por horario */
 export const MAX_TEMPLATE_MESSAGES = 3
-export const DEFAULT_AUTO_REPLY = 'Muchas gracias por responder.'
+export const DEFAULT_AUTO_REPLY = '¡Gracias! Registramos el contador {{contador}}.'
 
 /** Envíos de la campaña por cliente que no responde: uno por cada horario de cada día. */
 export const totalSends = (sendDays: number, sendTimesCount: number) =>

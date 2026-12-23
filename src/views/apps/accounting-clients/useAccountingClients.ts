@@ -11,7 +11,8 @@ import {
   AccountingClientFormValues,
   AccountingClientItem,
   AccountingClientsPage,
-  RepliedFilter,
+  AccountingClientsSummary,
+  StageFilter,
   StatusFilter
 } from './types'
 import { useRemoteData } from 'src/hooks/useRemoteData'
@@ -19,6 +20,8 @@ import { useRemoteData } from 'src/hooks/useRemoteData'
 const SEARCH_DEBOUNCE_MS = 400
 
 const EMPTY_PAGE: AccountingClientsPage = { items: [], total: 0 }
+
+const EMPTY_SUMMARY: AccountingClientsSummary = { missing: 0, media: 0, noData: 0, done: 0 }
 
 const fetchClientsPage = async (query: string): Promise<AccountingClientsPage> => {
   try {
@@ -32,6 +35,37 @@ const fetchClientsPage = async (query: string): Promise<AccountingClientsPage> =
   }
 }
 
+const fetchSummary = async (search: string): Promise<AccountingClientsSummary> => {
+  try {
+    const res = await api.get<AccountingClientsSummary>('/accounting-clients/summary', {
+      params: search ? { search } : undefined
+    })
+
+    return res.data
+  } catch {
+    // Sin totales el listado sigue funcionando: los filtros se muestran sin número
+    return EMPTY_SUMMARY
+  }
+}
+
+/** Mes en curso en Argentina: "2026-12" */
+const currentArgentinaMonth = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+    year: 'numeric',
+    month: '2-digit'
+  }).format(new Date())
+
+/** Descarga un archivo recibido como blob con el nombre indicado. */
+const downloadBlob = (blob: Blob, fileName: string) => {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
 /**
  * Listado paginado de Clientes Contadores (paginación y filtros en el servidor) y sus acciones.
  */
@@ -40,8 +74,9 @@ export const useAccountingClients = () => {
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [replied, setRepliedFilter] = useState<RepliedFilter>('ALL')
   const [status, setStatusFilter] = useState<StatusFilter>('ALL')
+  const [stage, setStageFilter] = useState<StageFilter>('ALL')
+  const [isExporting, setIsExporting] = useState(false)
 
   // Al cambiar un filtro se vuelve a la primera página
   const resetPage = () => setPaginationModel(prev => (prev.page === 0 ? prev : { ...prev, page: 0 }))
@@ -55,13 +90,13 @@ export const useAccountingClients = () => {
     return () => clearTimeout(timer)
   }, [search])
 
-  const setReplied = (value: RepliedFilter) => {
-    setRepliedFilter(value)
+  const setStatus = (value: StatusFilter) => {
+    setStatusFilter(value)
     resetPage()
   }
 
-  const setStatus = (value: StatusFilter) => {
-    setStatusFilter(value)
+  const setStage = (value: StageFilter) => {
+    setStageFilter(value)
     resetPage()
   }
 
@@ -70,11 +105,34 @@ export const useAccountingClients = () => {
     pageSize: String(paginationModel.pageSize)
   })
   if (debouncedSearch) params.set('search', debouncedSearch)
-  if (replied !== 'ALL') params.set('replied', replied)
   if (status !== 'ALL') params.set('status', status)
+  if (stage !== 'ALL') params.set('stage', stage)
   const query = params.toString()
 
-  const { isLoading, reload: loadClients } = useRemoteData(query, () => fetchClientsPage(query), setData)
+  const { isLoading, reload: reloadPage } = useRemoteData(query, () => fetchClientsPage(query), setData)
+  const { data: summary, reload: reloadSummary } = useRemoteData(`summary:${debouncedSearch}`, () =>
+    fetchSummary(debouncedSearch)
+  )
+
+  // Cualquier cambio (contador, baja, edición) mueve los totales de los filtros
+  const loadClients = async () => {
+    await Promise.all([reloadPage(), reloadSummary()])
+  }
+
+  /** Excel con los contadores del mes en curso. */
+  const exportCounters = async () => {
+    setIsExporting(true)
+    try {
+      const res = await api.get<Blob>('/accounting-clients/counters/export', { responseType: 'blob' })
+
+      // El nombre se arma acá: el navegador no expone Content-Disposition entre dominios distintos
+      downloadBlob(res.data, `contadores-${currentArgentinaMonth()}.xlsx`)
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'No se pudo exportar los contadores'))
+    } finally {
+      setIsExporting(false)
+    }
+  }
 
   const saveClient = async (values: AccountingClientFormValues, editing: AccountingClientItem | null) => {
     try {
@@ -100,6 +158,7 @@ export const useAccountingClients = () => {
     try {
       await api.patch(`/accounting-clients/${client.id}/status`, { isActive })
       setData(prev => ({ ...prev, items: prev.items.map(c => (c.id === client.id ? { ...c, isActive } : c)) }))
+      void reloadSummary()
       toast.success(isActive ? `${client.name}: envíos habilitados` : `${client.name}: no recibirá más mensajes`)
     } catch (error) {
       toast.error(getErrorMessage(error, 'No se pudo cambiar el estado del cliente'))
@@ -128,10 +187,13 @@ export const useAccountingClients = () => {
     setPaginationModel,
     search,
     setSearch,
-    replied,
-    setReplied,
     status,
     setStatus,
+    stage,
+    setStage,
+    summary: summary ?? EMPTY_SUMMARY,
+    exportCounters,
+    isExporting,
     loadClients,
     saveClient,
     toggleStatus,

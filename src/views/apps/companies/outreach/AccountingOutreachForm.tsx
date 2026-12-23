@@ -85,13 +85,13 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
       sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}
     >
       <Alert severity='info'>
-        En cada horario de envío se manda el mensaje siguiente al cliente que todavía no respondió: primero el inicial,
-        después las insistencias, un mensaje por cada horario configurado (desde el 4.º envío se repite la insistencia
-        nivel 2). Como inician la conversación, WhatsApp
-        exige que sean <strong>plantillas aprobadas en Meta</strong>: creálas en WhatsApp Manager y elegílas acá. Cuando
-        el cliente responde a cualquiera de ellos se le envía la respuesta automática y no se le escribe más en el mes.
-        Al principio de cada mes se reinicia "Respondió" de todos los clientes. Los clientes inactivos no reciben
-        mensajes.
+        En cada horario de envío se manda el mensaje siguiente a cada cliente que todavía no mandó el contador: primero
+        el inicial, después las insistencias, un mensaje por cada horario configurado (desde el 4.º envío se repite la
+        insistencia nivel 2). Como inician la conversación, WhatsApp exige que sean{' '}
+        <strong>plantillas aprobadas en Meta</strong>: creálas en WhatsApp Manager y elegílas acá. Cuando el cliente
+        manda el contador se le confirma el número y no se le escribe más en el mes. Si responde sin el contador, no se
+        le contesta y se le vuelve a escribir al día siguiente. Al principio de cada mes se reinicia el seguimiento de
+        todos los clientes. Los clientes inactivos o dados de baja no reciben mensajes.
       </Alert>
 
       <Controller
