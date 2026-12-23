@@ -4,16 +4,16 @@ import toast from 'react-hot-toast'
 // ** Configs & Types
 import api from 'src/configs/api'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
-import { AccountingClientMedia, AccountingCounterReading, isConfirmedReading } from './types'
+import { AccountingClientMessage, AccountingCounterReading, isConfirmedReading } from './types'
 
-/** Fotos, documentos y videos que mandó el cliente este mes (los más recientes primero). */
-export const fetchClientMedia = async (clientId: string): Promise<AccountingClientMedia[]> => {
+/** Últimos mensajes que mandó el cliente (los más recientes primero). */
+export const fetchClientMessages = async (clientId: string): Promise<AccountingClientMessage[]> => {
   try {
-    const res = await api.get<AccountingClientMedia[]>(`/accounting-clients/${clientId}/media`)
+    const res = await api.get<AccountingClientMessage[]>(`/accounting-clients/${clientId}/messages`)
 
     return res.data
   } catch (error) {
-    toast.error(getErrorMessage(error, 'No se pudieron cargar las fotos del cliente'))
+    toast.error(getErrorMessage(error, 'No se pudieron cargar los mensajes del cliente'))
 
     return []
   }

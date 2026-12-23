@@ -64,11 +64,11 @@ export interface AccountingClientsSummary {
   done: number
 }
 
-/** Foto, documento o video que mandó el cliente este mes */
-export interface AccountingClientMedia {
+/** Mensaje que mandó el cliente (texto, foto, archivo o audio) */
+export interface AccountingClientMessage {
   id: string
   content: string
-  mediaUrl: string
+  mediaUrl?: string | null
   mediaType?: string | null
   createdAt: string
 }
