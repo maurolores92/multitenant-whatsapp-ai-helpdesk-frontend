@@ -8,6 +8,7 @@ import Icon from 'src/@core/components/icon'
 // ** Types & Helpers
 import { WhatsAppAgentItem } from './types'
 import { hasErpSync, usesAi } from './moduleMeta'
+import brand from 'src/configs/brand'
 
 /** Acciones que se configuran en un modal (ModuleActionDialog). */
 export type ModuleDialogAction = 'whatsapp' | 'erp' | 'outreach'
@@ -56,7 +57,7 @@ const ACTIONS: ActionDefinition[] = [
   },
   {
     action: 'erp',
-    label: 'Sincronización HelpCopies ERP',
+    label: `Sincronización ${brand.erpName}`,
     icon: 'tabler:database-import',
     color: 'warning',
     isAvailable: hasErpSync

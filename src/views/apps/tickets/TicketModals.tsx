@@ -27,6 +27,7 @@ import {
   TICKET_STATUS_META
 } from './types'
 import { QuickEditState, TicketEditForm } from './hooks/useTicketActions'
+import brand from 'src/configs/brand'
 
 interface OrderModalProps {
   ticket: TicketItem | null
@@ -233,7 +234,7 @@ export const TicketEditModal = ({
                   <CustomTextField
                     select
                     fullWidth
-                    label='Problema Sincronizado (HelpCopies ERP)'
+                    label={`Problema Sincronizado (${brand.erpName})`}
                     value={editForm.problemTypeId}
                     onChange={e => {
                       const picked = problemTypes.find(p => p.id === e.target.value)

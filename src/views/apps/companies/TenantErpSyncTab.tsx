@@ -26,6 +26,7 @@ import api from 'src/configs/api'
 import { useSocket } from 'src/hooks/useSocket'
 import { TenantRef } from './types'
 import { useErpSyncConfig } from './useErpSyncConfig'
+import brand from 'src/configs/brand'
 
 interface Props {
   tenant: TenantRef
@@ -82,7 +83,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
         isActive: form.isActive,
         autoSyncMonthly: form.autoSyncMonthly
       })
-      toast.success('Configuración de HelpCopies ERP guardada')
+      toast.success(`Configuración de ${brand.erpName} guardada`)
       loadConfig()
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Error al guardar configuración ERP')
@@ -97,9 +98,9 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
     try {
       const res = await api.post(`/tenants/${tenant.id}/erp-sync/test-connection`)
       setTestResult(res.data)
-      toast.success('Conexión verificada contra HelpCopies ERP')
+      toast.success(`Conexión verificada contra ${brand.erpName}`)
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Falló la prueba de conexión con HelpCopies ERP')
+      toast.error(err?.response?.data?.message || `Falló la prueba de conexión con ${brand.erpName}`)
     } finally {
       setTesting(false)
     }
@@ -112,7 +113,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
       {
         timestamp: new Date().toISOString(),
         level: 'info',
-        message: 'Iniciando sincronización ETL contra HelpCopies ERP...'
+        message: `Iniciando sincronización ETL contra ${brand.erpName}...`
       }
     ])
     try {
@@ -142,7 +143,7 @@ const TenantErpSyncTab = ({ tenant, onRefresh }: Props) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Alert severity='info'>
-        Una vez por día (00:00 hs, Argentina) se copian desde <strong>HelpCopies ERP</strong> a WhatsApp IA los{' '}
+        Una vez por día (00:00 hs, Argentina) se copian desde <strong>{brand.erpName}</strong> a WhatsApp IA los{' '}
         <strong>Clientes</strong> (por código externo / <code>COD_CLIENT</code>), <strong>Equipos</strong> asociados a
         cada cliente, el <strong>Catálogo de Problemas</strong> que usa la IA al crear tickets y el{' '}
         <strong>tipo de contrato y cobertura</strong> de cada equipo (Abonado / TyM), que define si un pedido va a

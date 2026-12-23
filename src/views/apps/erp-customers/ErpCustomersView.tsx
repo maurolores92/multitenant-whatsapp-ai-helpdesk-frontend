@@ -21,6 +21,7 @@ import { useErpCustomers } from './useErpCustomers'
 import { buildErpCustomerColumns } from './ErpCustomersTableColumns'
 import ErpCustomerDetailDialog from './ErpCustomerDetailDialog'
 import { ALL_CONTRACT_TYPES, CustomerOrigin, formatDate } from './types'
+import brand from 'src/configs/brand'
 
 const SYNC_STATUS_COLOR: Record<string, 'success' | 'warning' | 'error'> = {
   SUCCESS: 'success',
@@ -44,7 +45,7 @@ const ErpCustomersView = () => {
         <Card>
           <CardHeader
             title='Clientes y Equipos'
-            subheader='Datos guardados de la sincronización diaria con HelpCopies ERP: clientes, equipos, tipo de contrato y cobertura.'
+            subheader={`Datos guardados de la sincronización diaria con ${brand.erpName}: clientes, equipos, tipo de contrato y cobertura.`}
             action={
               <CustomChip
                 rounded

@@ -19,6 +19,7 @@ import { getModuleAreaMeta } from './moduleMeta'
 import ModuleWhatsAppForm from './ModuleWhatsAppForm'
 import TenantErpSyncTab from './TenantErpSyncTab'
 import AccountingOutreachForm from './outreach/AccountingOutreachForm'
+import brand from 'src/configs/brand'
 
 interface Props {
   active: { action: ModuleDialogAction; module: WhatsAppAgentItem } | null
@@ -29,7 +30,7 @@ interface Props {
 
 const ACTION_META: Record<ModuleDialogAction, { title: string; icon: string; color: 'success' | 'warning' | 'info' }> = {
   whatsapp: { title: 'Línea WhatsApp', icon: 'tabler:brand-whatsapp', color: 'success' },
-  erp: { title: 'Sincronización HelpCopies ERP', icon: 'tabler:database-import', color: 'warning' },
+  erp: { title: `Sincronización ${brand.erpName}`, icon: 'tabler:database-import', color: 'warning' },
   outreach: { title: 'Envíos programados', icon: 'tabler:calendar-time', color: 'info' }
 }
 

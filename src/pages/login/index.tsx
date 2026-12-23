@@ -155,7 +155,7 @@ const LoginPage = () => {
           }}
         >
           <LoginIllustration
-            alt='HelpDesk by HelpCopies SRL: atención por WhatsApp, tickets y supervisión técnica'
+            alt='HelpDesk: atención por WhatsApp, tickets y supervisión técnica'
             src='/images/login-helpdesk-ia.jpg'
           />
         </Box>

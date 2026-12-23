@@ -28,6 +28,8 @@ import {
   LegalSectionHeading,
   PublicLegalLayout
 } from 'src/views/pages/legal/PublicLegalLayout'
+import DemoPrivacyNotice from 'src/views/pages/legal/DemoPrivacyNotice'
+import { HAS_BACKEND } from 'src/configs/api'
 
 const DATA_CATEGORIES = [
   'Número telefónico de WhatsApp (en formato internacional E.164) y nombre de perfil público informado por WhatsApp.',
@@ -53,7 +55,7 @@ const PrivacyPolicyPage = () => {
   return (
     <>
       <Head>
-        <title>{`Política de Privacidad y Términos de Uso | ${themeConfig.companyName}`}</title>
+        <title>{`Política de Privacidad y Términos de Uso | ${LEGAL_COMPANY.brandName}`}</title>
         <meta
           name='description'
           content={`Política de Privacidad, Instrucciones de Eliminación de Datos y Términos de Uso de ${LEGAL_COMPANY.legalName} para la plataforma ${themeConfig.templateName} y canales oficiales de WhatsApp Business.`}
@@ -260,4 +262,4 @@ PrivacyPolicyPage.getLayout = (page: ReactNode) => <PublicLegalLayout>{page}</Pu
 PrivacyPolicyPage.authGuard = false
 PrivacyPolicyPage.guestGuard = false
 
-export default PrivacyPolicyPage
+export default HAS_BACKEND ? PrivacyPolicyPage : DemoPrivacyNotice
