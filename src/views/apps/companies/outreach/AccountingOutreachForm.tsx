@@ -20,7 +20,8 @@ import { useAccountingOutreachConfig } from './useAccountingOutreachConfig'
 import { useOutreachTemplates } from './useOutreachTemplates'
 import { outreachSchema } from './outreachSchema'
 import OutreachScheduleFields from './OutreachScheduleFields'
-import { OutreachFinalMessageField, OutreachTemplateFields } from './OutreachMessageFields'
+import { OutreachFinalMessageField } from './OutreachMessageFields'
+import OutreachSendSlots from './OutreachSendSlots'
 import { emptyTemplateMessage, OutreachConfig, OutreachFormValues, requiredTemplateMessages, totalSends } from './types'
 
 const toFormValues = (config: OutreachConfig): OutreachFormValues => ({
@@ -113,7 +114,7 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
       <Divider textAlign='left'>Programación</Divider>
       <OutreachScheduleFields control={control} errors={errors} />
 
-      <Divider textAlign='left'>Mensajes</Divider>
+      <Divider textAlign='left'>Envíos de cada día</Divider>
       {templates.error ? (
         <Alert
           severity='warning'
@@ -139,29 +140,13 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
           </Button>
         </Box>
       )}
-      <OutreachTemplateFields
+      <OutreachSendSlots
         control={control}
         errors={errors}
-        path='messages.initial'
         templates={templates}
-        title='Mensaje inicial (1.er envío)'
-        description='Se envía en el primer horario de la campaña a cada cliente activo.'
+        insistenceIds={fields.map(field => field.id)}
+        campaignSends={campaignSends}
       />
-      {fields.map((field, index) => (
-        <OutreachTemplateFields
-          key={field.id}
-          control={control}
-          errors={errors}
-          path={`messages.insistences.${index}`}
-          templates={templates}
-          title={`Insistencia nivel ${index + 1} (${index + 2}.º envío)`}
-          description={`Se envía en el horario siguiente al ${index === 0 ? 'mensaje inicial' : 'nivel 1'} si el cliente sigue sin responder.${
-            index === fields.length - 1 && campaignSends > fields.length + 1
-              ? ' Se repite en los horarios siguientes mientras no responda.'
-              : ''
-          }`}
-        />
-      ))}
       <OutreachFinalMessageField control={control} errors={errors} />
 
       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>

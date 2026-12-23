@@ -18,6 +18,7 @@ describe('outreachSchema', () => {
   it.each([
     ['termina después del día 28', { firstSendDay: 27, sendDays: 3 }],
     ['repite un horario', { sendTimes: ['09:00', '09:00'] }],
+    ['tiene los horarios desordenados', { sendTimes: ['15:00', '09:00'] }],
     ['tiene un horario inexistente', { sendTimes: ['24:00'] }],
     ['no tiene horarios', { sendTimes: [] }],
     ['usa mayúsculas en la plantilla', { messages: { initial: { templateName: 'Pedido' } } }]

@@ -1,3 +1,6 @@
+// ** React Imports
+import { ReactNode } from 'react'
+
 // ** MUI Imports
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
@@ -21,6 +24,9 @@ interface TemplateProps {
   description: string
   path: TemplatePath
   templates: OutreachTemplatesState
+
+  /** Hora del envío (o cuándo sale), a la derecha del título */
+  schedule?: ReactNode
 }
 
 const getTemplateErrors = (errors: FieldErrors<OutreachFormValues>, path: TemplateProps['path']) => {
@@ -34,18 +40,23 @@ const getTemplateErrors = (errors: FieldErrors<OutreachFormValues>, path: Templa
  * Mensaje que sale como plantilla aprobada por Meta. Se elige de las plantillas de la cuenta; solo si Meta no
  * responde (ej. falta el ID de la cuenta de WhatsApp Business) se carga a mano nombre, idioma y texto.
  */
-export const OutreachTemplateFields = ({ control, errors, title, description, path, templates }: TemplateProps) => {
+export const OutreachTemplateFields = ({ control, errors, title, description, path, templates, schedule }: TemplateProps) => {
   const fieldErrors = getTemplateErrors(errors, path)
   const isManual = Boolean(templates.error) && templates.options.length === 0
 
   return (
     <Box sx={{ p: 4, borderRadius: 1, border: theme => `1px solid ${theme.palette.divider}` }}>
-      <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
-        {title}
-      </Typography>
-      <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block', mb: 3 }}>
-        {description}
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 3, mb: 3 }}>
+        <Box>
+          <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
+            {title}
+          </Typography>
+          <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block' }}>
+            {description}
+          </Typography>
+        </Box>
+        {schedule}
+      </Box>
       {!isManual ? (
         <OutreachTemplatePicker
           control={control}

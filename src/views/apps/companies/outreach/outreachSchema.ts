@@ -1,5 +1,6 @@
 import * as yup from 'yup'
 import { MAX_SEND_DAYS, MAX_SEND_TIMES } from './types'
+import { isAscending } from './sendSlots'
 
 const TIME_OF_DAY = /^([01]\d|2[0-3]):[0-5]\d$/
 const TEMPLATE_NAME = /^[a-z0-9_]*$/
@@ -39,7 +40,7 @@ export const outreachSchema = yup.object({
     .array(yup.string().matches(TIME_OF_DAY, 'Formato HH:mm').required('Obligatorio'))
     .min(1, 'Configurá al menos un horario')
     .max(MAX_SEND_TIMES, `Máximo ${MAX_SEND_TIMES} horarios`)
-    .test('unique', 'Hay horarios repetidos', value => !value || new Set(value).size === value.length)
+    .test('ascending', 'Cada envío tiene que ser más tarde que el anterior', value => !value || isAscending(value))
     .required(),
   messages: yup.object({
     initial: templateMessageSchema,
