@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint --fix \"src/**/*.{js,jsx,ts,tsx}\"",
+    "test": "vitest run",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\"",
     "build:icons": "tsc -b src/iconify-bundle && node src/iconify-bundle/bundle-icons-react.mjs"
   },
@@ -60,6 +61,7 @@
     "eslint-plugin-import": "2.32.0",
     "prettier": "3.10.2",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.75.0",
+    "vitest": "^5.1.2"
   }
 }
