@@ -7,6 +7,7 @@ import { styled } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 
 // ** Config
+import brand from 'src/configs/brand'
 import themeConfig from 'src/configs/themeConfig'
 
 const StyledCompanyName = styled(Link)(({ theme }) => ({
@@ -16,19 +17,26 @@ const StyledCompanyName = styled(Link)(({ theme }) => ({
 }))
 
 const FooterContent = () => {
+  const { company } = brand
+  const year = new Date().getFullYear()
+
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
       <Typography sx={{ mr: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', color: 'text.secondary' }}>
-        {`© ${new Date().getFullYear()}, Todos los derechos reservados. Hecho por: `}
-        <Typography
-          sx={{ ml: 1 }}
-          target='_blank'
-          rel='noopener noreferrer'
-          href='https://helpcopies.com.ar/'
-          component={StyledCompanyName}
-        >
-          {themeConfig.companyName}
-        </Typography>
+        {company
+          ? `© ${year}, Todos los derechos reservados. Hecho por: `
+          : `© ${year} ${themeConfig.templateName}. Demo con datos inventados.`}
+        {company && (
+          <Typography
+            sx={{ ml: 1 }}
+            target='_blank'
+            rel='noopener noreferrer'
+            href={company.url}
+            component={StyledCompanyName}
+          >
+            {company.name}
+          </Typography>
+        )}
       </Typography>
     </Box>
   )

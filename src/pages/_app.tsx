@@ -16,6 +16,7 @@ import type { EmotionCache } from '@emotion/cache'
 
 // ** Config Imports
 import { defaultACLObj } from 'src/configs/acl'
+import brand from 'src/configs/brand'
 import themeConfig from 'src/configs/themeConfig'
 
 // ** Third Party Import
@@ -51,6 +52,8 @@ import 'src/iconify-bundle/icons-bundle-react'
 
 // ** Global css styles
 import '../../styles/globals.css'
+
+const APP_NAME = brand.company ? `${themeConfig.templateName} by ${brand.company.name}` : themeConfig.templateName
 
 // ** Extend App Props with Emotion
 type ExtendedAppProps = AppProps & {
@@ -115,12 +118,12 @@ const App = (props: ExtendedAppProps) => {
   return (
     <CacheProvider value={emotionCache}>
       <Head>
-        <title>{`${themeConfig.templateName} by ${themeConfig.companyName} - CRM WhatsApp Multi-Tenant & Soporte Técnico`}</title>
+        <title>{`${APP_NAME} - CRM WhatsApp Multi-Tenant & Soporte Técnico`}</title>
         <meta
           name='description'
           content={`${themeConfig.templateName} – Plataforma CRM Multi-Tenant de WhatsApp Cloud API con Inteligencia Artificial y gestión de Órdenes de Servicio.`}
         />
-        <meta name='keywords' content='HelpDesk, HelpCopies SRL, WhatsApp CRM, Soporte Técnico, Multi-Tenant, Vuexy' />
+        <meta name='keywords' content={`${APP_NAME}, WhatsApp CRM, Soporte Técnico, Multi-Tenant`} />
         <meta name='viewport' content='initial-scale=1, width=device-width' />
       </Head>
 

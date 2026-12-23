@@ -19,6 +19,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 
 // ** Types
 import { ConversationItem } from './types'
+import brand from 'src/configs/brand'
 
 interface Props {
   activeConv: ConversationItem | undefined
@@ -157,7 +158,7 @@ const ChatDetailsSidebar = (props: Props) => {
                           La IA creará un ticket automáticamente si detecta una incidencia que requiera derivación.
                         </Typography>
                         <Typography variant='caption' sx={{ color: 'text.disabled' }}>
-                          Para crear órdenes manuales utiliza HelpCopies ERP.
+                          Para crear órdenes manuales utiliza {brand.erpName}.
                         </Typography>
                       </Box>
                     )}

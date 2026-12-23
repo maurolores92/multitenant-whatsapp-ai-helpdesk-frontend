@@ -28,6 +28,8 @@ import {
   LegalSectionHeading,
   PublicLegalLayout
 } from 'src/views/pages/legal/PublicLegalLayout'
+import DemoPrivacyNotice from 'src/views/pages/legal/DemoPrivacyNotice'
+import { HAS_BACKEND } from 'src/configs/api'
 
 const DELETABLE_DATA = [
   'Número de teléfono de WhatsApp y nombre de perfil almacenado en nuestra agenda de atención.',
@@ -52,7 +54,7 @@ const DataDeletionPage = () => {
   return (
     <>
       <Head>
-        <title>{`Eliminación de Datos de Usuario | ${themeConfig.companyName}`}</title>
+        <title>{`Eliminación de Datos de Usuario | ${LEGAL_COMPANY.brandName}`}</title>
         <meta
           name='description'
           content={`Instrucciones oficiales de eliminación de datos personales e historial de WhatsApp de ${LEGAL_COMPANY.legalName}.`}
@@ -144,4 +146,4 @@ DataDeletionPage.getLayout = (page: ReactNode) => <PublicLegalLayout>{page}</Pub
 DataDeletionPage.authGuard = false
 DataDeletionPage.guestGuard = false
 
-export default DataDeletionPage
+export default HAS_BACKEND ? DataDeletionPage : DemoPrivacyNotice

@@ -4,20 +4,21 @@ import Typography, { TypographyProps } from '@mui/material/Typography'
 
 // ** Config
 import themeConfig from 'src/configs/themeConfig'
+import brand from 'src/configs/brand'
 
 interface AppBrandNameProps {
   variant?: TypographyProps['variant']
   sx?: BoxProps['sx']
 }
 
-/** Nombre del sistema con la empresa debajo: "HelpDesk" / "by: HelpCopies SRL". */
+/** Nombre del sistema con la empresa (o la descripción, en la demo) debajo. */
 const AppBrandName = ({ variant = 'h4', sx }: AppBrandNameProps) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, ...sx }}>
     <Typography variant={variant} noWrap sx={{ fontWeight: 700, lineHeight: 1.2 }}>
       {themeConfig.templateName}
     </Typography>
     <Typography variant='caption' noWrap sx={{ color: 'text.secondary', lineHeight: 1.3 }}>
-      {`by: ${themeConfig.companyName}`}
+      {brand.byline}
     </Typography>
   </Box>
 )
