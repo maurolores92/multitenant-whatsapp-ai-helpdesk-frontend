@@ -26,7 +26,9 @@ import TenantAiTrainingTab from 'src/views/apps/companies/TenantAiTrainingTab'
 import AiActivationControl from './AiActivationControl'
 
 interface Props {
-  area: AgentArea
+
+  /** Contadores no tiene IA: solo plantillas de Meta (Módulos > Envíos programados). */
+  area: Exclude<AgentArea, 'ACCOUNTING'>
   defaultModuleName: string
 }
 
@@ -39,9 +41,6 @@ const ModuleAiView = ({ area, defaultModuleName }: Props) => {
   const [isCreating, setIsCreating] = useState(false)
   const areaMeta = getModuleAreaMeta(area)
   const moduleExists = modules.some(m => m.area === area)
-
-  // Contadores no responde con IA: solo envía mensajes programados (Módulos > Envíos programados).
-  const hasAiActivation = area !== 'ACCOUNTING'
 
   const handleCreateModule = async () => {
     setIsCreating(true)
@@ -106,7 +105,7 @@ const ModuleAiView = ({ area, defaultModuleName }: Props) => {
             }
             subheader={`Configuración, reglas, base de conocimiento y simulador del agente de WhatsApp de ${areaMeta.label}`}
             action={
-              hasAiActivation && !isLoading && moduleExists && tenant.id ? (
+              !isLoading && moduleExists && tenant.id ? (
                 <AiActivationControl tenantId={tenant.id} area={area} moduleLabel={areaMeta.label} />
               ) : null
             }

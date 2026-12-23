@@ -16,7 +16,7 @@ import CustomAvatar from 'src/@core/components/mui/avatar'
 
 // ** Types, Helpers & Subcomponents
 import { WhatsAppAgentItem } from './types'
-import { countTrainingItems, getModuleAreaMeta } from './moduleMeta'
+import { countTrainingItems, getModuleAreaMeta, usesAi } from './moduleMeta'
 import ModuleRowActions, { ModuleAction } from './ModuleRowActions'
 
 interface Props {
@@ -60,14 +60,7 @@ const ModuleIdentity = ({ module }: { module: WhatsAppAgentItem }) => {
   )
 }
 
-const ModulesTable = ({
-  modules,
-  isLoading,
-  canCreateModule,
-  showStats,
-  canRunAction,
-  onAction
-}: Props) => {
+const ModulesTable = ({ modules, isLoading, canCreateModule, showStats, canRunAction, onAction }: Props) => {
   const columnCount = showStats ? 5 : 3
 
   const renderBody = () => {
@@ -114,13 +107,19 @@ const ModulesTable = ({
                 </Typography>
               </TableCell>
               <TableCell>
-                <CustomChip
-                  rounded
-                  skin='light'
-                  size='small'
-                  color='primary'
-                  label={`${countTrainingItems(module)} elementos`}
-                />
+                {usesAi(module.area) ? (
+                  <CustomChip
+                    rounded
+                    skin='light'
+                    size='small'
+                    color='primary'
+                    label={`${countTrainingItems(module)} elementos`}
+                  />
+                ) : (
+                  <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+                    No usa IA
+                  </Typography>
+                )}
               </TableCell>
             </>
           )}

@@ -51,10 +51,9 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   const hasAccountingChats = hasAccountingModule && perms.includes(PERMISSIONS.ACCESS_ACCOUNTING_CHATS)
   if (hasTechnicalChats || hasAccountingChats) can('manage', 'chat')
 
-  // Contadores: clientes, IA, WhatsApp y envíos programados, cada uno con su permiso
+  // Contadores: clientes, WhatsApp y envíos programados (no usa IA), cada uno con su permiso
   if (hasAccountingModule) {
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS)) can('manage', 'accounting-clients')
-    if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_AI)) can('manage', 'accounting-ai')
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_WHATSAPP)) can('manage', 'accounting-whatsapp')
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH)) can('manage', 'accounting-outreach')
   }

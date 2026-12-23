@@ -71,13 +71,6 @@ const ALL_ROUTES: SearchRouteItem[] = [
     roles: ['SUPER_ADMIN', 'ADMIN']
   },
   {
-    title: 'IA Contadores',
-    subtitle: 'Configuración y entrenamiento del agente IA de Contadores',
-    url: '/accounting-ai',
-    icon: 'tabler:calculator',
-    roles: ['SUPER_ADMIN']
-  },
-  {
     title: 'Módulos',
     subtitle: 'Líneas de WhatsApp por área (Soporte Técnico, Contadores) y su IA',
     url: '/companies',

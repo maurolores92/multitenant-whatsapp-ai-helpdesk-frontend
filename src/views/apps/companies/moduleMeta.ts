@@ -21,16 +21,22 @@ export const getModuleAreaMeta = (area: AgentArea) => MODULE_AREA_META[area] ?? 
 /** La sincronización con el ERP de HelpCopies es exclusiva de Soporte Técnico. */
 export const hasErpSync = (module: WhatsAppAgentItem) => module.area === 'TECHNICAL_SERVICE'
 
+/** Contadores no usa IA: solo envía plantillas de Meta y una respuesta automática fija. */
+export const usesAi = (area: AgentArea) => area !== 'ACCOUNTING'
+
 export const countTrainingItems = (module: WhatsAppAgentItem) =>
-  (module._count?.aiRules || 0) + (module._count?.aiKnowledgeItems || 0) + (module._count?.aiTrainingExamples || 0)
+  !usesAi(module.area)
+    ? 0
+    : (module._count?.aiRules || 0) + (module._count?.aiKnowledgeItems || 0) + (module._count?.aiTrainingExamples || 0)
 
 /**
  * Página de IA de cada módulo y la regla CASL que habilita la acción "IA" en Módulos
- * (debe coincidir con la ACL de pages/technical-ai y pages/accounting-ai).
+ * (debe coincidir con la ACL de pages/technical-ai). Contadores no tiene IA.
  */
-export const MODULE_AI_ACCESS: Partial<Record<AgentArea, { path: string; action: 'read' | 'manage'; subject: string }>> = {
-  TECHNICAL_SERVICE: { path: '/technical-ai', action: 'read', subject: 'technical-ai' },
-  ACCOUNTING: { path: '/accounting-ai', action: 'manage', subject: 'accounting-ai' }
+export const MODULE_AI_ACCESS: Partial<
+  Record<AgentArea, { path: string; action: 'read' | 'manage'; subject: string }>
+> = {
+  TECHNICAL_SERVICE: { path: '/technical-ai', action: 'read', subject: 'technical-ai' }
 }
 
 /** Regla CASL que habilita "Configurar WhatsApp" en cada módulo. */

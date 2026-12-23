@@ -7,7 +7,7 @@ import Icon from 'src/@core/components/icon'
 
 // ** Types & Helpers
 import { WhatsAppAgentItem } from './types'
-import { hasErpSync } from './moduleMeta'
+import { hasErpSync, usesAi } from './moduleMeta'
 
 /** Acciones que se configuran en un modal (ModuleActionDialog). */
 export type ModuleDialogAction = 'whatsapp' | 'erp' | 'outreach'
@@ -31,7 +31,7 @@ const ACTIONS: ActionDefinition[] = [
     label: 'Agente IA',
     icon: 'tabler:robot',
     color: 'secondary',
-    isAvailable: () => true
+    isAvailable: module => usesAi(module.area)
   },
   {
     action: 'whatsapp',

@@ -31,7 +31,7 @@ describe('permisos del formulario de usuarios', () => {
   })
 
   it('al editar, quita los permisos de los módulos no asignados', () => {
-    const permissions = [PERMISSIONS.READ_CHATS, PERMISSIONS.MANAGE_ACCOUNTING_AI, PERMISSIONS.VIEW_AUDIT_LOGS]
+    const permissions = [PERMISSIONS.READ_CHATS, PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS, PERMISSIONS.VIEW_AUDIT_LOGS]
 
     expect(toEditablePermissions('OPERATOR', permissions, ['TECHNICAL_SERVICE'])).toEqual([
       PERMISSIONS.READ_CHATS,

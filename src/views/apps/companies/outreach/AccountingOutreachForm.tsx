@@ -17,6 +17,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 
 // ** Hooks, Helpers & Subcomponents
 import { useAccountingOutreachConfig } from './useAccountingOutreachConfig'
+import { useOutreachTemplates } from './useOutreachTemplates'
 import { outreachSchema } from './outreachSchema'
 import OutreachScheduleFields from './OutreachScheduleFields'
 import { OutreachFinalMessageField, OutreachTemplateFields } from './OutreachMessageFields'
@@ -39,6 +40,7 @@ const formatRunDate = (value?: string | null) =>
  */
 const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
   const { config, isLoading, saveConfig } = useAccountingOutreachConfig(agentId)
+  const templates = useOutreachTemplates(agentId)
   const {
     control,
     reset,
@@ -75,14 +77,19 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
   }
 
   return (
-    <Box component='form' noValidate onSubmit={handleSubmit(submit)} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <Box
+      component='form'
+      noValidate
+      onSubmit={handleSubmit(submit)}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+    >
       <Alert severity='info'>
         En cada horario de envío se manda el mensaje siguiente al cliente que todavía no respondió: primero el inicial,
         después la insistencia nivel 1 y la nivel 2 (máximo 3 mensajes por mes). Como inician la conversación, WhatsApp
-        exige que sean <strong>plantillas aprobadas en Meta</strong>: cargá el nombre exacto con el que figuran allí.
-        Cuando el cliente responde a cualquiera de ellos se le envía la respuesta automática y no se le escribe más en
-        el mes. Al principio de cada mes se reinicia "Respondió" de todos los clientes. Los clientes inactivos no
-        reciben mensajes.
+        exige que sean <strong>plantillas aprobadas en Meta</strong>: creálas en WhatsApp Manager y elegílas acá. Cuando
+        el cliente responde a cualquiera de ellos se le envía la respuesta automática y no se le escribe más en el mes.
+        Al principio de cada mes se reinicia "Respondió" de todos los clientes. Los clientes inactivos no reciben
+        mensajes.
       </Alert>
 
       <Controller
@@ -105,10 +112,36 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
       <OutreachScheduleFields control={control} errors={errors} />
 
       <Divider textAlign='left'>Mensajes</Divider>
+      {templates.error ? (
+        <Alert
+          severity='warning'
+          action={
+            <Button color='inherit' size='small' disabled={templates.isLoading} onClick={() => templates.reload()}>
+              Reintentar
+            </Button>
+          }
+        >
+          {templates.error}.{' '}
+          {templates.options.length === 0 &&
+            'Mientras tanto podés cargar cada plantilla a mano, tal como figura en Meta.'}
+        </Alert>
+      ) : (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+            {templates.isLoading
+              ? 'Leyendo las plantillas aprobadas en Meta...'
+              : `${templates.options.length} plantilla(s) aprobada(s) en la cuenta de Meta de esta línea.`}
+          </Typography>
+          <Button size='small' disabled={templates.isLoading} onClick={() => templates.reload()}>
+            Actualizar plantillas
+          </Button>
+        </Box>
+      )}
       <OutreachTemplateFields
         control={control}
         errors={errors}
         path='messages.initial'
+        templates={templates}
         title='Mensaje inicial (1.er envío)'
         description='Se envía en el primer horario de la campaña a cada cliente activo.'
       />
@@ -118,6 +151,7 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
           control={control}
           errors={errors}
           path={`messages.insistences.${index}`}
+          templates={templates}
           title={`Insistencia nivel ${index + 1} (${index + 2}.º envío)`}
           description={`Se envía en el horario siguiente al ${index === 0 ? 'mensaje inicial' : 'nivel 1'} si el cliente sigue sin responder.`}
         />

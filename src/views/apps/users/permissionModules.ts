@@ -53,14 +53,13 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     key: 'accounting',
     area: 'ACCOUNTING',
     title: 'Contadores',
-    description: 'Chats, Clientes Contadores, Agentes IA, WhatsApp y Envíos Programados',
+    description: 'Chats, Clientes Contadores, WhatsApp y Envíos Programados',
     color: 'info',
     bundle: ACCOUNTING_BUNDLE,
     baseCodes: [],
     items: [
       { label: 'Chats de Contadores', codes: [PERMISSIONS.ACCESS_ACCOUNTING_CHATS] },
       { label: 'Clientes Contadores', codes: [PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS] },
-      { label: 'Agentes IA', codes: [PERMISSIONS.MANAGE_ACCOUNTING_AI] },
       { label: 'Configurar WhatsApp', codes: [PERMISSIONS.MANAGE_ACCOUNTING_WHATSAPP] },
       { label: 'Envíos Programados', codes: [PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH] }
     ]
