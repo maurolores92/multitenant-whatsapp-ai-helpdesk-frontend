@@ -10,7 +10,7 @@ import { Control, Controller, FieldErrors } from 'react-hook-form'
 import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** Types
-import { OutreachFormValues } from './types'
+import { DEFAULT_AUTO_REPLY, OutreachFormValues } from './types'
 
 interface TemplateProps {
   control: Control<OutreachFormValues>
@@ -98,14 +98,15 @@ interface FinalProps {
   errors: FieldErrors<OutreachFormValues>
 }
 
-/** Mensaje final: texto libre, se envía apenas el cliente responde. */
+/** Respuesta automática: texto libre, se envía apenas el cliente responde a cualquiera de los mensajes. */
 export const OutreachFinalMessageField = ({ control, errors }: FinalProps) => (
   <Box sx={{ p: 4, borderRadius: 1, border: theme => `1px solid ${theme.palette.divider}` }}>
     <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
-      Mensaje final
+      Respuesta automática
     </Typography>
     <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block', mb: 3 }}>
-      Se envía una sola vez cuando el cliente responde. No necesita plantilla de Meta. Después no se sigue la charla.
+      Se envía una sola vez cuando el cliente contesta cualquiera de los mensajes programados, y se dejan de enviar
+      insistencias ese mes. No necesita plantilla de Meta.
     </Typography>
     <Controller
       name='messages.final.body'
@@ -116,7 +117,8 @@ export const OutreachFinalMessageField = ({ control, errors }: FinalProps) => (
           fullWidth
           multiline
           rows={3}
-          label='Texto del mensaje final'
+          label='Texto de la respuesta automática'
+          placeholder={DEFAULT_AUTO_REPLY}
           error={Boolean(errors.messages?.final?.body)}
           helperText={errors.messages?.final?.body?.message || 'Usá {{1}} para el nombre del cliente'}
         />

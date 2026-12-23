@@ -25,7 +25,7 @@ type NumberField = 'firstSendDay' | 'sendDays'
 
 const NUMBER_FIELDS: { name: NumberField; label: string; helper: string; max: number }[] = [
   { name: 'firstSendDay', label: 'Día de inicio', helper: 'Día de cada mes en que empieza (1 a 28)', max: 28 },
-  { name: 'sendDays', label: 'Días de envío', helper: 'Día 1: mensaje inicial; cada día siguiente, una insistencia', max: MAX_SEND_DAYS }
+  { name: 'sendDays', label: 'Días de envío', helper: 'Días en que se puede enviar; los mensajes avanzan de a uno por horario', max: MAX_SEND_DAYS }
 ]
 
 const sendTimesErrorMessage = (errors: FieldErrors<OutreachFormValues>) => {
@@ -107,7 +107,7 @@ const OutreachScheduleFields = ({ control, errors }: Props) => (
       />
       <FormHelperText error={Boolean(errors.sendTimes)}>
         {sendTimesErrorMessage(errors) ||
-          'Hora de Argentina. En cada horario se le escribe a quien todavía no respondió (ej: 09:00 y 17:00).'}
+          'Hora de Argentina. Cada horario envía el mensaje siguiente a quien todavía no respondió (ej: 09:00 inicial, 13:00 insistencia 1, 17:00 insistencia 2).'}
       </FormHelperText>
     </Grid>
   </Grid>

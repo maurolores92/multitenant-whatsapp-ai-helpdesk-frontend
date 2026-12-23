@@ -20,7 +20,7 @@ import { useAccountingOutreachConfig } from './useAccountingOutreachConfig'
 import { outreachSchema } from './outreachSchema'
 import OutreachScheduleFields from './OutreachScheduleFields'
 import { OutreachFinalMessageField, OutreachTemplateFields } from './OutreachMessageFields'
-import { emptyTemplateMessage, MAX_SEND_DAYS, OutreachConfig, OutreachFormValues } from './types'
+import { emptyTemplateMessage, OutreachConfig, OutreachFormValues, reachableMessages } from './types'
 
 const toFormValues = (config: OutreachConfig): OutreachFormValues => ({
   isEnabled: config.isEnabled,
@@ -47,17 +47,19 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
   } = useForm<OutreachFormValues>({ resolver: yupResolver(outreachSchema) as unknown as Resolver<OutreachFormValues> })
   const { fields, append, remove } = useFieldArray({ control, name: 'messages.insistences' })
   const sendDays = useWatch({ control, name: 'sendDays' })
+  const sendTimes = useWatch({ control, name: 'sendTimes' })
+  const sendTimesCount = sendTimes?.length ?? 0
 
   useEffect(() => {
     if (config) reset(toFormValues(config))
   }, [config, reset])
 
-  // Un nivel de insistencia por cada día de campaña después del primero
+  // Un mensaje por horario de envío: después del inicial, una insistencia por cada horario siguiente (hasta 2)
   useEffect(() => {
-    const target = Math.min(Math.max((Number(sendDays) || 1) - 1, 0), MAX_SEND_DAYS - 1)
+    const target = reachableMessages(Number(sendDays) || 1, sendTimesCount) - 1
     if (fields.length < target) append(Array.from({ length: target - fields.length }, emptyTemplateMessage))
     if (fields.length > target) remove(Array.from({ length: fields.length - target }, (_, i) => target + i))
-  }, [sendDays, fields.length, append, remove])
+  }, [sendDays, sendTimesCount, fields.length, append, remove])
 
   if (isLoading || !config) {
     return (
@@ -75,10 +77,12 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
   return (
     <Box component='form' noValidate onSubmit={handleSubmit(submit)} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <Alert severity='info'>
-        El primer mensaje y las insistencias inician la conversación, por eso WhatsApp exige que sean{' '}
-        <strong>plantillas aprobadas en Meta</strong>: cargá el nombre exacto con el que figuran allí. Cuando el cliente
-        responde se le envía el mensaje final y no se le escribe más en el mes. Al principio de cada mes se reinicia
-        "Respondió" de todos los clientes. Los clientes inactivos no reciben mensajes.
+        En cada horario de envío se manda el mensaje siguiente al cliente que todavía no respondió: primero el inicial,
+        después la insistencia nivel 1 y la nivel 2 (máximo 3 mensajes por mes). Como inician la conversación, WhatsApp
+        exige que sean <strong>plantillas aprobadas en Meta</strong>: cargá el nombre exacto con el que figuran allí.
+        Cuando el cliente responde a cualquiera de ellos se le envía la respuesta automática y no se le escribe más en
+        el mes. Al principio de cada mes se reinicia "Respondió" de todos los clientes. Los clientes inactivos no
+        reciben mensajes.
       </Alert>
 
       <Controller
@@ -105,8 +109,8 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
         control={control}
         errors={errors}
         path='messages.initial'
-        title='Mensaje inicial (día 1)'
-        description='Se envía en cada horario del primer día de campaña a cada cliente activo que no respondió.'
+        title='Mensaje inicial (1.er envío)'
+        description='Se envía en el primer horario de la campaña a cada cliente activo.'
       />
       {fields.map((field, index) => (
         <OutreachTemplateFields
@@ -114,8 +118,8 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
           control={control}
           errors={errors}
           path={`messages.insistences.${index}`}
-          title={`Insistencia nivel ${index + 1} (día ${index + 2})`}
-          description={`Se envía en cada horario del día ${index + 2} de campaña si el cliente sigue sin responder.`}
+          title={`Insistencia nivel ${index + 1} (${index + 2}.º envío)`}
+          description={`Se envía en el horario siguiente al ${index === 0 ? 'mensaje inicial' : 'nivel 1'} si el cliente sigue sin responder.`}
         />
       ))}
       <OutreachFinalMessageField control={control} errors={errors} />
