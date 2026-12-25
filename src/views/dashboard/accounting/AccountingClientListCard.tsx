@@ -19,16 +19,20 @@ interface Props {
   title: string
   subheader: string
   clients: DashboardAccountingClient[]
-  variant: 'to-call' | 'replied'
+  variant: 'to-call' | 'received'
   emptyText: string
 }
 
 const describeClient = (client: DashboardAccountingClient, variant: Props['variant']) =>
   variant === 'to-call'
     ? `${client.unansweredCount} mensajes sin respuesta · último ${formatDateTime(client.lastAiMessageAt)}`
-    : `Respondió ${formatDateTime(client.lastReplyAt)} · ${outreachLevelLabel(client.repliedAtLevel)}`
+    : `Mandó el contador ${formatDateTime(client.counterReceivedAt)}${
+        client.repliedAtLevel !== null && client.repliedAtLevel !== undefined
+          ? ` · ${outreachLevelLabel(client.repliedAtLevel)}`
+          : ''
+      }`
 
-/** Lista breve de clientes contadores: a quién llamar o quién respondió hoy. */
+/** Lista breve de clientes contadores: a quién llamar o quién mandó el contador hoy. */
 const AccountingClientListCard = ({ title, subheader, clients, variant, emptyText }: Props) => (
   <Card sx={{ height: '100%' }}>
     <CardHeader

@@ -1,3 +1,6 @@
+// ** React Imports
+import { ReactNode } from 'react'
+
 // ** Next Imports
 import Link from 'next/link'
 
@@ -32,10 +35,23 @@ interface Props {
   isLoading: boolean
   onRefresh: () => void
   actions: HeaderAction[]
+
+  /** Selector de período de los indicadores */
+  periodSelector?: ReactNode
 }
 
-/** Encabezado de un dashboard de módulo: título, accesos rápidos y actualización manual. */
-const DashboardHeader = ({ title, subtitle, icon, color, updatedAt, isLoading, onRefresh, actions }: Props) => (
+/** Encabezado de un dashboard: título, período, accesos rápidos y actualización manual. */
+const DashboardHeader = ({
+  title,
+  subtitle,
+  icon,
+  color,
+  updatedAt,
+  isLoading,
+  onRefresh,
+  actions,
+  periodSelector
+}: Props) => (
   <Card>
     <CardContent
       sx={{
@@ -61,6 +77,7 @@ const DashboardHeader = ({ title, subtitle, icon, color, updatedAt, isLoading, o
         </Box>
       </Box>
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+        {periodSelector}
         {actions.map(action => (
           <Button
             key={action.href}

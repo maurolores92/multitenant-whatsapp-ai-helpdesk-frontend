@@ -8,6 +8,11 @@ import DashboardStatus from '../shared/DashboardStatus'
 import AttentionAlerts from '../shared/AttentionAlerts'
 import { buildLineAlerts } from '../shared/lineAlerts'
 import { useDashboardSummary } from '../shared/useDashboardSummary'
+import { useDashboardPeriod } from '../shared/useDashboardPeriod'
+import { comparisonLabel, periodLabel } from '../shared/period'
+import PeriodSelector from '../shared/PeriodSelector'
+import AiImpactCard from '../shared/impact/AiImpactCard'
+import { AiImpactSummary } from '../shared/impact/types'
 
 // ** Subcomponents & Types
 import TechnicalMetrics from './TechnicalMetrics'
@@ -19,9 +24,17 @@ import { TechnicalDashboardSummary } from './types'
 
 /** Dashboard del módulo Soporte Técnico: chats con IA, derivaciones y tickets. */
 const TechnicalDashboardView = () => {
+  const { period, setPeriod, withPeriod } = useDashboardPeriod()
   const { data, isLoading, error, reload } = useDashboardSummary<TechnicalDashboardSummary>(
-    '/dashboard/technical-service'
+    withPeriod('/dashboard/technical-service')
   )
+  const impact = useDashboardSummary<AiImpactSummary>(withPeriod('/dashboard/impact'))
+  const comparison = comparisonLabel(period)
+
+  const refresh = () => {
+    void reload()
+    void impact.reload()
+  }
 
   const alerts = buildLineAlerts(data?.lines ?? null, { expectsAi: true })
 
@@ -40,8 +53,9 @@ const TechnicalDashboardView = () => {
           color='warning'
           updatedAt={data?.generatedAt}
           isLoading={isLoading}
-          onRefresh={reload}
+          onRefresh={refresh}
           actions={actions}
+          periodSelector={<PeriodSelector value={period} onChange={setPeriod} />}
         />
       </Grid>
 
@@ -61,7 +75,17 @@ const TechnicalDashboardView = () => {
               <Alert severity='info'>No tenés permisos para ver chats ni tickets de Soporte Técnico.</Alert>
             </Grid>
           )}
-          <TechnicalMetrics chats={data.chats} tickets={data.tickets} />
+          {impact.data && (
+            <Grid size={12}>
+              <AiImpactCard summary={impact.data} area='TECHNICAL_SERVICE' comparison={comparison} />
+            </Grid>
+          )}
+          <TechnicalMetrics
+            chats={data.chats}
+            tickets={data.tickets}
+            periodLabel={periodLabel(period)}
+            comparison={comparison}
+          />
           {data.chats && (
             <>
               <Grid size={{ xs: 12, md: 5 }}>
@@ -83,7 +107,7 @@ const TechnicalDashboardView = () => {
                 />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
-                <TicketsByReasonCard byReason={data.tickets.byReason} />
+                <TicketsByReasonCard byReason={data.tickets.byReason} periodLabel={periodLabel(period)} />
               </Grid>
               <Grid size={12}>
                 <TicketListCard

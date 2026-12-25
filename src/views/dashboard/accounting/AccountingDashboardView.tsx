@@ -9,12 +9,18 @@ import AttentionAlerts from '../shared/AttentionAlerts'
 import { buildLineAlerts } from '../shared/lineAlerts'
 import { useDashboardSummary } from '../shared/useDashboardSummary'
 import { DashboardAlert } from '../shared/types'
+import { useDashboardPeriod } from '../shared/useDashboardPeriod'
+import { comparisonLabel } from '../shared/period'
+import PeriodSelector from '../shared/PeriodSelector'
+import AiImpactCard from '../shared/impact/AiImpactCard'
+import { AiImpactSummary } from '../shared/impact/types'
 
 // ** Subcomponents & Types
 import AccountingMetrics from './AccountingMetrics'
 import CampaignStatusCard from './CampaignStatusCard'
 import RepliesByLevelCard from './RepliesByLevelCard'
 import AccountingClientListCard from './AccountingClientListCard'
+import CollectionCurveCard from './CollectionCurveCard'
 import { AccountingDashboardSummary } from './types'
 
 const buildAlerts = (data: AccountingDashboardSummary): DashboardAlert[] => [
@@ -30,9 +36,19 @@ const buildAlerts = (data: AccountingDashboardSummary): DashboardAlert[] => [
     : [])
 ]
 
-/** Dashboard del módulo Contadores: campaña mensual de pedido de contadores y respuestas. */
+/**
+ * Dashboard del módulo Contadores. El ahorro de la IA es del período elegido; la recolección de
+ * contadores es siempre del ciclo del mes en curso.
+ */
 const AccountingDashboardView = () => {
+  const { period, setPeriod, withPeriod } = useDashboardPeriod()
   const { data, isLoading, error, reload } = useDashboardSummary<AccountingDashboardSummary>('/dashboard/accounting')
+  const impact = useDashboardSummary<AiImpactSummary>(withPeriod('/dashboard/impact'))
+
+  const refresh = () => {
+    void reload()
+    void impact.reload()
+  }
   const campaign = data?.campaign
   const alerts = data ? buildAlerts(data) : []
 
@@ -46,13 +62,14 @@ const AccountingDashboardView = () => {
       <Grid size={12}>
         <DashboardHeader
           title='Dashboard Contadores'
-          subtitle='Pedido mensual de contadores de páginas'
+          subtitle='Recolección mensual de contadores de páginas'
           icon='tabler:calculator'
           color='info'
           updatedAt={data?.generatedAt}
           isLoading={isLoading}
-          onRefresh={reload}
+          onRefresh={refresh}
           actions={actions}
+          periodSelector={<PeriodSelector value={period} onChange={setPeriod} />}
         />
       </Grid>
 
@@ -72,38 +89,46 @@ const AccountingDashboardView = () => {
               <Alert severity='info'>No tenés permisos para ver clientes ni chats de Contadores.</Alert>
             </Grid>
           )}
+          {impact.data && (
+            <Grid size={12}>
+              <AiImpactCard summary={impact.data} area='ACCOUNTING' comparison={comparisonLabel(period)} />
+            </Grid>
+          )}
           <AccountingMetrics campaign={campaign ?? null} chats={data.chats} />
           {campaign && (
             <>
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 7 }}>
+                <CollectionCurveCard curve={campaign.collectionCurve} activeClients={campaign.clients.active} />
+              </Grid>
+              <Grid size={{ xs: 12, md: 5 }}>
                 <CampaignStatusCard status={campaign.status} />
               </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <RepliesByLevelCard
-                  repliesByLevel={campaign.repliesByLevel}
-                  importedCount={campaign.clients.repliedImported}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <AccountingClientListCard
                   title='Clientes para llamar'
                   subheader={
                     campaign.status.phase === 'FINISHED'
-                      ? 'La campaña terminó y no respondieron: conviene llamarlos'
-                      : 'Los que más mensajes recibieron sin responder'
+                      ? 'La campaña terminó y no mandaron el contador'
+                      : 'Los que más mensajes recibieron sin mandar el contador'
                   }
                   clients={campaign.toCall}
                   variant='to-call'
-                  emptyText='No hay clientes con mensajes sin responder.'
+                  emptyText='No hay clientes con mensajes sin contador.'
                 />
               </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <AccountingClientListCard
-                  title='Respondieron hoy'
-                  subheader='Respuestas recibidas hoy por WhatsApp'
-                  clients={campaign.repliedToday}
-                  variant='replied'
-                  emptyText='Todavía nadie respondió hoy por WhatsApp.'
+                  title='Contadores de hoy'
+                  subheader='Clientes que mandaron su contador hoy'
+                  clients={campaign.receivedToday}
+                  variant='received'
+                  emptyText='Todavía nadie mandó su contador hoy.'
+                />
+              </Grid>
+              <Grid size={{ xs: 12, md: 4 }}>
+                <RepliesByLevelCard
+                  repliesByLevel={campaign.repliesByLevel}
+                  importedCount={campaign.clients.repliedImported}
                 />
               </Grid>
             </>

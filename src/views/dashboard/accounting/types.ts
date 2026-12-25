@@ -22,6 +22,14 @@ export interface DashboardAccountingClient {
   lastAiMessageAt?: string | null
   lastReplyAt?: string | null
   repliedAtLevel?: number | null
+  counterReceivedAt?: string | null
+}
+
+/** Clientes con contador acumulados día a día: este mes contra el anterior */
+export interface CollectionCurvePoint {
+  day: number
+  current: number | null
+  previous: number | null
 }
 
 export interface AccountingDashboardSummary {
@@ -34,18 +42,25 @@ export interface AccountingDashboardSummary {
 
       /** Pidieron la baja: no reciben recordatorios */
       optedOut: number
-      replied: number
 
-      /** Respondieron por WhatsApp y lo registró el sistema */
+      /** Activos que ya mandaron el contador este mes */
+      received: number
+
+      /** Fotos o contadores dudosos que esperan a un operador */
+      toReview: number
+
+      /** Activos que todavía no mandaron el contador */
+      pending: number
+      replied: number
       repliedViaWhatsApp: number
 
       /** Marcados como respondidos en el Excel importado */
       repliedImported: number
-      pending: number
     }
     repliesByLevel: { level: number | null; count: number }[]
-    repliedTodayCount: number
-    repliedToday: DashboardAccountingClient[]
+    collectionCurve: CollectionCurvePoint[]
+    receivedTodayCount: number
+    receivedToday: DashboardAccountingClient[]
     toCall: DashboardAccountingClient[]
   } | null
   chats: { open: number } | null

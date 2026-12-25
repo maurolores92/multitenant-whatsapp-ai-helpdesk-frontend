@@ -14,7 +14,7 @@ interface Props {
   importedCount: number
 }
 
-/** Con qué mensaje respondió cada cliente: muestra cuántas insistencias valen la pena. */
+/** Con qué mensaje respondió cada cliente este mes: muestra cuántas insistencias valen la pena. */
 const RepliesByLevelCard = ({ repliesByLevel, importedCount }: Props) => {
   const total = repliesByLevel.reduce((sum, row) => sum + row.count, 0)
 

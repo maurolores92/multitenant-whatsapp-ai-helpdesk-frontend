@@ -4,16 +4,23 @@ import Grid from '@mui/material/Grid'
 // ** Subcomponents & Helpers
 import MetricCard from '../shared/MetricCard'
 import { percentage } from '../shared/dashboardFormatters'
+import { describeChange } from '../shared/period'
 import { sumValues, TechnicalDashboardSummary } from './types'
 
-type Props = Pick<TechnicalDashboardSummary, 'chats' | 'tickets'>
+type Props = Pick<TechnicalDashboardSummary, 'chats' | 'tickets'> & {
+
+  /** "Este mes", "Mes anterior"... */
+  periodLabel: string
+  comparison: string
+}
 
 /** Indicadores principales de Soporte Técnico (solo los de las secciones habilitadas). */
-const TechnicalMetrics = ({ chats, tickets }: Props) => {
+const TechnicalMetrics = ({ chats, tickets, periodLabel, comparison }: Props) => {
   const cards = []
 
   if (chats) {
-    const aiRate = percentage(chats.resolvedByAiThisMonth, chats.resolvedThisMonth)
+    const aiRate = percentage(chats.resolvedByAi, chats.resolved)
+    const previousAiRate = percentage(chats.previous.resolvedByAi, chats.previous.resolved)
     cards.push(
       <MetricCard
         key='open-chats'
@@ -27,11 +34,13 @@ const TechnicalMetrics = ({ chats, tickets }: Props) => {
       />,
       <MetricCard
         key='ai-rate'
-        title='Resueltos por la IA (mes)'
+        title={`Resueltos por la IA · ${periodLabel}`}
         value={aiRate === null ? '—' : `${aiRate}%`}
-        caption={`${chats.resolvedByAiThisMonth} de ${chats.resolvedThisMonth} chats cerrados sin intervención humana`}
+        caption={`${chats.resolvedByAi} de ${chats.resolved} chats cerrados sin intervención humana`}
         icon='tabler:robot'
         color='info'
+        change={aiRate !== null && previousAiRate !== null ? describeChange(aiRate, previousAiRate) : undefined}
+        comparison={comparison}
       />
     )
   }
@@ -42,17 +51,19 @@ const TechnicalMetrics = ({ chats, tickets }: Props) => {
         key='open-tickets'
         title='Tickets abiertos'
         value={sumValues(tickets.open)}
-        caption={`${tickets.createdThisMonth} creados este mes`}
+        caption={`${tickets.created} creados · ${periodLabel.toLowerCase()}`}
         icon='tabler:ticket'
         color='warning'
       />,
       <MetricCard
         key='resolved-tickets'
-        title='Tickets resueltos (mes)'
-        value={tickets.resolvedThisMonth}
-        caption='Cerrados desde el día 1'
+        title={`Tickets resueltos · ${periodLabel}`}
+        value={tickets.resolved}
+        caption={`${tickets.previous.resolved} en el período anterior`}
         icon='tabler:circle-check'
         color='primary'
+        change={describeChange(tickets.resolved, tickets.previous.resolved)}
+        comparison={comparison}
       />
     )
   }

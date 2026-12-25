@@ -11,19 +11,22 @@ import { TICKET_REASON_META, TicketReason } from 'src/views/apps/tickets/types'
 
 interface Props {
   byReason: { reason: TicketReason; count: number }[]
+
+  /** "Este mes", "Mes anterior"... */
+  periodLabel: string
 }
 
-/** Motivos de los tickets creados este mes: qué se rompe más. */
-const TicketsByReasonCard = ({ byReason }: Props) => {
+/** Motivos de los tickets creados en el período: qué se rompe más. */
+const TicketsByReasonCard = ({ byReason, periodLabel }: Props) => {
   const total = byReason.reduce((sum, row) => sum + row.count, 0)
 
   return (
     <Card sx={{ height: '100%' }}>
-      <CardHeader title='Motivos de los tickets (mes)' subheader={`${total} tickets creados`} />
+      <CardHeader title='Motivos de los tickets' subheader={`${total} tickets creados · ${periodLabel}`} />
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {total === 0 ? (
           <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-            Todavía no hay tickets este mes.
+            No hay tickets creados en este período.
           </Typography>
         ) : (
           byReason.map(row => {

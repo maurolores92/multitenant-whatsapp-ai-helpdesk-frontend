@@ -8,8 +8,10 @@ import CardContent from '@mui/material/CardContent'
 import Icon from 'src/@core/components/icon'
 import CustomAvatar from 'src/@core/components/mui/avatar'
 
-// ** Types
+// ** Types & Subcomponents
 import { ChipColor } from './types'
+import { Change } from './period'
+import ChangeBadge from './ChangeBadge'
 
 interface Props {
   title: string
@@ -17,17 +19,23 @@ interface Props {
   caption: string
   icon: string
   color: ChipColor
+
+  /** Variación contra el período anterior (solo en métricas del período) */
+  change?: Change
+  comparison?: string
+  lowerIsBetter?: boolean
 }
 
-/** Indicador con valor real y una aclaración (sin tendencias inventadas). */
-const MetricCard = ({ title, value, caption, icon, color }: Props) => (
+/** Indicador con valor real, una aclaración y, si corresponde, la variación contra el período anterior. */
+const MetricCard = ({ title, value, caption, icon, color, change, comparison, lowerIsBetter }: Props) => (
   <Card sx={{ height: '100%' }}>
     <CardContent sx={{ display: 'flex', justifyContent: 'space-between', gap: 3 }}>
       <Box>
         <Typography sx={{ mb: 1, color: 'text.secondary' }}>{title}</Typography>
-        <Typography variant='h4' sx={{ mb: 1 }}>
-          {value}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1, flexWrap: 'wrap' }}>
+          <Typography variant='h4'>{value}</Typography>
+          {change && <ChangeBadge change={change} comparison={comparison ?? ''} lowerIsBetter={lowerIsBetter} />}
+        </Box>
         <Typography variant='body2' sx={{ color: 'text.secondary' }}>
           {caption}
         </Typography>

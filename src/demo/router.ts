@@ -16,6 +16,7 @@ import {
   DemoMessage,
   DemoTicket
 } from './seed'
+import { getDemoImpact, getDemoSavingsSettings, updateDemoSavingsSettings } from './impact'
 
 type Fields = Record<string, any>
 
@@ -350,14 +351,16 @@ const getTechnicalDashboard = ({ db }: Context): TechnicalDashboardSummary => {
           aiDiagnostic: chat.tickets[0]?.aiDiagnostic,
           customer: chat.customer
         })),
-      resolvedThisMonth: 164,
-      resolvedByAiThisMonth: 121,
+      resolved: 164,
+      resolvedByAi: 121,
+      previous: { resolved: 141, resolvedByAi: 98 },
       series: getChatSeries()
     },
     tickets: {
       open: countBy(openTickets, ticket => ticket.status),
-      createdThisMonth: tickets.length,
-      resolvedThisMonth: tickets.filter(ticket => ticket.status === 'RESOLVED').length,
+      created: tickets.length,
+      resolved: tickets.filter(ticket => ticket.status === 'RESOLVED').length,
+      previous: { created: tickets.length + 3, resolved: Math.max(tickets.length - 2, 0) },
       byReason: (Object.keys(byReason) as DemoTicket['reason'][]).map(reason => ({
         reason,
         count: byReason[reason] ?? 0
@@ -369,12 +372,29 @@ const getTechnicalDashboard = ({ db }: Context): TechnicalDashboardSummary => {
   }
 }
 
+/** Curva de recepción simulada: este mes llega a los recibidos de hoy; el anterior, al total de activos. */
+const getCollectionCurve = (receivedNow: number, activeCount: number) => {
+  const today = new Date().getDate()
+  const lastDay = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate()
+  const ease = (day: number, total: number, days: number) => Math.round(total * Math.min(1, (day / days) ** 0.7))
+
+  return Array.from({ length: lastDay }, (_, index) => {
+    const day = index + 1
+
+    return {
+      day,
+      current: day <= today ? ease(day, receivedNow, today) : null,
+      previous: ease(day, Math.round(activeCount * 0.9), lastDay)
+    }
+  })
+}
+
 const getAccountingDashboard = ({ db }: Context): AccountingDashboardSummary => {
   const active = db.accountingClients.filter(client => client.isActive && !client.optedOutAt)
   const replied = active.filter(client => client.hasReplied)
-  const repliedToday = replied
-    .filter(client => isToday(client.lastReplyAt))
-    .map(client => ({ ...client, repliedAtLevel: 0 }))
+  const received = active.filter(client => client.counterReceivedAt)
+  const receivedToday = received.filter(client => isToday(client.counterReceivedAt))
+  const toReview = active.filter(client => client.counterReadings.some(reading => !isConfirmedReading(reading)))
 
   return {
     generatedAt: now(),
@@ -394,15 +414,18 @@ const getAccountingDashboard = ({ db }: Context): AccountingDashboardSummary => 
         active: active.length,
         inactive: db.accountingClients.filter(client => !client.isActive).length,
         optedOut: db.accountingClients.filter(client => client.optedOutAt).length,
+        received: received.length,
+        toReview: toReview.length,
         replied: replied.length,
         repliedViaWhatsApp: replied.length,
         repliedImported: 0,
-        pending: active.length - replied.length
+        pending: active.length - received.length
       },
       repliesByLevel: [{ level: 0, count: replied.length }],
-      repliedTodayCount: repliedToday.length,
-      repliedToday,
-      toCall: active.filter(client => !client.hasReplied && client.unansweredCount >= 3)
+      collectionCurve: getCollectionCurve(received.length, active.length),
+      receivedTodayCount: receivedToday.length,
+      receivedToday,
+      toCall: active.filter(client => !client.counterReceivedAt && client.unansweredCount > 0)
     },
     chats: { open: listConversations(db, 'ACCOUNTING').filter(chat => chat.status !== 'RESOLVED').length },
     lines: getLines('ACCOUNTING')
@@ -469,6 +492,9 @@ const ROUTES: [route: string, handler: Handler][] = [
 
   ['get /dashboard/technical-service', getTechnicalDashboard],
   ['get /dashboard/accounting', getAccountingDashboard],
+  ['get /dashboard/impact', ({ params }) => getDemoImpact(params.period)],
+  ['get /dashboard/savings-settings', () => getDemoSavingsSettings()],
+  ['patch /dashboard/savings-settings', ({ body }) => updateDemoSavingsSettings(body)],
   ['get /agents', listLines],
 
   ['get /chat/conversations', ({ db, params }) => listConversations(db, params.area)],

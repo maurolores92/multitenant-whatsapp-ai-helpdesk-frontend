@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 
 // ** MUI Imports
+import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid'
 import Button from '@mui/material/Button'
@@ -23,6 +24,7 @@ import ModulesTable from './ModulesTable'
 import ModulesStatsCards from './ModulesStatsCards'
 import ModuleActionDialog from './ModuleActionDialog'
 import CreateModuleDialog from './CreateModuleDialog'
+import AiSavingsSettingsDialog from './savings/AiSavingsSettingsDialog'
 
 /**
  * Configuración > Módulos. Cada módulo (Soporte Técnico, Contadores...) es una línea de
@@ -34,6 +36,7 @@ const CompaniesView = () => {
   const { canCreateModule, showStats, canRunAction } = useModuleAccess()
   const [active, setActive] = useState<{ action: ModuleDialogAction; module: WhatsAppAgentItem } | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isSavingsOpen, setIsSavingsOpen] = useState(false)
   const router = useRouter()
 
   // IA y Clientes VIP son pantallas propias; las demás acciones se abren en un modal
@@ -63,9 +66,14 @@ const CompaniesView = () => {
             subheader='Cada módulo tiene su propia línea de WhatsApp. Soporte Técnico se entrena desde "Agente IA"; Contadores no usa IA y se configura desde "Envíos programados".'
             action={
               canCreateModule ? (
-                <Button variant='contained' startIcon={<Icon icon='tabler:plus' />} onClick={() => setIsCreateOpen(true)}>
-                  Nuevo Módulo
-                </Button>
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                  <Button variant='tonal' startIcon={<Icon icon='tabler:clock-bolt' />} onClick={() => setIsSavingsOpen(true)}>
+                    Ahorro de la IA
+                  </Button>
+                  <Button variant='contained' startIcon={<Icon icon='tabler:plus' />} onClick={() => setIsCreateOpen(true)}>
+                    Nuevo Módulo
+                  </Button>
+                </Box>
               ) : null
             }
           />
@@ -84,6 +92,7 @@ const CompaniesView = () => {
       {canCreateModule && (
         <CreateModuleDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={createModule} />
       )}
+      {canCreateModule && <AiSavingsSettingsDialog open={isSavingsOpen} onClose={() => setIsSavingsOpen(false)} />}
     </Grid>
   )
 }

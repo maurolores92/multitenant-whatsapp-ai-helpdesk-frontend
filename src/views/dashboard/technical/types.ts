@@ -35,14 +35,20 @@ export interface TechnicalDashboardSummary {
   chats: {
     open: Partial<Record<OpenConversationStatus, number>>
     waiting: WaitingChat[]
-    resolvedThisMonth: number
-    resolvedByAiThisMonth: number
+
+    /** Del período elegido */
+    resolved: number
+    resolvedByAi: number
+    previous: { resolved: number; resolvedByAi: number }
     series: ConversationSeriesPoint[]
   } | null
   tickets: {
     open: Partial<Record<TicketStatus, number>>
-    createdThisMonth: number
-    resolvedThisMonth: number
+
+    /** Del período elegido */
+    created: number
+    resolved: number
+    previous: { created: number; resolved: number }
     byReason: { reason: TicketReason; count: number }[]
     urgent: DashboardTicket[]
     recent: DashboardTicket[]

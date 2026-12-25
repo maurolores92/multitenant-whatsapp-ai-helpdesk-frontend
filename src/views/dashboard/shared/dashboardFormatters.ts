@@ -29,3 +29,26 @@ export const percentage = (part: number, total: number) => (total > 0 ? Math.rou
 
 /** "2026-12-03" -> "03/12" */
 export const formatDayKey = (dayKey: string) => `${dayKey.slice(8, 10)}/${dayKey.slice(5, 7)}`
+
+const DECIMAL = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
+const MONEY = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })
+
+/** Jornada laboral con la que se expresan las horas ahorradas */
+export const WORKDAY_HOURS = 8
+
+/** "12,5 h" */
+export const formatHours = (hours: number) => `${DECIMAL.format(hours)} h`
+
+/** "≈ 1,6 jornadas de 8 h" (o null si es menos de un décimo de jornada) */
+export const formatWorkdays = (hours: number) => {
+  const days = hours / WORKDAY_HOURS
+  if (days < 0.1) return null
+
+  return `≈ ${DECIMAL.format(days)} ${days >= 0.95 && days < 1.05 ? 'jornada' : 'jornadas'} de ${WORKDAY_HOURS} h`
+}
+
+/** "$ 125.000" */
+export const formatMoney = (value: number) => MONEY.format(value)
+
+/** "8" / "1,5" */
+export const formatDecimal = (value: number) => DECIMAL.format(value)
