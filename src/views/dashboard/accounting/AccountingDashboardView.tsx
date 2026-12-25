@@ -58,7 +58,10 @@ const AccountingDashboardView = () => {
 
   const actions: HeaderAction[] = [
     ...(campaign ? [{ label: 'Clientes', href: '/accounting-clients', icon: 'tabler:address-book' }] : []),
-    ...(data?.chats ? [{ label: 'Chats', href: '/chat', icon: 'tabler:brand-whatsapp' }] : [])
+    ...(data?.chats ? [{ label: 'Chats', href: '/chat', icon: 'tabler:brand-whatsapp' }] : []),
+    ...(campaign
+      ? [{ label: 'Informe mensual', href: '/dashboard/report/accounting', icon: 'tabler:file-type-pdf' }]
+      : [])
   ]
 
   return (

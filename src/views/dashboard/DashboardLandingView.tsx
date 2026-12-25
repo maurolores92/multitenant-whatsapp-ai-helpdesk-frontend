@@ -22,6 +22,7 @@ import { comparisonLabel } from './shared/period'
 import { useDashboardPeriod } from './shared/useDashboardPeriod'
 import { useDashboardSummary } from './shared/useDashboardSummary'
 import { AiImpactSummary, IMPACT_AREA_META } from './shared/impact/types'
+import { cardGridSizes } from './shared/gridLayout'
 
 /** Dashboards por módulo que puede abrir el usuario. */
 const MODULE_DASHBOARDS = Object.values(IMPACT_AREA_META)
@@ -81,8 +82,8 @@ const DashboardLandingView = () => {
           <Grid size={12}>
             <AiImpactCard summary={data} comparison={comparison} />
           </Grid>
-          {data.modules.map(module => (
-            <Grid key={module.area} size={{ xs: 12, md: 12 / data.modules.length }}>
+          {data.modules.map((module, index) => (
+            <Grid key={module.area} size={cardGridSizes(data.modules.length, 3)[index]}>
               <ModuleImpactCard module={module} comparison={comparison} />
             </Grid>
           ))}

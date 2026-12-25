@@ -4,6 +4,7 @@ import Grid from '@mui/material/Grid'
 // ** Subcomponents & Helpers
 import MetricCard from '../shared/MetricCard'
 import { percentage } from '../shared/dashboardFormatters'
+import { cardGridSizes } from '../shared/gridLayout'
 import { AccountingDashboardSummary } from './types'
 
 type Props = Pick<AccountingDashboardSummary, 'campaign' | 'chats'>
@@ -64,10 +65,12 @@ const AccountingMetrics = ({ campaign, chats }: Props) => {
     )
   }
 
+  const sizes = cardGridSizes(cards.length)
+
   return (
     <>
-      {cards.map(card => (
-        <Grid key={card.key} size={{ xs: 12, sm: 6, md: 12 / Math.min(Math.max(cards.length, 1), 4) }}>
+      {cards.map((card, index) => (
+        <Grid key={card.key} size={sizes[index]}>
           {card}
         </Grid>
       ))}

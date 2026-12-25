@@ -17,7 +17,7 @@ import {
   DemoTicket
 } from './seed'
 import { getDemoImpact, getDemoSavingsSettings, updateDemoSavingsSettings } from './impact'
-import { getDemoPerformance, getDemoPrintedPages } from './performance'
+import { getDemoAccountingReport, getDemoPerformance, getDemoPrintedPages } from './performance'
 
 type Fields = Record<string, any>
 
@@ -493,6 +493,7 @@ const ROUTES: [route: string, handler: Handler][] = [
 
   ['get /dashboard/technical-service/performance', () => getDemoPerformance()],
   ['get /dashboard/accounting/pages', ({ db }) => getDemoPrintedPages(db)],
+  ['get /dashboard/accounting/report', ({ db, params }) => getDemoAccountingReport(db, params.month)],
   ['get /dashboard/technical-service', getTechnicalDashboard],
   ['get /dashboard/accounting', getAccountingDashboard],
   ['get /dashboard/impact', ({ params }) => getDemoImpact(params.period)],

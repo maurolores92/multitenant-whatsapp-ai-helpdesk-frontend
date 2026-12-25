@@ -47,7 +47,8 @@ const TechnicalDashboardView = () => {
 
   const actions: HeaderAction[] = [
     ...(data?.chats ? [{ label: 'Chats', href: '/chat', icon: 'tabler:brand-whatsapp' }] : []),
-    ...(data?.tickets ? [{ label: 'Tickets', href: '/tickets', icon: 'tabler:ticket' }] : [])
+    ...(data?.tickets ? [{ label: 'Tickets', href: '/tickets', icon: 'tabler:ticket' }] : []),
+    { label: 'Informe mensual', href: '/dashboard/report/technical-service', icon: 'tabler:file-type-pdf' }
   ]
 
   return (
@@ -94,7 +95,7 @@ const TechnicalDashboardView = () => {
             comparison={comparison}
           />
           {perf?.responseTimes && (
-            <Grid size={{ xs: 12, lg: perf.resolution ? 8 : 12 }}>
+            <Grid size={{ xs: 12, md: perf.resolution ? 8 : 12 }}>
               <ResponseTimesCard
                 responseTimes={perf.responseTimes}
                 targetSeconds={perf.humanTargetSeconds}
@@ -103,7 +104,7 @@ const TechnicalDashboardView = () => {
             </Grid>
           )}
           {perf?.resolution && (
-            <Grid size={{ xs: 12, lg: perf.responseTimes ? 4 : 12 }}>
+            <Grid size={{ xs: 12, md: perf.responseTimes ? 4 : 12 }}>
               <ResolutionTimesCard resolution={perf.resolution} comparison={comparison} />
             </Grid>
           )}

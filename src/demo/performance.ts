@@ -83,3 +83,33 @@ export const getDemoPrintedPages = (db: DemoDatabase): AccountingPagesResponse =
     }
   }
 }
+
+/** Informe mensual de Contadores con los clientes de la demo */
+export const getDemoAccountingReport = (db: DemoDatabase, month = monthKey(1)) => {
+  const active = db.accountingClients.filter(client => client.isActive && !client.optedOutAt)
+  const received = Math.max(active.length - 3, 0)
+  const lastDay = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate()
+  const ease = (day: number, total: number) => Math.round(total * Math.min(1, (day / 12) ** 0.6))
+
+  return {
+    generatedAt: new Date().toISOString(),
+    report: {
+      month,
+      previousMonth: month,
+      isPartial: month === monthKey(0),
+      activeClients: active.length,
+      received,
+      previousReceived: Math.max(received - 1, 0),
+      bySource: { WHATSAPP: Math.ceil(received * 0.6), AI_PHOTO: Math.floor(received * 0.3), OPERATOR: 0 },
+      messages: { current: 212, previous: 196 },
+      collectionCurve: Array.from({ length: 31 }, (_, index) => ({
+        day: index + 1,
+        current: index < lastDay ? ease(index + 1, received) : null,
+        previous: index < 30 ? ease(index + 1, Math.max(received - 1, 0)) : null
+      })),
+      pages: { ...getDemoPrintedPages(db).pages!, pages: 42_700, clients: 24, previousPages: 44_100 },
+      missingCount: active.length - received,
+      missing: active.slice(received).map(({ id, name, phone }) => ({ id, name, phone }))
+    }
+  }
+}

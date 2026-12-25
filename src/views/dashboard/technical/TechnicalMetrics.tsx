@@ -5,6 +5,7 @@ import Grid from '@mui/material/Grid'
 import MetricCard from '../shared/MetricCard'
 import { percentage } from '../shared/dashboardFormatters'
 import { describeChange } from '../shared/period'
+import { cardGridSizes } from '../shared/gridLayout'
 import { sumValues, TechnicalDashboardSummary } from './types'
 
 type Props = Pick<TechnicalDashboardSummary, 'chats' | 'tickets'> & {
@@ -68,10 +69,12 @@ const TechnicalMetrics = ({ chats, tickets, periodLabel, comparison }: Props) =>
     )
   }
 
+  const sizes = cardGridSizes(cards.length)
+
   return (
     <>
-      {cards.map(card => (
-        <Grid key={card.key} size={{ xs: 12, sm: 6, md: 12 / Math.max(cards.length, 1) }}>
+      {cards.map((card, index) => (
+        <Grid key={card.key} size={sizes[index]}>
           {card}
         </Grid>
       ))}
