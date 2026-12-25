@@ -17,6 +17,7 @@ import {
   DemoTicket
 } from './seed'
 import { getDemoImpact, getDemoSavingsSettings, updateDemoSavingsSettings } from './impact'
+import { getDemoPerformance, getDemoPrintedPages } from './performance'
 
 type Fields = Record<string, any>
 
@@ -490,6 +491,8 @@ const ROUTES: [route: string, handler: Handler][] = [
     ({ db }) => ({ user: findOrFail(db.users, DEMO_USER_ID), tenant: DEMO_TENANT, permissions: DEMO_PERMISSIONS })
   ],
 
+  ['get /dashboard/technical-service/performance', () => getDemoPerformance()],
+  ['get /dashboard/accounting/pages', ({ db }) => getDemoPrintedPages(db)],
   ['get /dashboard/technical-service', getTechnicalDashboard],
   ['get /dashboard/accounting', getAccountingDashboard],
   ['get /dashboard/impact', ({ params }) => getDemoImpact(params.period)],

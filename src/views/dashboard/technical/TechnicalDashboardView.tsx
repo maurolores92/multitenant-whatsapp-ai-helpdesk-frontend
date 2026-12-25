@@ -21,6 +21,10 @@ import ConversationsChartCard from './ConversationsChartCard'
 import TicketsByReasonCard from './TicketsByReasonCard'
 import TicketListCard from './TicketListCard'
 import { TechnicalDashboardSummary } from './types'
+import ResponseTimesCard from './performance/ResponseTimesCard'
+import ResolutionTimesCard from './performance/ResolutionTimesCard'
+import DemandHeatmapCard from './performance/DemandHeatmapCard'
+import { TechnicalPerformance } from './performance/types'
 
 /** Dashboard del módulo Soporte Técnico: chats con IA, derivaciones y tickets. */
 const TechnicalDashboardView = () => {
@@ -29,11 +33,14 @@ const TechnicalDashboardView = () => {
     withPeriod('/dashboard/technical-service')
   )
   const impact = useDashboardSummary<AiImpactSummary>(withPeriod('/dashboard/impact'))
+  const performance = useDashboardSummary<TechnicalPerformance>(withPeriod('/dashboard/technical-service/performance'))
   const comparison = comparisonLabel(period)
+  const perf = performance.data
 
   const refresh = () => {
     void reload()
     void impact.reload()
+    void performance.reload()
   }
 
   const alerts = buildLineAlerts(data?.lines ?? null, { expectsAi: true })
@@ -86,6 +93,20 @@ const TechnicalDashboardView = () => {
             periodLabel={periodLabel(period)}
             comparison={comparison}
           />
+          {perf?.responseTimes && (
+            <Grid size={{ xs: 12, lg: perf.resolution ? 8 : 12 }}>
+              <ResponseTimesCard
+                responseTimes={perf.responseTimes}
+                targetSeconds={perf.humanTargetSeconds}
+                comparison={comparison}
+              />
+            </Grid>
+          )}
+          {perf?.resolution && (
+            <Grid size={{ xs: 12, lg: perf.responseTimes ? 4 : 12 }}>
+              <ResolutionTimesCard resolution={perf.resolution} comparison={comparison} />
+            </Grid>
+          )}
           {data.chats && (
             <>
               <Grid size={{ xs: 12, md: 5 }}>
@@ -95,6 +116,11 @@ const TechnicalDashboardView = () => {
                 <ConversationsChartCard series={data.chats.series} />
               </Grid>
             </>
+          )}
+          {perf?.demand && (
+            <Grid size={12}>
+              <DemandHeatmapCard demand={perf.demand} workHours={perf.workHours} periodLabel={periodLabel(period)} />
+            </Grid>
           )}
           {data.tickets && (
             <>

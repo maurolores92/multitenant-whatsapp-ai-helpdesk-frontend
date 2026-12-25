@@ -22,6 +22,8 @@ import RepliesByLevelCard from './RepliesByLevelCard'
 import AccountingClientListCard from './AccountingClientListCard'
 import CollectionCurveCard from './CollectionCurveCard'
 import { AccountingDashboardSummary } from './types'
+import PrintedPagesCard from './PrintedPagesCard'
+import { AccountingPagesResponse } from './printedPages'
 
 const buildAlerts = (data: AccountingDashboardSummary): DashboardAlert[] => [
   ...buildLineAlerts(data.lines, { expectsAi: false }),
@@ -44,10 +46,12 @@ const AccountingDashboardView = () => {
   const { period, setPeriod, withPeriod } = useDashboardPeriod()
   const { data, isLoading, error, reload } = useDashboardSummary<AccountingDashboardSummary>('/dashboard/accounting')
   const impact = useDashboardSummary<AiImpactSummary>(withPeriod('/dashboard/impact'))
+  const pages = useDashboardSummary<AccountingPagesResponse>('/dashboard/accounting/pages')
 
   const refresh = () => {
     void reload()
     void impact.reload()
+    void pages.reload()
   }
   const campaign = data?.campaign
   const alerts = data ? buildAlerts(data) : []
@@ -132,6 +136,11 @@ const AccountingDashboardView = () => {
                 />
               </Grid>
             </>
+          )}
+          {pages.data?.pages && (
+            <Grid size={12}>
+              <PrintedPagesCard pages={pages.data.pages} />
+            </Grid>
           )}
         </>
       )}
