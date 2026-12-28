@@ -13,6 +13,7 @@ import { useRemoteData } from 'src/hooks/useRemoteData'
 // ** Helpers & Types
 import { applyMessageStatus, mapBackendMessage, mapConversation } from './conversationMapper'
 import { keepLoadedHistory } from './conversationHistory'
+import { keepSelectedConversation } from './conversationSelection'
 import { useConversationHistory } from './useConversationHistory'
 import { ConversationItem, MessageStatusEvent } from './types'
 
@@ -39,7 +40,7 @@ export const useConversations = (area: AppArea | null) => {
 
   const applyConversations = (list: ConversationItem[]) => {
     setConversations(prev => keepLoadedHistory(prev, list))
-    setSelectedConvId(prev => (list.some(item => item.id === prev) ? prev : list[0]?.id || ''))
+    setSelectedConvId(prev => keepSelectedConversation(prev, list))
   }
 
   const { isLoading: isRefreshing, reload: loadConversations } = useRemoteData(
