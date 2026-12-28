@@ -1,12 +1,5 @@
 export type TicketStatus =
-  | 'OPEN'
-  | 'ASSIGNED'
-  | 'IN_PROGRESS'
-  | 'WAITING_PARTS'
-  | 'WORKSHOP'
-  | 'SCHEDULED_VISIT'
-  | 'RESOLVED'
-  | 'CANCELLED'
+  'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'WAITING_PARTS' | 'WORKSHOP' | 'SCHEDULED_VISIT' | 'RESOLVED' | 'CANCELLED'
 
 export type TicketSource = 'AI_WHATSAPP' | 'WHATSAPP_AGENT' | 'MANUAL_INTERNAL'
 
@@ -104,6 +97,15 @@ export const TICKET_STATUS_META: Record<
   RESOLVED: { label: 'Resuelto', color: 'success' },
   CANCELLED: { label: 'Cancelado', color: 'secondary' }
 }
+
+/** Etiqueta en español y color del chip de cada prioridad (el backend guarda el valor en inglés) */
+export const TICKET_PRIORITY_META: Record<TicketPriority, { label: string; color: 'error' | 'warning' | 'secondary' }> =
+  {
+    CRITICAL: { label: 'Crítica', color: 'error' },
+    HIGH: { label: 'Alta', color: 'error' },
+    MEDIUM: { label: 'Media', color: 'warning' },
+    LOW: { label: 'Baja', color: 'secondary' }
+  }
 
 export const TICKET_REASON_META: Record<
   TicketReason,

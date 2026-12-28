@@ -17,6 +17,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 import {
   TicketItem,
   TicketQuickEditField,
+  TICKET_PRIORITY_META,
   TICKET_REASON_META,
   TICKET_SOURCE_META,
   TICKET_STATUS_META
@@ -29,18 +30,23 @@ interface Props {
   onQuickEdit: (ticket: TicketItem, field: TicketQuickEditField) => void
   onOpenOrder: (ticket: TicketItem) => void
   onEdit: (ticket: TicketItem) => void
+
+  /** Solo para quien puede editar tickets: pasa el ticket a Cancelado (con confirmación) */
+  onCancel?: (ticket: TicketItem) => void
 }
 
 type ChipColor = 'error' | 'warning' | 'info' | 'primary' | 'secondary' | 'success'
 
-const priorityColor = (priority: TicketItem['priority']): ChipColor => {
-  if (priority === 'CRITICAL' || priority === 'HIGH') return 'error'
-
-  return priority === 'MEDIUM' ? 'warning' : 'secondary'
-}
-
 const EditableChip = ({ label, color, onClick }: { label: string; color: ChipColor; onClick: () => void }) => (
-  <CustomChip rounded skin='light' size='small' color={color} label={label} onClick={onClick} sx={{ cursor: 'pointer' }} />
+  <CustomChip
+    rounded
+    skin='light'
+    size='small'
+    color={color}
+    label={label}
+    onClick={onClick}
+    sx={{ cursor: 'pointer' }}
+  />
 )
 
 const SecondaryText = ({ children }: { children: React.ReactNode }) => (
@@ -50,12 +56,15 @@ const SecondaryText = ({ children }: { children: React.ReactNode }) => (
 )
 
 /** Fila del listado de Tickets. Los chips de motivo, modalidad, prioridad y estado abren la edición rápida. */
-const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdit }: Props) => {
+const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdit, onCancel }: Props) => {
   const isOnsite = ticket.serviceType === 'ONSITE_PHYSICAL'
   const statusMeta = TICKET_STATUS_META[ticket.status] || TICKET_STATUS_META.OPEN
   const reasonMeta = TICKET_REASON_META[ticket.reason] || TICKET_REASON_META.OTHER
   const sourceMeta = TICKET_SOURCE_META[ticket.source] || TICKET_SOURCE_META.AI_WHATSAPP
   const stopRowClick = (e: React.MouseEvent) => e.stopPropagation()
+
+  // Los resueltos o ya cancelados no se eliminan (no alterar el historial de resolución)
+  const canCancel = Boolean(onCancel) && ticket.status !== 'RESOLVED' && ticket.status !== 'CANCELLED'
 
   return (
     <TableRow hover onClick={() => onOpenDetail(ticket)} sx={{ cursor: 'pointer' }}>
@@ -114,8 +123,8 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
 
       <TableCell onClick={stopRowClick}>
         <EditableChip
-          label={ticket.priority}
-          color={priorityColor(ticket.priority)}
+          label={TICKET_PRIORITY_META[ticket.priority]?.label ?? ticket.priority}
+          color={TICKET_PRIORITY_META[ticket.priority]?.color ?? 'secondary'}
           onClick={() => onQuickEdit(ticket, 'priority')}
         />
       </TableCell>
@@ -137,12 +146,23 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
       <TableCell align='right' onClick={stopRowClick}>
         <Stack direction='row' spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
           <Tooltip title='Ir a WhatsApp Chat'>
-            <IconButton component={Link} href='/chat' size='small' color='success' aria-label='Ir a WhatsApp Chat'>
+            <IconButton
+              component={Link}
+              href='/chat/technical'
+              size='small'
+              color='success'
+              aria-label='Ir a WhatsApp Chat'
+            >
               <Icon icon='tabler:brand-whatsapp' fontSize='1.125rem' />
             </IconButton>
           </Tooltip>
           <Tooltip title='Notificar Orden de Servicio'>
-            <IconButton size='small' color='secondary' aria-label='Notificar Orden de Servicio' onClick={() => onOpenOrder(ticket)}>
+            <IconButton
+              size='small'
+              color='secondary'
+              aria-label='Notificar Orden de Servicio'
+              onClick={() => onOpenOrder(ticket)}
+            >
               <Icon icon='tabler:receipt' fontSize='1.125rem' />
             </IconButton>
           </Tooltip>
@@ -156,6 +176,13 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
               <Icon icon='tabler:edit' fontSize='1.125rem' />
             </IconButton>
           </Tooltip>
+          {canCancel && (
+            <Tooltip title='Eliminar (pasa a Cancelado)'>
+              <IconButton size='small' color='error' aria-label='Eliminar ticket' onClick={() => onCancel?.(ticket)}>
+                <Icon icon='tabler:trash' fontSize='1.125rem' />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       </TableCell>
     </TableRow>

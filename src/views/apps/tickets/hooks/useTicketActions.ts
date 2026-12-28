@@ -57,7 +57,7 @@ const buildOrderMessage = (ticket: TicketItem, orderNumber: string) => {
   }* para la atención técnica${equipment ? ` de su equipo *${equipment}*` : ''}.`
 }
 
-/** Acciones sobre un ticket: notificar orden de servicio, edición completa y edición rápida. */
+/** Acciones sobre un ticket: notificar orden de servicio, edición completa, edición rápida y eliminar (cancelar). */
 export const useTicketActions = (onSaved: () => void) => {
   const [orderModalTicket, setOrderModalTicket] = useState<TicketItem | null>(null)
   const [serviceOrderInput, setServiceOrderInput] = useState('')
@@ -144,6 +144,22 @@ export const useTicketActions = (onSaved: () => void) => {
     }
   }
 
+  /** "Eliminar": pasa el ticket a Cancelado (no se borra). */
+  const cancelTicket = async (ticket: TicketItem): Promise<boolean> => {
+    if (!ticket.rawId) return false
+    try {
+      await api.patch(`/tickets/${ticket.rawId}`, { status: 'CANCELLED' })
+      toast.success(`Ticket #${ticket.id} eliminado (quedó como Cancelado)`)
+      onSaved()
+
+      return true
+    } catch {
+      toast.error('No se pudo eliminar el ticket')
+
+      return false
+    }
+  }
+
   const saveQuickEdit = async (onDone?: () => void) => {
     if (!quickEdit) return
     setIsSavingQuickEdit(true)
@@ -177,6 +193,7 @@ export const useTicketActions = (onSaved: () => void) => {
     quickEdit,
     setQuickEdit,
     isSavingQuickEdit,
-    saveQuickEdit
+    saveQuickEdit,
+    cancelTicket
   }
 }

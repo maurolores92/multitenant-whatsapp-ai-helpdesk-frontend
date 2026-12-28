@@ -26,6 +26,7 @@ import { AbilityContext } from 'src/layouts/components/acl/Can'
 import {
   TicketItem,
   TicketQuickEditField,
+  TICKET_PRIORITY_META,
   TICKET_REASON_META,
   TICKET_SOURCE_META,
   TICKET_STATUS_META
@@ -67,7 +68,15 @@ const DetailSection = ({ title, action, children }: { title: string; action?: Re
 )
 
 const QuickEditChip = ({ label, color, onClick }: { label: string; color?: any; onClick: () => void }) => (
-  <CustomChip rounded skin='light' size='small' color={color} label={label} onClick={onClick} sx={{ cursor: 'pointer' }} />
+  <CustomChip
+    rounded
+    skin='light'
+    size='small'
+    color={color}
+    label={label}
+    onClick={onClick}
+    sx={{ cursor: 'pointer' }}
+  />
 )
 
 /** Detalle de un ticket: diagnóstico IA, datos del cliente y del equipo, con edición rápida de chips. */
@@ -127,7 +136,10 @@ const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onMoved }: Props) => 
               color={isOnsite ? 'error' : 'info'}
               onClick={() => onQuickEdit(ticket, 'serviceType')}
             />
-            <QuickEditChip label={`Prioridad: ${ticket.priority}`} onClick={() => onQuickEdit(ticket, 'priority')} />
+            <QuickEditChip
+              label={`Prioridad: ${TICKET_PRIORITY_META[ticket.priority]?.label ?? ticket.priority}`}
+              onClick={() => onQuickEdit(ticket, 'priority')}
+            />
             <QuickEditChip
               label={TICKET_STATUS_META[ticket.status].label}
               color={TICKET_STATUS_META[ticket.status].color}
@@ -166,7 +178,13 @@ const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onMoved }: Props) => 
         {ticket.resolutionNotes && <Alert severity='success'>{ticket.resolutionNotes}</Alert>}
       </DialogContent>
       <DialogActions sx={{ p: 4, gap: 2, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-        <Button component={Link} href='/chat' variant='outlined' color='success' startIcon={<Icon icon='tabler:brand-whatsapp' />}>
+        <Button
+          component={Link}
+          href='/chat/technical'
+          variant='outlined'
+          color='success'
+          startIcon={<Icon icon='tabler:brand-whatsapp' />}
+        >
           Ir a WhatsApp Chat
         </Button>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>

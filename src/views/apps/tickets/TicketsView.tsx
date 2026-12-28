@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 
 // ** MUI Imports
 import Card from '@mui/material/Card'
@@ -27,6 +27,8 @@ import TicketsFilters from './TicketsFilters'
 import TicketsTableRow from './TicketsTableRow'
 import TicketDetailModal from './TicketDetailModal'
 import { TicketOrderModal, TicketEditModal, TicketQuickEditModal } from './TicketModals'
+import CancelTicketDialog from './CancelTicketDialog'
+import { AbilityContext } from 'src/layouts/components/acl/Can'
 
 const TABLE_HEADERS = [
   'Ticket / Origen',
@@ -55,6 +57,8 @@ const TicketsView = () => {
   const filters = useTicketFilters(data.tickets)
   const actions = useTicketActions(data.fetchData)
   const [selectedTicket, setSelectedTicket] = useState<TicketItem | null>(null)
+  const [ticketToCancel, setTicketToCancel] = useState<TicketItem | null>(null)
+  const canCancelTickets = Boolean(useContext(AbilityContext)?.can('update', 'ticket-cancel'))
 
   const renderRows = () => {
     if (data.isLoading) return <MessageRow text='Cargando órdenes de servicio...' />
@@ -70,6 +74,7 @@ const TicketsView = () => {
         onQuickEdit={(t, field) => actions.setQuickEdit({ ticket: t, field, selectedValue: t[field] })}
         onOpenOrder={actions.openOrderModal}
         onEdit={actions.openEdit}
+        onCancel={canCancelTickets ? setTicketToCancel : undefined}
       />
     ))
   }
@@ -110,6 +115,11 @@ const TicketsView = () => {
         </Card>
       </Grid>
 
+      <CancelTicketDialog
+        ticket={ticketToCancel}
+        onClose={() => setTicketToCancel(null)}
+        onConfirm={actions.cancelTicket}
+      />
       <TicketOrderModal
         ticket={actions.order.ticket}
         serviceOrderInput={actions.order.serviceOrderInput}
