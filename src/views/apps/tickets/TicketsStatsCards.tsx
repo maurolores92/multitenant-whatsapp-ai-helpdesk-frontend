@@ -15,7 +15,7 @@ const TicketsStatsCards = ({ counts }: { counts: TicketFiltersState['counts'] })
       trend: 'positive',
       trendDiff: 'Total',
       title: 'Tickets & Órdenes',
-      subtitle: `${counts.pending} abiertos / en curso`,
+      subtitle: `${counts.active} abiertos / en curso`,
       color: 'primary',
       icon: 'tabler:ticket'
     },

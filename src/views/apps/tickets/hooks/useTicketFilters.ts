@@ -8,14 +8,18 @@ import { matchesRegistrationFilter, matchesTicketSearch } from '../ticketMapper'
 const isClosed = (t: TicketItem) => t.status === 'RESOLVED' || t.status === 'CANCELLED'
 const isWorkshopOrParts = (t: TicketItem) => t.status === 'WORKSHOP' || t.status === 'WAITING_PARTS'
 
-/** Pestañas en orden: Todos, Pendientes, Visita, Taller/Repuestos, Remoto, Resueltos. */
-const TAB_PREDICATES: ((t: TicketItem) => boolean)[] = [
-  () => true,
+/**
+ * Pestañas en orden: Todos, Pendientes, Visita, Taller/Repuestos, Remoto, Resueltos, Cancelados.
+ * "Todos" muestra solo los tickets activos: los resueltos y los cancelados tienen su propia pestaña.
+ */
+export const TAB_PREDICATES: ((t: TicketItem) => boolean)[] = [
   t => !isClosed(t),
+  t => t.status === 'OPEN',
   t => t.serviceType === 'ONSITE_PHYSICAL',
   isWorkshopOrParts,
   t => t.serviceType === 'REMOTE_WHATSAPP',
-  t => t.status === 'RESOLVED'
+  t => t.status === 'RESOLVED',
+  t => t.status === 'CANCELLED'
 ]
 
 /** Pestañas, buscador y filtros del listado de Tickets, con los contadores de cada grupo. */
@@ -29,7 +33,8 @@ export const useTicketFilters = (tickets: TicketItem[]) => {
   const counts = useMemo(
     () => ({
       total: tickets.length,
-      pending: tickets.filter(t => !isClosed(t)).length,
+      active: tickets.filter(TAB_PREDICATES[0]).length,
+      pending: tickets.filter(TAB_PREDICATES[1]).length,
       onsite: tickets.filter(TAB_PREDICATES[2]).length,
       workshopParts: tickets.filter(isWorkshopOrParts).length,
       remote: tickets.filter(TAB_PREDICATES[4]).length,

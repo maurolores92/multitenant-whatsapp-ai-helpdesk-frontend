@@ -32,12 +32,13 @@ const TicketsFilters = ({ filters }: { filters: TicketFiltersState }) => {
         variant='scrollable'
         scrollButtons='auto'
       >
-        <Tab label={`Todos (${counts.total})`} />
+        <Tab label={`Todos (${counts.active})`} />
         <Tab label={`Pendientes (${counts.pending})`} />
         <Tab label={`Visita Presencial (${counts.onsite})`} />
         <Tab label={`Taller / Repuestos (${counts.workshopParts})`} />
         <Tab label={`Remoto WhatsApp (${counts.remote})`} />
         <Tab label='Resueltos' />
+        <Tab label='Cancelados' />
       </Tabs>
 
       <Grid container spacing={3}>
