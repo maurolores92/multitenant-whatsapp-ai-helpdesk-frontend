@@ -57,6 +57,15 @@ const TechnicalReportView = () => {
             value={`${percentage(chats.resolvedByAi, chats.resolved) ?? 0}%`}
             caption={`${chats.resolvedByAi.toLocaleString('es-AR')} sin intervención humana`}
             change={describeChange(chats.resolvedByAi, chats.previous.resolvedByAi)}
+          />,
+          <ReportStat
+            key='ai-derived'
+            label='Derivados por la IA'
+            value={`${percentage(chats.derivedByAi, chats.resolved) ?? 0}%`}
+            caption={`${chats.derivedByAi.toLocaleString('es-AR')} con ticket de la IA · gestionó el ${
+              percentage(chats.resolvedByAi + chats.derivedByAi, chats.resolved) ?? 0
+            }% en total`}
+            change={describeChange(chats.derivedByAi, chats.previous.derivedByAi)}
           />
         ]
       : []),

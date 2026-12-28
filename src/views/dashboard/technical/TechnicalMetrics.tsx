@@ -22,6 +22,9 @@ const TechnicalMetrics = ({ chats, tickets, periodLabel, comparison }: Props) =>
   if (chats) {
     const aiRate = percentage(chats.resolvedByAi, chats.resolved)
     const previousAiRate = percentage(chats.previous.resolvedByAi, chats.previous.resolved)
+    const derivedRate = percentage(chats.derivedByAi, chats.resolved)
+    const previousDerivedRate = percentage(chats.previous.derivedByAi, chats.previous.resolved)
+    const managedRate = percentage(chats.resolvedByAi + chats.derivedByAi, chats.resolved)
     cards.push(
       <MetricCard
         key='open-chats'
@@ -41,6 +44,22 @@ const TechnicalMetrics = ({ chats, tickets, periodLabel, comparison }: Props) =>
         icon='tabler:robot'
         color='info'
         change={aiRate !== null && previousAiRate !== null ? describeChange(aiRate, previousAiRate) : undefined}
+        comparison={comparison}
+      />,
+      <MetricCard
+        key='ai-derived'
+        title={`Derivados por la IA · ${periodLabel}`}
+        value={derivedRate === null ? '—' : `${derivedRate}%`}
+        caption={`${chats.derivedByAi} de ${chats.resolved} chats cerrados con ticket de la IA${
+          managedRate === null ? '' : ` · la IA gestionó el ${managedRate}% en total`
+        }`}
+        icon='tabler:route'
+        color='secondary'
+        change={
+          derivedRate !== null && previousDerivedRate !== null
+            ? describeChange(derivedRate, previousDerivedRate)
+            : undefined
+        }
         comparison={comparison}
       />
     )
@@ -69,7 +88,8 @@ const TechnicalMetrics = ({ chats, tickets, periodLabel, comparison }: Props) =>
     )
   }
 
-  const sizes = cardGridSizes(cards.length)
+  // Hasta 5 tarjetas en una sola fila en escritorio
+  const sizes = cardGridSizes(cards.length, 5)
 
   return (
     <>

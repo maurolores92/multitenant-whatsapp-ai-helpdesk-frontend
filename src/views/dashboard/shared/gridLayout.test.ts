@@ -12,6 +12,10 @@ const rowsAreFull = (sizes: number[]) => {
 }
 
 describe('rowSizes', () => {
+  it('5 tarjetas en filas de hasta 5 -> una sola fila', () => {
+    expect(rowSizes(5, 5)).toEqual([2.4, 2.4, 2.4, 2.4, 2.4])
+  })
+
   it.each([
     [1, [12]],
     [2, [6, 6]],

@@ -39,7 +39,10 @@ export interface TechnicalDashboardSummary {
     /** Del período elegido */
     resolved: number
     resolvedByAi: number
-    previous: { resolved: number; resolvedByAi: number }
+
+    /** Chats cerrados en los que la IA armó un ticket que llegó a Atendida o Resuelta (no incluye resolvedByAi) */
+    derivedByAi: number
+    previous: { resolved: number; resolvedByAi: number; derivedByAi: number }
     series: ConversationSeriesPoint[]
   } | null
   tickets: {

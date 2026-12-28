@@ -397,7 +397,8 @@ const getTechnicalDashboard = ({ db }: Context): TechnicalDashboardSummary => {
         })),
       resolved: 164,
       resolvedByAi: 121,
-      previous: { resolved: 141, resolvedByAi: 98 },
+      derivedByAi: 28,
+      previous: { resolved: 141, resolvedByAi: 98, derivedByAi: 24 },
       series: getChatSeries()
     },
     tickets: {
