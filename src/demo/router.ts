@@ -234,6 +234,7 @@ const getCustomerDetail: Handler = ({ db, id }) => {
       internalCode: item.serialNumber.replace('DEMO', 'INT'),
       address: customer.address,
       location: index === 0 ? 'Recepción' : 'Administración',
+      isLocalEquipment: true,
       contract: {
         contractTypeName: item.contractTypeName,
         contractKind: item.contractKind,
@@ -244,7 +245,14 @@ const getCustomerDetail: Handler = ({ db, id }) => {
         fixedCopies: item.contractKind === 'SUBSCRIBER' ? 3000 : null,
         contracts: [],
         syncedAt
-      }
+      },
+      coverage: {
+        technicalService: item.contractKind !== 'TYM',
+        parts: item.contractKind === 'SUBSCRIBER',
+        toner: item.contractKind === 'SUBSCRIBER',
+        hasOverride: false
+      },
+      coverageOverride: null
     })),
     tickets: byNewest(db.tickets.filter(ticket => ticket.customerId === id)).map(ticket => ({
       ...ticket,

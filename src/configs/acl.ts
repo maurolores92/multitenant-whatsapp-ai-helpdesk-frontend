@@ -77,6 +77,9 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     }
     if (hasSuppliesTickets) can('manage', 'supplies-tickets')
     if (hasErpCustomers) can('read', 'erp-customers')
+
+    // Excepciones de cobertura de un equipo (servicio técnico, repuestos, tóner) en Clientes y Equipos
+    if (hasErpCustomers && perms.includes(PERMISSIONS.MANAGE_EQUIPMENT_COVERAGE)) can('update', 'equipment-coverage')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_WHATSAPP)) can('manage', 'technical-whatsapp')
     if (perms.includes(PERMISSIONS.MANAGE_ERP_SYNC)) can('manage', 'erp-sync')

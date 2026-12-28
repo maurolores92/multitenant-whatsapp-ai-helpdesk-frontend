@@ -74,7 +74,7 @@ const TicketRow = ({ ticket }: { ticket: CustomerTicket }) => {
   )
 }
 
-const CustomerDetailContent = ({ detail }: { detail: ErpCustomerDetail }) => (
+const CustomerDetailContent = ({ detail, onReload }: { detail: ErpCustomerDetail; onReload: () => void }) => (
   <>
     <Grid container spacing={3}>
       <Field label='Código de cliente' value={detail.externalCode ?? 'No registrado en el ERP'} />
@@ -91,7 +91,7 @@ const CustomerDetailContent = ({ detail }: { detail: ErpCustomerDetail }) => (
         El cliente no tiene equipos sincronizados.
       </Typography>
     ) : (
-      <CustomerEquipmentsTable equipments={detail.equipments} />
+      <CustomerEquipmentsTable equipments={detail.equipments} onCoverageSaved={onReload} />
     )}
 
     <SectionTitle>Últimos tickets</SectionTitle>
@@ -107,7 +107,7 @@ const CustomerDetailContent = ({ detail }: { detail: ErpCustomerDetail }) => (
 
 /** Detalle de un cliente: datos, equipos con su contrato y cobertura, y últimos tickets. */
 const ErpCustomerDetailDialog = ({ customerId, onClose }: Props) => {
-  const { detail, isLoading } = useErpCustomerDetail(customerId)
+  const { detail, isLoading, reload } = useErpCustomerDetail(customerId)
 
   return (
     <Dialog open={customerId !== null} onClose={onClose} fullWidth maxWidth='lg' scroll='body'>
@@ -128,7 +128,7 @@ const ErpCustomerDetailDialog = ({ customerId, onClose }: Props) => {
       </DialogTitle>
       <DialogContent sx={{ pb: 6 }}>
         {detail ? (
-          <CustomerDetailContent detail={detail} />
+          <CustomerDetailContent detail={detail} onReload={() => void reload()} />
         ) : (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
             {isLoading ? (

@@ -1,6 +1,7 @@
 // ** MUI Imports
 import Box from '@mui/material/Box'
 import Tooltip from '@mui/material/Tooltip'
+import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import { GridColDef } from '@mui/x-data-grid'
 
@@ -10,17 +11,14 @@ import CustomChip from 'src/@core/components/mui/chip'
 
 // ** Types & Subcomponents
 import ContractTypeChip from './ContractTypeChip'
-import { CONTRACT_STATUS_META, CustomerEquipment, EquipmentContract } from './types'
+import { COVERAGE_ITEMS } from './coverageOverrideForm'
+import { CONTRACT_STATUS_META, CustomerEquipment, EffectiveCoverage, EquipmentContract } from './types'
 
-const COVERAGE_ITEMS: Array<{
-  key: 'includesTechnicalService' | 'includesParts' | 'includesToner'
-  label: string
-  icon: string
-}> = [
-  { key: 'includesTechnicalService', label: 'Servicio técnico', icon: 'tabler:tool' },
-  { key: 'includesParts', label: 'Repuestos', icon: 'tabler:settings' },
-  { key: 'includesToner', label: 'Tóner', icon: 'tabler:droplet' }
-]
+const EFFECTIVE_KEY = {
+  includesTechnicalService: 'technicalService',
+  includesParts: 'parts',
+  includesToner: 'toner'
+} as const
 
 const Muted = ({ children }: { children: string }) => (
   <Typography variant='body2' sx={{ color: 'text.disabled' }}>
@@ -28,9 +26,12 @@ const Muted = ({ children }: { children: string }) => (
   </Typography>
 )
 
-/** Servicio técnico, repuestos y tóner: verde si el contrato lo incluye, gris si se paga aparte. */
-const CoverageIcons = ({ contract }: { contract: EquipmentContract }) => {
-  if (contract.contractKind === 'TYM') {
+/**
+ * Servicio técnico, repuestos y tóner: verde si está incluido, gris si se paga aparte. Muestra la
+ * cobertura final (la excepción de WhatsApp IA manda sobre el ERP) y la marca si hay excepción.
+ */
+const CoverageIcons = ({ contract, coverage }: { contract: EquipmentContract | null; coverage: EffectiveCoverage }) => {
+  if (contract?.contractKind === 'TYM' && !coverage.hasOverride) {
     return (
       <Typography variant='body2' sx={{ color: 'text.secondary' }}>
         Paga todo aparte
@@ -39,9 +40,16 @@ const CoverageIcons = ({ contract }: { contract: EquipmentContract }) => {
   }
 
   return (
-    <Box sx={{ display: 'flex', gap: 1.5 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      {coverage.hasOverride && (
+        <Tooltip title='Tiene una excepción cargada en WhatsApp IA: manda sobre lo que dice el ERP'>
+          <Box component='span' aria-label='Con excepción' sx={{ display: 'flex', color: 'warning.main' }}>
+            <Icon icon='tabler:adjustments-alt' fontSize='1.25rem' />
+          </Box>
+        </Tooltip>
+      )}
       {COVERAGE_ITEMS.map(item => {
-        const included = contract[item.key]
+        const included = coverage[EFFECTIVE_KEY[item.key]]
 
         return (
           <Tooltip key={item.key} title={`${item.label}: ${included ? 'incluido' : 'no incluido'}`}>
@@ -69,8 +77,15 @@ const fixedCopiesLabel = (contract: EquipmentContract | null) =>
     )
     .join(' · ') || '—'
 
+/** onEditCoverage: solo con el permiso "Editar cobertura de equipos", abre el formulario de excepción. */
+interface ColumnOptions {
+  onEditCoverage?: (equipment: CustomerEquipment) => void
+}
+
 /** Columnas del listado de equipos dentro del detalle del cliente. */
-export const buildCustomerEquipmentColumns = (): GridColDef<CustomerEquipment>[] => [
+export const buildCustomerEquipmentColumns = ({
+  onEditCoverage
+}: ColumnOptions = {}): GridColDef<CustomerEquipment>[] => [
   {
     flex: 0.3,
     minWidth: 220,
@@ -128,7 +143,8 @@ export const buildCustomerEquipmentColumns = (): GridColDef<CustomerEquipment>[]
     display: 'flex',
     headerName: 'Incluye',
     sortable: false,
-    renderCell: ({ row }) => (row.contract ? <CoverageIcons contract={row.contract} /> : <Muted>—</Muted>)
+    renderCell: ({ row }) =>
+      row.coverage ? <CoverageIcons contract={row.contract} coverage={row.coverage} /> : <Muted>—</Muted>
   },
   {
     flex: 0.14,
@@ -137,5 +153,28 @@ export const buildCustomerEquipmentColumns = (): GridColDef<CustomerEquipment>[]
     headerName: 'Copias fijas',
     sortable: false,
     valueGetter: (_value, row) => fixedCopiesLabel(row.contract)
-  }
+  },
+  ...(onEditCoverage
+    ? [
+        {
+          width: 80,
+          field: 'actions',
+          display: 'flex',
+          headerName: '',
+          sortable: false,
+          renderCell: ({ row }) =>
+            row.isLocalEquipment ? (
+              <Tooltip title='Editar cobertura'>
+                <IconButton
+                  size='small'
+                  aria-label={`Editar cobertura de ${row.name}`}
+                  onClick={() => onEditCoverage(row)}
+                >
+                  <Icon icon='tabler:edit' />
+                </IconButton>
+              </Tooltip>
+            ) : null
+        } satisfies GridColDef<CustomerEquipment>
+      ]
+    : [])
 ]

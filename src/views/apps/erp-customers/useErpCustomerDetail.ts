@@ -20,10 +20,10 @@ const fetchCustomerDetail = async (id: string): Promise<ErpCustomerDetail> => {
 
 /** Detalle de un cliente (equipos, contratos y últimos tickets). No carga nada mientras `customerId` sea null. */
 export const useErpCustomerDetail = (customerId: string | null) => {
-  const { data, isLoading } = useRemoteData(customerId, () => fetchCustomerDetail(customerId as string))
+  const { data, isLoading, reload } = useRemoteData(customerId, () => fetchCustomerDetail(customerId as string))
 
   // Mientras llega el cliente nuevo no se muestra el anterior
   const detail = data && data.id === customerId ? data : null
 
-  return { detail, isLoading }
+  return { detail, isLoading, reload }
 }

@@ -67,4 +67,13 @@ describe('buildAbilityFor', () => {
     expect(reader.can('update', 'ticket-cancel')).toBe(false)
     expect(editor.can('update', 'ticket-cancel')).toBe(true)
   })
+
+  it('solo permite editar la cobertura de un equipo con su permiso', () => {
+    const viewer = abilityFor('OPERATOR', ['VIEW_EQUIPMENT'], ['TECHNICAL_SERVICE'])
+    const editor = abilityFor('OPERATOR', ['VIEW_EQUIPMENT', 'MANAGE_EQUIPMENT_COVERAGE'], ['TECHNICAL_SERVICE'])
+
+    expect(viewer.can('read', 'erp-customers')).toBe(true)
+    expect(viewer.can('update', 'equipment-coverage')).toBe(false)
+    expect(editor.can('update', 'equipment-coverage')).toBe(true)
+  })
 })

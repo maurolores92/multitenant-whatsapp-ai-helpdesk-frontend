@@ -1,4 +1,4 @@
-export type ContractKind = 'SUBSCRIBER' | 'TYM' | 'OTHER'
+export type ContractKind = 'SUBSCRIBER' | 'TYM' | 'RENTAL' | 'OTHER'
 export type CustomerOrigin = 'erp' | 'whatsapp'
 
 /** Tipo de contrato del ERP (tipo de máquina, ej. "CLIENTE ABONADO 2") con su clase. */
@@ -19,6 +19,7 @@ type ChipColor = 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'in
 export const CONTRACT_KIND_META: Record<ContractKind, { label: string; color: ChipColor }> = {
   SUBSCRIBER: { label: 'Abonado', color: 'primary' },
   TYM: { label: 'TyM', color: 'warning' },
+  RENTAL: { label: 'Alquilado', color: 'success' },
   OTHER: { label: 'Otro', color: 'secondary' }
 }
 
@@ -71,8 +72,28 @@ export interface EquipmentContract {
   syncedAt: string
 }
 
+/** Lo que cubre el equipo para la IA y la derivación: la excepción manda sobre el contrato del ERP. */
+export interface EffectiveCoverage {
+  technicalService: boolean
+  parts: boolean
+  toner: boolean
+  hasOverride: boolean
+}
+
+/** Excepción de cobertura cargada en WhatsApp IA (null en un ítem = según el ERP). */
+export interface EquipmentCoverageOverride {
+  includesTechnicalService: boolean | null
+  includesParts: boolean | null
+  includesToner: boolean | null
+  note: string | null
+  updatedAt: string
+}
+
 export interface CustomerEquipment {
   id: string
+
+  /** false: máquina del ERP que todavía no tiene equipo en WhatsApp IA (no admite excepciones) */
+  isLocalEquipment: boolean
   name: string
   brand: string | null
   model: string | null
@@ -82,6 +103,8 @@ export interface CustomerEquipment {
   address: string | null
   location: string | null
   contract: EquipmentContract | null
+  coverage: EffectiveCoverage | null
+  coverageOverride: EquipmentCoverageOverride | null
 }
 
 export interface CustomerTicket {

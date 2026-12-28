@@ -1,5 +1,5 @@
 // ** React Imports
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 
 // ** MUI Imports
 import Box from '@mui/material/Box'
@@ -11,10 +11,12 @@ import { DataGrid } from '@mui/x-data-grid'
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import { AbilityContext } from 'src/layouts/components/acl/Can'
 
 // ** Types & Columns
 import { ALL_CONTRACT_TYPES, CustomerEquipment } from './types'
 import { buildCustomerEquipmentColumns } from './CustomerEquipmentsColumns'
+import EquipmentCoverageDialog from './EquipmentCoverageDialog'
 
 const normalize = (value: string) =>
   value
@@ -48,13 +50,28 @@ const countContractTypes = (equipments: CustomerEquipment[]) => {
   return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b))
 }
 
-/** Equipos del cliente con su tipo de contrato y cobertura: búsqueda, filtro por contrato y paginación local. */
-const CustomerEquipmentsTable = ({ equipments }: { equipments: CustomerEquipment[] }) => {
+interface Props {
+  equipments: CustomerEquipment[]
+
+  /** Recarga el detalle del cliente después de guardar una excepción de cobertura */
+  onCoverageSaved: () => void
+}
+
+/**
+ * Equipos del cliente con su tipo de contrato y cobertura: búsqueda, filtro por contrato y paginación local.
+ * Con el permiso "Editar cobertura de equipos" se puede cargar una excepción por equipo.
+ */
+const CustomerEquipmentsTable = ({ equipments, onCoverageSaved }: Props) => {
   const [search, setSearch] = useState('')
   const [contractType, setContractType] = useState(ALL_CONTRACT_TYPES)
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
+  const [editing, setEditing] = useState<CustomerEquipment | null>(null)
+  const canEditCoverage = Boolean(useContext(AbilityContext)?.can('update', 'equipment-coverage'))
 
-  const columns = useMemo(() => buildCustomerEquipmentColumns(), [])
+  const columns = useMemo(
+    () => buildCustomerEquipmentColumns({ onEditCoverage: canEditCoverage ? setEditing : undefined }),
+    [canEditCoverage]
+  )
   const contractTypes = useMemo(() => countContractTypes(equipments), [equipments])
 
   const rows = useMemo(() => {
@@ -129,6 +146,8 @@ const CustomerEquipmentsTable = ({ equipments }: { equipments: CustomerEquipment
           sx={{ border: 0 }}
         />
       </Box>
+
+      <EquipmentCoverageDialog equipment={editing} onClose={() => setEditing(null)} onSaved={onCoverageSaved} />
     </Box>
   )
 }
