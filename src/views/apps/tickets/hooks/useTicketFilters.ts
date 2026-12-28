@@ -10,14 +10,14 @@ const isWorkshopOrParts = (t: TicketItem) => t.status === 'WORKSHOP' || t.status
 
 /**
  * Pestañas en orden: Todos, Pendientes, Visita, Taller/Repuestos, Remoto, Resueltos, Cancelados.
- * "Todos" muestra solo los tickets activos: los resueltos y los cancelados tienen su propia pestaña.
+ * Los resueltos y los cancelados solo aparecen en su propia pestaña, nunca en las demás.
  */
 export const TAB_PREDICATES: ((t: TicketItem) => boolean)[] = [
   t => !isClosed(t),
   t => t.status === 'OPEN',
-  t => t.serviceType === 'ONSITE_PHYSICAL',
+  t => !isClosed(t) && t.serviceType === 'ONSITE_PHYSICAL',
   isWorkshopOrParts,
-  t => t.serviceType === 'REMOTE_WHATSAPP',
+  t => !isClosed(t) && t.serviceType === 'REMOTE_WHATSAPP',
   t => t.status === 'RESOLVED',
   t => t.status === 'CANCELLED'
 ]

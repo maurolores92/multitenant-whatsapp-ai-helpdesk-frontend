@@ -33,4 +33,23 @@ describe('pestañas del listado de tickets', () => {
     expect(ALL_STATUSES.filter(status => resueltos(ticketWith(status)))).toEqual(['RESOLVED'])
     expect(ALL_STATUSES.filter(status => cancelados(ticketWith(status)))).toEqual(['CANCELLED'])
   })
+
+  it('los resueltos y los cancelados no aparecen en ninguna otra pestaña', () => {
+    const others = TAB_PREDICATES.slice(0, 5)
+
+    for (const serviceType of ['ONSITE_PHYSICAL', 'REMOTE_WHATSAPP'] as const) {
+      for (const status of ['RESOLVED', 'CANCELLED'] as const) {
+        const ticket = { status, serviceType } as TicketItem
+
+        expect(others.some(isInTab => isInTab(ticket))).toBe(false)
+      }
+    }
+  })
+
+  it('un ticket activo sigue apareciendo en su modalidad', () => {
+    const [, , visita, , remoto] = TAB_PREDICATES
+
+    expect(visita({ status: 'SCHEDULED_VISIT', serviceType: 'ONSITE_PHYSICAL' } as TicketItem)).toBe(true)
+    expect(remoto({ status: 'IN_PROGRESS', serviceType: 'REMOTE_WHATSAPP' } as TicketItem)).toBe(true)
+  })
 })
