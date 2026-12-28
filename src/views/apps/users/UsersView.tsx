@@ -21,18 +21,21 @@ import CardStatsHorizontalWithDetails from 'src/@core/components/card-statistics
 import { useAuth } from 'src/hooks/useAuth'
 import AddUserDialog from './AddUserDialog'
 import { EditUserDialog, ChangePasswordDialog } from './UserModals'
+import DeleteUserDialog from './DeleteUserDialog'
 import { buildUserColumns } from './UsersTableColumns'
 import { useUserEditing } from './useUserEditing'
 import { UserRoleFilter, useUsers } from './useUsers'
 import { useUserPasswordChange } from './useUserPasswordChange'
+import { UserItem } from './types'
 
 const UsersView = () => {
   const { user: sessionUser } = useAuth()
-  const { filteredUsers, counts, isLoading, reloadUsers, searchQuery, setSearchQuery, roleFilter, setRoleFilter, toggleStatus } =
+  const { filteredUsers, counts, isLoading, reloadUsers, searchQuery, setSearchQuery, roleFilter, setRoleFilter, toggleStatus, deleteUser } =
     useUsers()
   const password = useUserPasswordChange()
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [userToDelete, setUserToDelete] = useState<UserItem | null>(null)
 
   const { editingUser, editForm, setEditForm, isSubmittingEdit, openEditDialog, closeEditDialog, handleEditSubmit } =
     useUserEditing(reloadUsers)
@@ -41,7 +44,8 @@ const UsersView = () => {
     sessionUserId: sessionUser?.id,
     onEdit: openEditDialog,
     onChangePassword: password.openPasswordDialog,
-    onToggleStatus: toggleStatus
+    onToggleStatus: toggleStatus,
+    onDelete: setUserToDelete
   })
 
   return (
@@ -179,6 +183,8 @@ const UsersView = () => {
         onToggleShowPassword={password.toggleShowPassword}
         onSubmit={password.submitPassword}
       />
+
+      <DeleteUserDialog user={userToDelete} onClose={() => setUserToDelete(null)} onConfirm={deleteUser} />
     </Grid>
   )
 }

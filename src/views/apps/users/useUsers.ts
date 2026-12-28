@@ -59,6 +59,21 @@ export const useUsers = () => {
     }
   }
 
+  /** Elimina el usuario (el backend valida permisos, empresa y que no sea el último administrador). */
+  const deleteUser = async (user: UserItem): Promise<boolean> => {
+    try {
+      await api.delete(`/users/${user.id}`)
+      toast.success(`Usuario ${user.name} eliminado`)
+      reloadUsers()
+
+      return true
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'No se pudo eliminar el usuario')
+
+      return false
+    }
+  }
+
   return {
     filteredUsers,
     counts,
@@ -68,6 +83,7 @@ export const useUsers = () => {
     setSearchQuery,
     roleFilter,
     setRoleFilter,
-    toggleStatus
+    toggleStatus,
+    deleteUser
   }
 }

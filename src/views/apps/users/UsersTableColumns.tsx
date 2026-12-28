@@ -21,6 +21,7 @@ interface ColumnHandlers {
   onEdit: (user: UserItem) => void
   onChangePassword: (user: UserItem) => void
   onToggleStatus: (user: UserItem) => void
+  onDelete: (user: UserItem) => void
 }
 
 /** Columnas del listado de usuarios: identidad, rol, módulos, estado y acciones. */
@@ -28,7 +29,8 @@ export const buildUserColumns = ({
   sessionUserId,
   onEdit,
   onChangePassword,
-  onToggleStatus
+  onToggleStatus,
+  onDelete
 }: ColumnHandlers): GridColDef[] => [
   {
     flex: 0.28,
@@ -136,6 +138,9 @@ export const buildUserColumns = ({
     renderCell: ({ row }: { row: UserItem }) => {
       const isMe = sessionUserId === row.id
 
+      // No se puede eliminar la propia cuenta ni al superadministrador de la plataforma
+      const canDelete = !isMe && row.role !== 'SUPER_ADMIN'
+
       return (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Tooltip title='Cambiar Contraseña'>
@@ -159,6 +164,18 @@ export const buildUserColumns = ({
               />
             </span>
           </Tooltip>
+          {canDelete && (
+            <Tooltip title='Eliminar usuario'>
+              <IconButton
+                size='small'
+                color='error'
+                aria-label={`Eliminar a ${row.name}`}
+                onClick={() => onDelete(row)}
+              >
+                <Icon icon='tabler:trash' fontSize='1.125rem' />
+              </IconButton>
+            </Tooltip>
+          )}
         </Box>
       )
     }
