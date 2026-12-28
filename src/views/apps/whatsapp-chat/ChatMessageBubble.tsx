@@ -76,7 +76,6 @@ const ChatMessageBubble = ({ message: msg, onPreviewImage }: Props) => {
             sx={{ fontSize: '0.68rem', color: isAgent ? 'rgba(255,255,255,0.8)' : 'text.disabled' }}
           >
             {msg.time}
-            {isAgent && ' • Firma de operador'}
           </Typography>
           {!isCustomer && (
             <MessageDeliveryTicks status={msg.deliveryStatus} error={msg.deliveryError} onDarkBubble={isAgent} />
