@@ -14,6 +14,9 @@ export interface ContractTypeOption extends ContractTypeTag {
 
 export const ALL_CONTRACT_TYPES = 'ALL'
 
+/** Opción "Sin contrato" del filtro: clientes del ERP que ya no tienen equipos (no salen en "Todos"). */
+export const NO_CONTRACT = 'NONE'
+
 type ChipColor = 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'info'
 
 export const CONTRACT_KIND_META: Record<ContractKind, { label: string; color: ChipColor }> = {

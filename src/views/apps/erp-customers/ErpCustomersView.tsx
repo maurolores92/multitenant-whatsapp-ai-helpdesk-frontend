@@ -20,7 +20,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import { useErpCustomers } from './useErpCustomers'
 import { buildErpCustomerColumns } from './ErpCustomersTableColumns'
 import ErpCustomerDetailDialog from './ErpCustomerDetailDialog'
-import { ALL_CONTRACT_TYPES, CustomerOrigin, formatDate } from './types'
+import { ALL_CONTRACT_TYPES, CustomerOrigin, NO_CONTRACT, formatDate } from './types'
 import brand from 'src/configs/brand'
 
 const SYNC_STATUS_COLOR: Record<string, 'success' | 'warning' | 'error'> = {
@@ -104,6 +104,7 @@ const ErpCustomersView = () => {
                       {type.name} ({type.equipmentsCount} {type.equipmentsCount === 1 ? 'equipo' : 'equipos'})
                     </MenuItem>
                   ))}
+                  <MenuItem value={NO_CONTRACT}>Sin contrato (sin equipos)</MenuItem>
                 </CustomTextField>
               </Grid>
             </Grid>

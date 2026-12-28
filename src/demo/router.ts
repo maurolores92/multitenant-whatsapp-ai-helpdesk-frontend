@@ -182,6 +182,7 @@ const listCustomers: Handler = ({ db, params }) => {
     customer =>
       (params.origin === 'whatsapp') === (customer.externalCode === null) &&
       (!params.contractType || customer.equipments.some(item => item.contractTypeName === params.contractType)) &&
+      (params.origin === 'whatsapp' || (params.equipment === 'without') === (customer.equipments.length === 0)) &&
       includesText(
         [
           customer.name,

@@ -9,6 +9,7 @@ import api from 'src/configs/api'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { useRemoteData } from 'src/hooks/useRemoteData'
 import { ALL_CONTRACT_TYPES, ContractTypeOption, CustomerOrigin, ErpCustomersPage } from './types'
+import { buildCustomersQuery } from './customersQuery'
 
 const SEARCH_DEBOUNCE_MS = 400
 
@@ -73,14 +74,13 @@ export const useErpCustomers = () => {
     resetPage()
   }
 
-  const params = new URLSearchParams({
-    page: String(paginationModel.page + 1),
-    pageSize: String(paginationModel.pageSize),
-    origin
+  const query = buildCustomersQuery({
+    page: paginationModel.page,
+    pageSize: paginationModel.pageSize,
+    origin,
+    search: debouncedSearch,
+    contractType
   })
-  if (debouncedSearch) params.set('search', debouncedSearch)
-  if (contractType !== ALL_CONTRACT_TYPES) params.set('contractType', contractType)
-  const query = params.toString()
 
   const { isLoading } = useRemoteData(query, () => fetchCustomersPage(query), setData)
   const { data: contractTypes } = useRemoteData('erp-contract-types', fetchContractTypes)
