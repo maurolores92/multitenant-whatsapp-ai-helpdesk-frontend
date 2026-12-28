@@ -4,24 +4,28 @@ import { VerticalNavItemsType } from 'src/@core/layouts/types'
 const navigation = (): VerticalNavItemsType => {
   return [
     {
-      title: 'Dashboards',
-      icon: 'tabler:smart-home',
-      children: [
-        {
-          title: 'Soporte Técnico',
-          icon: 'tabler:headset',
-          path: '/dashboard/technical-service',
-          action: 'read',
-          subject: 'technical-dashboard'
-        },
-        {
-          title: 'Contadores',
-          icon: 'tabler:calculator',
-          path: '/dashboard/accounting',
-          action: 'read',
-          subject: 'accounting-dashboard'
-        }
-      ]
+      sectionTitle: 'Dashboards',
+      action: 'read',
+      subject: 'dashboards-menu'
+    },
+    {
+      title: 'Soporte Técnico',
+      icon: 'tabler:headset',
+      path: '/dashboard/technical-service',
+      action: 'read',
+      subject: 'technical-dashboard'
+    },
+    {
+      title: 'Contadores',
+      icon: 'tabler:calculator',
+      path: '/dashboard/accounting',
+      action: 'read',
+      subject: 'accounting-dashboard'
+    },
+    {
+      sectionTitle: 'Chats',
+      action: 'read',
+      subject: 'chats-menu'
     },
     {
       title: 'Chat Técnica',

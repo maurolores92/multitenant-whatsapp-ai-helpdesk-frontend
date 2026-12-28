@@ -76,4 +76,13 @@ describe('buildAbilityFor', () => {
     expect(viewer.can('update', 'equipment-coverage')).toBe(false)
     expect(editor.can('update', 'equipment-coverage')).toBe(true)
   })
+
+  it('muestra los títulos Dashboards y Chats del menú solo a quien tiene algo debajo', () => {
+    const technician = abilityFor('OPERATOR', ['READ_CHATS'], ['TECHNICAL_SERVICE'])
+    const withoutChats = abilityFor('OPERATOR', ['VIEW_EQUIPMENT'], ['TECHNICAL_SERVICE'])
+
+    expect(technician.can('read', 'dashboards-menu')).toBe(true)
+    expect(technician.can('read', 'chats-menu')).toBe(true)
+    expect(withoutChats.can('read', 'chats-menu')).toBe(false)
+  })
 })

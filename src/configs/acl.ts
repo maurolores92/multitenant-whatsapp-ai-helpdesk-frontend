@@ -45,6 +45,7 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   // Un dashboard por módulo asignado (cada sección interna depende de los permisos)
   if (hasTechnicalModule) can('read', 'technical-dashboard')
   if (hasAccountingModule) can('read', 'accounting-dashboard')
+  if (hasTechnicalModule || hasAccountingModule) can('read', 'dashboards-menu')
 
   // Cada módulo habilita sus chats con su propio permiso (igual que el backend)
   const hasTechnicalChats = hasTechnicalModule && perms.includes(PERMISSIONS.READ_CHATS)
@@ -53,7 +54,10 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   // Un chat por módulo (Chat Técnica y Chat Contadores); 'chat' es el acceso general que redirige al que corresponda
   if (hasTechnicalChats) can('manage', 'technical-chat')
   if (hasAccountingChats) can('manage', 'accounting-chat')
-  if (hasTechnicalChats || hasAccountingChats) can('manage', 'chat')
+  if (hasTechnicalChats || hasAccountingChats) {
+    can('manage', 'chat')
+    can('read', 'chats-menu')
+  }
 
   // Contadores: clientes, WhatsApp y envíos programados (no usa IA), cada uno con su permiso
   if (hasAccountingModule) {
