@@ -31,7 +31,7 @@ import {
   TICKET_SOURCE_META,
   TICKET_STATUS_META
 } from './types'
-import { MISSING_VALUE } from './ticketMapper'
+import { buildTicketChatHref, MISSING_VALUE } from './ticketMapper'
 import UnregisteredCustomerChip from './UnregisteredCustomerChip'
 import MoveTicketButton from './MoveTicketButton'
 
@@ -39,6 +39,9 @@ interface Props {
   ticket: TicketItem | null
   onClose: () => void
   onQuickEdit: (ticket: TicketItem, field: TicketQuickEditField) => void
+
+  /** Abre la edición completa del ticket (cierra este detalle). */
+  onEdit: (ticket: TicketItem) => void
   onMoved: () => void
 }
 
@@ -80,7 +83,7 @@ const QuickEditChip = ({ label, color, onClick }: { label: string; color?: any; 
 )
 
 /** Detalle de un ticket: diagnóstico IA, datos del cliente y del equipo, con edición rápida de chips. */
-const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onMoved }: Props) => {
+const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onEdit, onMoved }: Props) => {
   const ability = useContext(AbilityContext)
 
   if (!ticket) return <Dialog open={false} onClose={onClose} />
@@ -180,7 +183,7 @@ const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onMoved }: Props) => 
       <DialogActions sx={{ p: 4, gap: 2, flexWrap: 'wrap', justifyContent: 'space-between' }}>
         <Button
           component={Link}
-          href='/chat/technical'
+          href={buildTicketChatHref(ticket.conversationId)}
           variant='outlined'
           color='success'
           startIcon={<Icon icon='tabler:brand-whatsapp' />}
@@ -188,6 +191,9 @@ const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onMoved }: Props) => 
           Ir a WhatsApp Chat
         </Button>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+          <Button variant='outlined' startIcon={<Icon icon='tabler:edit' />} onClick={() => onEdit(ticket)}>
+            Editar Completo
+          </Button>
           {ticket.rawId && ability?.can('update', 'ticket-category') && (
             <MoveTicketButton ticketId={ticket.rawId} to='SUPPLIES' onMoved={onMoved} />
           )}

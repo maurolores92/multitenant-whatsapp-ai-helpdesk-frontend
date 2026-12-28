@@ -35,6 +35,7 @@ interface ApiTicket {
   problemTypeId?: string | null
   problemType?: { id?: string; name?: string } | null
   serviceOrderNumber?: string | null
+  conversation?: { id?: string } | null
   scheduledDate?: string | null
   aiDiagnostic?: string | null
   resolutionNotes?: string | null
@@ -53,6 +54,24 @@ export const resolveEquipmentErpId = (equipment: ApiTicket['equipment']): string
   const match = candidates.map(value => String(value ?? '').trim()).find(value => /^[1-9]\d*$/.test(value))
 
   return match ?? ''
+}
+
+/** Equipo del ticket en una línea: el identificado (con su ID) o el que informó el cliente. */
+export const describeTicketEquipment = (ticket: TicketItem): string => {
+  if (ticket.equipmentId) return ticket.equipmentName
+
+  return ticket.reportedEquipment ? `Informado: ${ticket.reportedEquipment}` : NO_EQUIPMENT_LABEL
+}
+
+/** Abre el chat del ticket en Chat Técnica; sin conversación, la bandeja. */
+export const buildTicketChatHref = (conversationId?: string) =>
+  conversationId ? `/chat/technical?chat=${encodeURIComponent(conversationId)}` : '/chat/technical'
+
+/** ID del equipo: el "ID del Equipo" del ERP (machine.code), el mismo que se ve en Clientes y Equipos. */
+export const resolveEquipmentInternalCode = (equipment: ApiTicket['equipment']): string => {
+  const code = (equipment?.specifications as { internalCode?: unknown } | null)?.internalCode
+
+  return typeof code === 'string' || typeof code === 'number' ? String(code).trim() : ''
 }
 
 const formatCreatedAt = (createdAt: string) =>
@@ -76,6 +95,8 @@ export const mapApiTicket = (t: ApiTicket): TicketItem => {
     address: t.customer?.address || MISSING_VALUE,
     equipmentId: t.equipmentId || '',
     equipmentErpId: resolveEquipmentErpId(t.equipment),
+    equipmentInternalCode: resolveEquipmentInternalCode(t.equipment),
+    conversationId: t.conversation?.id || '',
     equipmentName: t.equipment?.name || NO_EQUIPMENT_LABEL,
     equipmentModel: equipmentModel || MISSING_VALUE,
     equipmentSn: t.equipment?.serialNumber || MISSING_VALUE,
@@ -121,13 +142,4 @@ export const matchesTicketSearch = (ticket: TicketItem, query: string) => {
     ticket.problemTypeName,
     ticket.aiDiagnostic
   ].some(value => (value || '').toLowerCase().includes(q))
-}
-
-/** Descripción del equipo para el mensaje de la orden de servicio (sin datos inventados). */
-export const describeTicketEquipment = (ticket: TicketItem) => {
-  if (ticket.equipmentId) {
-    return ticket.equipmentSn !== MISSING_VALUE ? `${ticket.equipmentName} (S/N: ${ticket.equipmentSn})` : ticket.equipmentName
-  }
-
-  return ticket.reportedEquipment || null
 }

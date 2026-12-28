@@ -15,7 +15,7 @@ import {
   TicketServiceType,
   TicketStatus
 } from '../types'
-import { describeTicketEquipment } from '../ticketMapper'
+import { buildServiceOrderNoticeMessage } from '../serviceOrderNoticeMessage'
 import { ServiceOrderNoticeResponse, showServiceOrderNoticeResult } from '../serviceOrderNoticeFeedback'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { buildPriorityStatusChanges } from '../priorityStatusChanges'
@@ -53,14 +53,6 @@ const EMPTY_EDIT_FORM: TicketEditForm = {
   resolutionNotes: ''
 }
 
-const buildOrderMessage = (ticket: TicketItem, orderNumber: string) => {
-  const equipment = describeTicketEquipment(ticket)
-
-  return `Estimado/a ${ticket.customerName}, le informamos que se ha generado la *Orden de Servicio N° ${
-    orderNumber.trim() || '######'
-  }* para la atención técnica${equipment ? ` de su equipo *${equipment}*` : ''}.`
-}
-
 interface GeneratedErpOrder {
   serviceOrderNumber: string
   created: boolean
@@ -88,14 +80,16 @@ export const useTicketActions = (onSaved: () => void) => {
     const initial = ticket.serviceOrderNumber || ''
     setOrderModalTicket(ticket)
     setServiceOrderInput(initial)
-    setWhatsappMessageInput(buildOrderMessage(ticket, initial))
+    setWhatsappMessageInput(buildServiceOrderNoticeMessage(initial))
   }
 
   /** Crea la orden en el ERP y abre "Generar Orden de Servicio" con el número para avisar al cliente. */
-  const generateErpOrder = async (ticket: TicketItem): Promise<boolean> => {
+  const generateErpOrder = async (ticket: TicketItem, note: string): Promise<boolean> => {
     if (!ticket.rawId) return false
     try {
-      const { data } = await api.post<GeneratedErpOrder>(`/tickets/${ticket.rawId}/erp-service-order`)
+      const { data } = await api.post<GeneratedErpOrder>(`/tickets/${ticket.rawId}/erp-service-order`, {
+        ...(note && { note })
+      })
       toast.success(
         data.created
           ? `Orden de servicio N° ${data.serviceOrderNumber} creada en el ERP`
@@ -115,7 +109,7 @@ export const useTicketActions = (onSaved: () => void) => {
 
   const changeOrderNumber = (value: string) => {
     setServiceOrderInput(value)
-    if (orderModalTicket) setWhatsappMessageInput(buildOrderMessage(orderModalTicket, value))
+    if (orderModalTicket) setWhatsappMessageInput(buildServiceOrderNoticeMessage(value))
   }
 
   const sendOrderToWhatsApp = async () => {

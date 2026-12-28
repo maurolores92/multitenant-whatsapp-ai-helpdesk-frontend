@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { describeTicketEquipment, mapApiTicket, matchesRegistrationFilter, matchesTicketSearch } from './ticketMapper'
+import {
+  buildTicketChatHref,
+  describeTicketEquipment,
+  mapApiTicket,
+  matchesRegistrationFilter,
+  matchesTicketSearch
+} from './ticketMapper'
 
 const createdAt = '2026-12-01T12:00:00Z'
 
@@ -38,20 +44,36 @@ describe('filtros de tickets', () => {
   })
 })
 
-describe('describeTicketEquipment', () => {
-  it('incluye el número de serie solo si se conoce', () => {
-    const equipment = { name: 'Ricoh MP 301', serialNumber: 'DEMO-1' }
+describe('datos del equipo y del chat', () => {
+  it('toma el ID del equipo del ERP y la conversación del ticket', () => {
+    const ticket = mapApiTicket({
+      equipment: { name: 'Ricoh MP 301 (ID 1234)', specifications: { internalCode: '1234' } },
+      conversation: { id: 'conv-1' },
+      createdAt
+    })
 
-    expect(describeTicketEquipment(mapApiTicket({ equipmentId: 'e1', equipment, createdAt }))).toBe(
-      'Ricoh MP 301 (S/N: DEMO-1)'
-    )
-    expect(
-      describeTicketEquipment(mapApiTicket({ equipmentId: 'e1', equipment: { name: 'Ricoh MP 301' }, createdAt }))
-    ).toBe('Ricoh MP 301')
+    expect(ticket.equipmentInternalCode).toBe('1234')
+    expect(ticket.conversationId).toBe('conv-1')
   })
 
-  it('usa lo que informó el cliente cuando no hay equipo identificado', () => {
-    expect(describeTicketEquipment(mapApiTicket({ reportedEquipment: 'HP M428', createdAt }))).toBe('HP M428')
-    expect(describeTicketEquipment(mapApiTicket({ createdAt }))).toBeNull()
+  it('describe el equipo en una línea, sin número de serie', () => {
+    const equipment = { name: 'Ricoh MP 301 (ID 1234)', serialNumber: 'S-1' }
+
+    expect(describeTicketEquipment(mapApiTicket({ equipmentId: 'e1', equipment, createdAt }))).toBe(
+      'Ricoh MP 301 (ID 1234)'
+    )
+    expect(describeTicketEquipment(mapApiTicket({ reportedEquipment: 'HP M428', createdAt }))).toBe(
+      'Informado: HP M428'
+    )
+    expect(describeTicketEquipment(mapApiTicket({ createdAt }))).toBe('Sin equipo identificado')
+  })
+
+  it('el botón de chat abre la conversación del ticket', () => {
+    expect(buildTicketChatHref('conv-1')).toBe('/chat/technical?chat=conv-1')
+    expect(buildTicketChatHref('')).toBe('/chat/technical')
+  })
+
+  it('sin código ni conversación quedan vacíos', () => {
+    expect(mapApiTicket({ createdAt })).toMatchObject({ equipmentInternalCode: '', conversationId: '' })
   })
 })

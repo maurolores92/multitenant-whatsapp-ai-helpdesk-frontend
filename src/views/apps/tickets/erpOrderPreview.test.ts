@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildErpOrderPreview, canGenerateErpOrder, resolveErpOrderCategory } from './erpOrderPreview'
+import {
+  buildErpOrderNote,
+  buildErpOrderPreview,
+  canGenerateErpOrder,
+  resolveErpOrderCategory
+} from './erpOrderPreview'
 import { mapApiTicket, resolveEquipmentErpId } from './ticketMapper'
 import { TicketItem } from './types'
 
@@ -10,7 +15,15 @@ const ticket = (overrides: Partial<TicketItem> = {}): TicketItem => ({
     id: 'abc-1877',
     customer: { name: 'Ana', companyName: 'Estudio Ledesma', externalCode: '1020' },
     equipmentId: 'eq-1',
-    equipment: { name: 'Ricoh MP 301', externalCode: '4512' },
+    equipment: {
+      name: 'Ricoh MP 301 (ID 1234)',
+      brand: 'Ricoh',
+      model: 'MP 301',
+      externalCode: '4512',
+      specifications: { internalCode: '1234' }
+    },
+    title: 'No imprime',
+    description: 'Atasco en bandeja 2',
     problemType: { id: 'p-1', name: 'Atasco' },
     serviceType: 'ONSITE_PHYSICAL',
     priority: 'CRITICAL',
@@ -34,10 +47,20 @@ describe('vista previa de la orden en el ERP', () => {
       category: 'Común',
       priority: 'Urgente',
       customer: 'Estudio Ledesma [1020]',
-      equipment: 'Ricoh MP 301 (ID ERP 4512)',
+      equipment: 'ID 1234 · Ricoh MP 301',
       problem: 'Atasco',
       warnings: []
     })
+  })
+
+  it('sin N° de equipo usa el ID del ERP', () => {
+    expect(buildErpOrderPreview(ticket({ equipmentInternalCode: '', equipmentModel: '—' })).equipment).toBe('ID 4512')
+  })
+
+  it('propone la observación con origen, operador y reclamo', () => {
+    expect(buildErpOrderNote(ticket(), 'Juan Gómez')).toBe(
+      'Orden generada desde WhatsApp IA (ticket TCK-1877) por Juan Gómez.\nNo imprime\nAtasco en bandeja 2'
+    )
   })
 
   it('remoto: Trabajo Remoto', () => {

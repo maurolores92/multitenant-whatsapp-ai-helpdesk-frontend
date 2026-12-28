@@ -60,6 +60,12 @@ export interface TicketItem {
 
   /** ID de la máquina en el ERP; vacío si el equipo no viene del ERP. */
   equipmentErpId?: string
+
+  /** ID del equipo ("ID del Equipo" del ERP), el mismo que se ve en el ERP y en Clientes y Equipos. */
+  equipmentInternalCode?: string
+
+  /** Conversación de WhatsApp que originó el ticket; vacío si no tiene. */
+  conversationId?: string
   equipmentName: string
   equipmentModel: string
   equipmentSn: string

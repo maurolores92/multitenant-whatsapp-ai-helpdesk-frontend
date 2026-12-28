@@ -24,7 +24,7 @@ const normalize = (value: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 
-/** Texto en el que busca el filtro: nombre, N° interno, serie, ubicación y tipo de contrato. */
+/** Texto en el que busca el filtro: nombre, ID del equipo, serie, ubicación y tipo de contrato. */
 const searchableText = (equipment: CustomerEquipment) =>
   normalize(
     [

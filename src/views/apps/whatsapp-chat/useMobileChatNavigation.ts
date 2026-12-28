@@ -32,18 +32,25 @@ export const useMobileChatNavigation = ({
   // Si el chat se abrió desde la bandeja, "Volver" deshace ese paso del historial
   const pushedFromList = useRef(false)
 
-  // El chat de la URL (recarga, botón adelante del navegador) pasa a ser el seleccionado
-  const urlChatExists = Boolean(chatInUrl) && conversationIds.includes(chatInUrl)
-  useEffect(() => {
-    if (urlChatExists && chatInUrl !== selectedConvId) onSyncSelection(chatInUrl)
-  }, [urlChatExists, chatInUrl, selectedConvId, onSyncSelection])
-
   const withoutChatQuery = () => {
     const query = { ...router.query }
     delete query[CHAT_QUERY_KEY]
 
     return { pathname: router.pathname, query }
   }
+
+  // El chat de la URL (recarga, botón adelante, link desde un ticket) pasa a ser el seleccionado.
+  // En escritorio la URL no sigue al chat abierto: se limpia, si no volvería a forzar ese chat.
+  const urlChatExists = Boolean(chatInUrl) && conversationIds.includes(chatInUrl)
+  useEffect(() => {
+    if (!urlChatExists) return
+    if (chatInUrl !== selectedConvId) onSyncSelection(chatInUrl)
+    if (!isMobile) {
+      const query = { ...router.query }
+      delete query[CHAT_QUERY_KEY]
+      void router.replace({ pathname: router.pathname, query }, undefined, { shallow: true })
+    }
+  }, [urlChatExists, chatInUrl, selectedConvId, onSyncSelection, isMobile, router])
 
   const openChat = (convId: string) => {
     onOpenConversation(convId)

@@ -1,6 +1,3 @@
-// ** Next Imports
-import Link from 'next/link'
-
 // ** MUI Imports
 import Stack from '@mui/material/Stack'
 import Tooltip from '@mui/material/Tooltip'
@@ -24,13 +21,12 @@ import {
 } from './types'
 import UnregisteredCustomerChip from './UnregisteredCustomerChip'
 import { canGenerateErpOrder } from './erpOrderPreview'
+import { describeTicketEquipment } from './ticketMapper'
 
 interface Props {
   ticket: TicketItem
   onOpenDetail: (ticket: TicketItem) => void
   onQuickEdit: (ticket: TicketItem, field: TicketQuickEditField) => void
-  onOpenOrder: (ticket: TicketItem) => void
-  onEdit: (ticket: TicketItem) => void
 
   /** Solo para quien puede editar tickets: pasa el ticket a Cancelado (con confirmación) */
   onCancel?: (ticket: TicketItem) => void
@@ -60,15 +56,7 @@ const SecondaryText = ({ children }: { children: React.ReactNode }) => (
 )
 
 /** Fila del listado de Tickets. Los chips de motivo, modalidad, prioridad y estado abren la edición rápida. */
-const TicketsTableRow = ({
-  ticket,
-  onOpenDetail,
-  onQuickEdit,
-  onOpenOrder,
-  onEdit,
-  onCancel,
-  onGenerateErpOrder
-}: Props) => {
+const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onCancel, onGenerateErpOrder }: Props) => {
   const isOnsite = ticket.serviceType === 'ONSITE_PHYSICAL'
   const statusMeta = TICKET_STATUS_META[ticket.status] || TICKET_STATUS_META.OPEN
   const reasonMeta = TICKET_REASON_META[ticket.reason] || TICKET_REASON_META.OTHER
@@ -99,24 +87,16 @@ const TicketsTableRow = ({
         </Typography>
       </TableCell>
 
-      {/* Razón social: toma el ancho que liberó unir Prioridad y Estado */}
-      <TableCell sx={{ minWidth: 240 }}>
+      {/* Razón social con el equipo como subtítulo (sin número de serie: está en el detalle) */}
+      <TableCell sx={{ minWidth: 260 }}>
         <Typography variant='body2' sx={{ fontWeight: 600 }}>
           {ticket.companyName}
         </Typography>
+        <SecondaryText>{describeTicketEquipment(ticket)}</SecondaryText>
         <Typography variant='caption' sx={{ color: 'success.main', display: 'block' }}>
           {ticket.phone}
         </Typography>
         {ticket.isUnregistered && <UnregisteredCustomerChip />}
-      </TableCell>
-
-      <TableCell>
-        <Typography variant='body2' sx={{ fontWeight: 600, ...(!ticket.equipmentId && { color: 'text.secondary' }) }}>
-          {ticket.equipmentName}
-        </Typography>
-        <SecondaryText>
-          {ticket.reportedEquipment ? `Informado: ${ticket.reportedEquipment}` : `S/N: ${ticket.equipmentSn}`}
-        </SecondaryText>
       </TableCell>
 
       <TableCell onClick={stopRowClick}>
@@ -159,17 +139,6 @@ const TicketsTableRow = ({
 
       <TableCell align='right' onClick={stopRowClick}>
         <Stack direction='row' spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
-          <Tooltip title='Ir a WhatsApp Chat'>
-            <IconButton
-              component={Link}
-              href='/chat/technical'
-              size='small'
-              color='success'
-              aria-label='Ir a WhatsApp Chat'
-            >
-              <Icon icon='tabler:brand-whatsapp' fontSize='1.125rem' />
-            </IconButton>
-          </Tooltip>
           {showGenerateErpOrder && (
             <Tooltip title='Generar orden en ERP'>
               <IconButton
@@ -182,24 +151,9 @@ const TicketsTableRow = ({
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title='Notificar Orden de Servicio'>
-            <IconButton
-              size='small'
-              color='secondary'
-              aria-label='Notificar Orden de Servicio'
-              onClick={() => onOpenOrder(ticket)}
-            >
-              <Icon icon='tabler:receipt' fontSize='1.125rem' />
-            </IconButton>
-          </Tooltip>
           <Tooltip title='Ver Detalle'>
             <IconButton size='small' color='info' aria-label='Ver Detalle' onClick={() => onOpenDetail(ticket)}>
               <Icon icon='tabler:eye' fontSize='1.125rem' />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title='Editar Completo'>
-            <IconButton size='small' aria-label='Editar Completo' onClick={() => onEdit(ticket)}>
-              <Icon icon='tabler:edit' fontSize='1.125rem' />
             </IconButton>
           </Tooltip>
           {canCancel && (

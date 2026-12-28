@@ -34,8 +34,7 @@ import { AbilityContext } from 'src/layouts/components/acl/Can'
 
 const TABLE_HEADERS = [
   'Ticket / Origen',
-  'Razón Social',
-  'Equipo',
+  'Razón Social / Equipo',
   'Motivo / Problema',
   'Modalidad',
   'Prioridad / Estado',
@@ -75,8 +74,6 @@ const TicketsView = () => {
         ticket={ticket}
         onOpenDetail={setSelectedTicket}
         onQuickEdit={actions.openQuickEdit}
-        onOpenOrder={actions.openOrderModal}
-        onEdit={actions.openEdit}
         onCancel={canCancelTickets ? setTicketToCancel : undefined}
         onGenerateErpOrder={canGenerateErpOrders ? actions.openErpOrder : undefined}
       />
@@ -143,6 +140,10 @@ const TicketsView = () => {
         ticket={selectedTicket}
         onClose={() => setSelectedTicket(null)}
         onQuickEdit={actions.openQuickEdit}
+        onEdit={ticket => {
+          setSelectedTicket(null)
+          actions.openEdit(ticket)
+        }}
         onMoved={() => {
           setSelectedTicket(null)
           data.fetchData()

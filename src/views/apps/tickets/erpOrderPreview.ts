@@ -29,6 +29,27 @@ export const resolveErpOrderCategory = (ticket: TicketItem): ErpOrderCategoryLab
   return ticket.equipmentErpId ? 'Común' : 'Sin ID'
 }
 
+/** Equipo por su ID (el "ID del Equipo" del ERP, igual en WhatsApp IA) y su modelo. */
+const describeErpEquipment = (ticket: TicketItem): string => {
+  const id = ticket.equipmentInternalCode || ticket.equipmentErpId
+  const model = ticket.equipmentModel && ticket.equipmentModel !== '—' ? ticket.equipmentModel : ''
+
+  return model ? `ID ${id} · ${model}` : `ID ${id}`
+}
+
+/**
+ * Observación que se propone para la orden (el operador la puede editar). Igual a la que arma el ERP
+ * si no se envía ninguna; el contacto no va acá sino en "Pedido por" y "Teléfono del Solicitante".
+ */
+export const buildErpOrderNote = (ticket: TicketItem, operatorName: string): string =>
+  [
+    `Orden generada desde WhatsApp IA (ticket ${ticket.id}) por ${operatorName.trim() || 'Operador de WhatsApp IA'}.`,
+    ticket.title.trim(),
+    (ticket.description || '').trim()
+  ]
+    .filter(Boolean)
+    .join('\n')
+
 /** Resumen de lo que se va a enviar al ERP, para confirmar antes de crear la orden. */
 export const buildErpOrderPreview = (ticket: TicketItem): ErpOrderPreview => {
   const warnings: string[] = []
@@ -46,7 +67,7 @@ export const buildErpOrderPreview = (ticket: TicketItem): ErpOrderPreview => {
   }
 
   const equipment = ticket.equipmentErpId
-    ? `${ticket.equipmentName} (ID ERP ${ticket.equipmentErpId})`
+    ? describeErpEquipment(ticket)
     : ticket.reportedEquipment
       ? `Informado por el cliente: ${ticket.reportedEquipment}`
       : 'Sin equipo del ERP'

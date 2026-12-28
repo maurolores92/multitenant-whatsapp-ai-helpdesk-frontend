@@ -99,7 +99,7 @@ export const buildCustomerEquipmentColumns = ({
           {row.name}
         </Typography>
         <Typography noWrap variant='caption' sx={{ color: 'text.secondary', display: 'block' }}>
-          {[row.internalCode ? `N° ${row.internalCode}` : null, row.serialNumber ? `Serie ${row.serialNumber}` : null]
+          {[row.internalCode ? `ID ${row.internalCode}` : null, row.serialNumber ? `Serie ${row.serialNumber}` : null]
             .filter(Boolean)
             .join(' · ') || 'Sin código'}
         </Typography>
