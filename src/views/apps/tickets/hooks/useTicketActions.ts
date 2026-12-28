@@ -10,12 +10,16 @@ import {
   TicketItem,
   TicketPriority,
   TicketQuickEditField,
+  TicketSingleQuickEditField,
   TicketReason,
   TicketServiceType,
   TicketStatus
 } from '../types'
 import { describeTicketEquipment } from '../ticketMapper'
 import { ServiceOrderNoticeResponse, showServiceOrderNoticeResult } from '../serviceOrderNoticeFeedback'
+import { getErrorMessage } from 'src/configs/apiErrorMessage'
+import { buildPriorityStatusChanges } from '../priorityStatusChanges'
+import type { PriorityStatusValues } from '../TicketPriorityStatusModal'
 
 export interface TicketEditForm {
   customerId: string
@@ -32,7 +36,7 @@ export interface TicketEditForm {
 
 export interface QuickEditState {
   ticket: TicketItem
-  field: TicketQuickEditField
+  field: TicketSingleQuickEditField
   selectedValue: string
 }
 
@@ -57,9 +61,18 @@ const buildOrderMessage = (ticket: TicketItem, orderNumber: string) => {
   }* para la atención técnica${equipment ? ` de su equipo *${equipment}*` : ''}.`
 }
 
-/** Acciones sobre un ticket: notificar orden de servicio, edición completa, edición rápida y eliminar (cancelar). */
+interface GeneratedErpOrder {
+  serviceOrderNumber: string
+  created: boolean
+}
+
+/**
+ * Acciones sobre un ticket: generar la orden en el ERP, notificar orden de servicio, edición completa,
+ * edición rápida y eliminar (cancelar).
+ */
 export const useTicketActions = (onSaved: () => void) => {
   const [orderModalTicket, setOrderModalTicket] = useState<TicketItem | null>(null)
+  const [erpOrderTicket, setErpOrderTicket] = useState<TicketItem | null>(null)
   const [serviceOrderInput, setServiceOrderInput] = useState('')
   const [whatsappMessageInput, setWhatsappMessageInput] = useState('')
   const [isSendingOrder, setIsSendingOrder] = useState(false)
@@ -68,6 +81,7 @@ export const useTicketActions = (onSaved: () => void) => {
   const [editForm, setEditForm] = useState<TicketEditForm>(EMPTY_EDIT_FORM)
 
   const [quickEdit, setQuickEdit] = useState<QuickEditState | null>(null)
+  const [priorityStatusTicket, setPriorityStatusTicket] = useState<TicketItem | null>(null)
   const [isSavingQuickEdit, setIsSavingQuickEdit] = useState(false)
 
   const openOrderModal = (ticket: TicketItem) => {
@@ -75,6 +89,28 @@ export const useTicketActions = (onSaved: () => void) => {
     setOrderModalTicket(ticket)
     setServiceOrderInput(initial)
     setWhatsappMessageInput(buildOrderMessage(ticket, initial))
+  }
+
+  /** Crea la orden en el ERP y abre "Generar Orden de Servicio" con el número para avisar al cliente. */
+  const generateErpOrder = async (ticket: TicketItem): Promise<boolean> => {
+    if (!ticket.rawId) return false
+    try {
+      const { data } = await api.post<GeneratedErpOrder>(`/tickets/${ticket.rawId}/erp-service-order`)
+      toast.success(
+        data.created
+          ? `Orden de servicio N° ${data.serviceOrderNumber} creada en el ERP`
+          : `El ticket ya tenía la orden N° ${data.serviceOrderNumber} en el ERP`
+      )
+      setErpOrderTicket(null)
+      openOrderModal({ ...ticket, serviceOrderNumber: data.serviceOrderNumber })
+      onSaved()
+
+      return true
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'No se pudo crear la orden en el ERP'))
+
+      return false
+    }
   }
 
   const changeOrderNumber = (value: string) => {
@@ -160,6 +196,42 @@ export const useTicketActions = (onSaved: () => void) => {
     }
   }
 
+  /** Prioridad o estado abren el modal conjunto; motivo y modalidad, la edición de un campo. */
+  const openQuickEdit = (ticket: TicketItem, field: TicketQuickEditField) => {
+    if (field === 'priority' || field === 'status') {
+      setPriorityStatusTicket(ticket)
+
+      return
+    }
+    setQuickEdit({ ticket, field, selectedValue: ticket[field] })
+  }
+
+  const savePriorityStatus = async (
+    ticket: TicketItem,
+    values: PriorityStatusValues,
+    onDone?: () => void
+  ): Promise<boolean> => {
+    const changes = buildPriorityStatusChanges(ticket, values)
+    if (!ticket.rawId || Object.keys(changes).length === 0) {
+      setPriorityStatusTicket(null)
+
+      return true
+    }
+    try {
+      await api.patch(`/tickets/${ticket.rawId}`, changes)
+      toast.success(`Ticket #${ticket.id} actualizado`)
+      setPriorityStatusTicket(null)
+      onDone?.()
+      onSaved()
+
+      return true
+    } catch {
+      toast.error('Error al actualizar el ticket')
+
+      return false
+    }
+  }
+
   const saveQuickEdit = async (onDone?: () => void) => {
     if (!quickEdit) return
     setIsSavingQuickEdit(true)
@@ -178,6 +250,10 @@ export const useTicketActions = (onSaved: () => void) => {
   }
 
   return {
+    erpOrderTicket,
+    openErpOrder: setErpOrderTicket,
+    closeErpOrder: () => setErpOrderTicket(null),
+    generateErpOrder,
     order: { ticket: orderModalTicket, serviceOrderInput, whatsappMessageInput, isSendingOrder },
     openOrderModal,
     closeOrderModal: () => setOrderModalTicket(null),
@@ -192,6 +268,10 @@ export const useTicketActions = (onSaved: () => void) => {
     saveEdit,
     quickEdit,
     setQuickEdit,
+    openQuickEdit,
+    priorityStatusTicket,
+    closePriorityStatus: () => setPriorityStatusTicket(null),
+    savePriorityStatus,
     isSavingQuickEdit,
     saveQuickEdit,
     cancelTicket

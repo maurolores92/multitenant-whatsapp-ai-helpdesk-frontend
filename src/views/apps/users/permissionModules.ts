@@ -45,6 +45,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
       { label: 'Tickets de Insumos', codes: [PERMISSIONS.MANAGE_SUPPLIES_TICKETS] },
       { label: 'Sincronización con ERP', codes: [PERMISSIONS.MANAGE_ERP_SYNC] },
       { label: 'Editar cobertura de equipos', codes: [PERMISSIONS.MANAGE_EQUIPMENT_COVERAGE] },
+      { label: 'Generar órdenes en el ERP', codes: [PERMISSIONS.CREATE_ERP_SERVICE_ORDER] },
       { label: 'Clientes VIP', codes: [PERMISSIONS.MANAGE_VIP_CONTACTS] },
       { label: 'Configurar WhatsApp', codes: [PERMISSIONS.MANAGE_TECHNICAL_WHATSAPP] },
       { label: 'Agentes IA', codes: [PERMISSIONS.MANAGE_TECHNICAL_AI] }

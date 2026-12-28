@@ -23,6 +23,7 @@ import {
   TICKET_STATUS_META
 } from './types'
 import UnregisteredCustomerChip from './UnregisteredCustomerChip'
+import { canGenerateErpOrder } from './erpOrderPreview'
 
 interface Props {
   ticket: TicketItem
@@ -33,6 +34,9 @@ interface Props {
 
   /** Solo para quien puede editar tickets: pasa el ticket a Cancelado (con confirmación) */
   onCancel?: (ticket: TicketItem) => void
+
+  /** Solo con el permiso de generar órdenes en el ERP: crea la orden del ticket (con confirmación) */
+  onGenerateErpOrder?: (ticket: TicketItem) => void
 }
 
 type ChipColor = 'error' | 'warning' | 'info' | 'primary' | 'secondary' | 'success'
@@ -56,7 +60,15 @@ const SecondaryText = ({ children }: { children: React.ReactNode }) => (
 )
 
 /** Fila del listado de Tickets. Los chips de motivo, modalidad, prioridad y estado abren la edición rápida. */
-const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdit, onCancel }: Props) => {
+const TicketsTableRow = ({
+  ticket,
+  onOpenDetail,
+  onQuickEdit,
+  onOpenOrder,
+  onEdit,
+  onCancel,
+  onGenerateErpOrder
+}: Props) => {
   const isOnsite = ticket.serviceType === 'ONSITE_PHYSICAL'
   const statusMeta = TICKET_STATUS_META[ticket.status] || TICKET_STATUS_META.OPEN
   const reasonMeta = TICKET_REASON_META[ticket.reason] || TICKET_REASON_META.OTHER
@@ -65,6 +77,7 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
 
   // Los resueltos o ya cancelados no se eliminan (no alterar el historial de resolución)
   const canCancel = Boolean(onCancel) && ticket.status !== 'RESOLVED' && ticket.status !== 'CANCELLED'
+  const showGenerateErpOrder = Boolean(onGenerateErpOrder) && canGenerateErpOrder(ticket)
 
   return (
     <TableRow hover onClick={() => onOpenDetail(ticket)} sx={{ cursor: 'pointer' }}>
@@ -86,13 +99,11 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
         </Typography>
       </TableCell>
 
-      <TableCell>
+      {/* Razón social: toma el ancho que liberó unir Prioridad y Estado */}
+      <TableCell sx={{ minWidth: 240 }}>
         <Typography variant='body2' sx={{ fontWeight: 600 }}>
           {ticket.companyName}
         </Typography>
-        <SecondaryText>
-          {ticket.customerName} {ticket.customerCode ? `• [${ticket.customerCode}]` : ''}
-        </SecondaryText>
         <Typography variant='caption' sx={{ color: 'success.main', display: 'block' }}>
           {ticket.phone}
         </Typography>
@@ -122,15 +133,18 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
       </TableCell>
 
       <TableCell onClick={stopRowClick}>
-        <EditableChip
-          label={TICKET_PRIORITY_META[ticket.priority]?.label ?? ticket.priority}
-          color={TICKET_PRIORITY_META[ticket.priority]?.color ?? 'secondary'}
-          onClick={() => onQuickEdit(ticket, 'priority')}
-        />
-      </TableCell>
-
-      <TableCell onClick={stopRowClick}>
-        <EditableChip label={statusMeta.label} color={statusMeta.color} onClick={() => onQuickEdit(ticket, 'status')} />
+        <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+          <EditableChip
+            label={TICKET_PRIORITY_META[ticket.priority]?.label ?? ticket.priority}
+            color={TICKET_PRIORITY_META[ticket.priority]?.color ?? 'secondary'}
+            onClick={() => onQuickEdit(ticket, 'priority')}
+          />
+          <EditableChip
+            label={statusMeta.label}
+            color={statusMeta.color}
+            onClick={() => onQuickEdit(ticket, 'status')}
+          />
+        </Stack>
       </TableCell>
 
       <TableCell>
@@ -156,6 +170,18 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onOpenOrder, onEdi
               <Icon icon='tabler:brand-whatsapp' fontSize='1.125rem' />
             </IconButton>
           </Tooltip>
+          {showGenerateErpOrder && (
+            <Tooltip title='Generar orden en ERP'>
+              <IconButton
+                size='small'
+                color='primary'
+                aria-label='Generar orden en ERP'
+                onClick={() => onGenerateErpOrder?.(ticket)}
+              >
+                <Icon icon='tabler:file-plus' fontSize='1.125rem' />
+              </IconButton>
+            </Tooltip>
+          )}
           <Tooltip title='Notificar Orden de Servicio'>
             <IconButton
               size='small'

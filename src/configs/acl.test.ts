@@ -68,6 +68,20 @@ describe('buildAbilityFor', () => {
     expect(editor.can('update', 'ticket-cancel')).toBe(true)
   })
 
+  it('solo permite generar órdenes en el ERP con su permiso (y pudiendo editar tickets)', () => {
+    const editor = abilityFor('OPERATOR', ['READ_CHATS', 'UPDATE_TICKET'], ['TECHNICAL_SERVICE'])
+    const withoutUpdate = abilityFor('OPERATOR', ['READ_CHATS', 'CREATE_ERP_SERVICE_ORDER'], ['TECHNICAL_SERVICE'])
+    const generator = abilityFor(
+      'OPERATOR',
+      ['READ_CHATS', 'UPDATE_TICKET', 'CREATE_ERP_SERVICE_ORDER'],
+      ['TECHNICAL_SERVICE']
+    )
+
+    expect(editor.can('create', 'erp-service-order')).toBe(false)
+    expect(withoutUpdate.can('create', 'erp-service-order')).toBe(false)
+    expect(generator.can('create', 'erp-service-order')).toBe(true)
+  })
+
   it('solo permite editar la cobertura de un equipo con su permiso', () => {
     const viewer = abilityFor('OPERATOR', ['VIEW_EQUIPMENT'], ['TECHNICAL_SERVICE'])
     const editor = abilityFor('OPERATOR', ['VIEW_EQUIPMENT', 'MANAGE_EQUIPMENT_COVERAGE'], ['TECHNICAL_SERVICE'])

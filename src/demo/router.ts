@@ -169,6 +169,16 @@ const notifyServiceOrder: Handler = ({ db, id, body }) => {
   return { deliveryStatus: 'SENT' }
 }
 
+/** Simula el alta en el ERP: el número es el siguiente al mayor que ya existe. */
+const generateErpServiceOrder: Handler = ({ db, id }) => {
+  const ticket = findOrFail(db.tickets, id)
+  if (ticket.serviceOrderNumber) return { serviceOrderNumber: ticket.serviceOrderNumber, created: false }
+  const lastNumber = Math.max(0, ...db.tickets.map(item => Number(item.serviceOrderNumber) || 0))
+  ticket.serviceOrderNumber = String(lastNumber + 1)
+
+  return { serviceOrderNumber: ticket.serviceOrderNumber, created: true }
+}
+
 // ** Clientes y equipos
 
 const getContractTypes = (customer: DemoCustomer) =>
@@ -558,6 +568,7 @@ const ROUTES: [route: string, handler: Handler][] = [
   ['patch /tickets/supplies/:id', updateTicket],
   ['patch /tickets/:id', updateTicket],
   ['post /tickets/:id/notify-service-order', notifyServiceOrder],
+  ['post /tickets/:id/erp-service-order', generateErpServiceOrder],
 
   ['get /erp-customers', listCustomers],
   ['get /erp-customers/contract-types', listContractTypes],

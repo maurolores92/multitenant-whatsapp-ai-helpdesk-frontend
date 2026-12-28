@@ -56,6 +56,19 @@ describe('API de la demo', () => {
     expect(api('get', '/chat/conversations/conversation-1/messages').at(-1).content).toBe('Orden 20500')
   })
 
+  it('genera la orden en el ERP simulado con el número siguiente, una sola vez por ticket', () => {
+    const api = createApi()
+
+    expect(api('post', '/tickets/ticket-1048/erp-service-order')).toEqual({
+      serviceOrderNumber: '20419',
+      created: true
+    })
+    expect(api('post', '/tickets/ticket-1048/erp-service-order')).toEqual({
+      serviceOrderNumber: '20419',
+      created: false
+    })
+  })
+
   it('separa los clientes del ERP de los contactos de WhatsApp', () => {
     const api = createApi()
 

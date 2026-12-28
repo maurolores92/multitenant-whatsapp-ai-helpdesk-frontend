@@ -57,6 +57,9 @@ export interface TicketItem {
   phone: string
   address: string
   equipmentId?: string
+
+  /** ID de la máquina en el ERP; vacío si el equipo no viene del ERP. */
+  equipmentErpId?: string
   equipmentName: string
   equipmentModel: string
   equipmentSn: string
@@ -83,6 +86,9 @@ export interface TicketItem {
 export type CustomerRegistrationFilter = 'ALL' | 'REGISTERED' | 'UNREGISTERED'
 
 export type TicketQuickEditField = 'serviceType' | 'priority' | 'status' | 'reason'
+
+/** Prioridad y estado se editan juntos en su propio modal; el resto, de a un campo. */
+export type TicketSingleQuickEditField = Exclude<TicketQuickEditField, 'priority' | 'status'>
 
 export const TICKET_STATUS_META: Record<
   TicketStatus,

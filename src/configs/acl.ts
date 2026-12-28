@@ -78,6 +78,9 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     if (perms.includes(PERMISSIONS.UPDATE_TICKET)) {
       can('update', 'ticket-category')
       can('update', 'ticket-cancel')
+
+      // Crear la orden de servicio del ticket directamente en el ERP
+      if (perms.includes(PERMISSIONS.CREATE_ERP_SERVICE_ORDER)) can('create', 'erp-service-order')
     }
     if (hasSuppliesTickets) can('manage', 'supplies-tickets')
     if (hasErpCustomers) can('read', 'erp-customers')

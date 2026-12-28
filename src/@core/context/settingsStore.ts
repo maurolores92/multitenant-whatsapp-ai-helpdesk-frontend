@@ -34,7 +34,7 @@ const staticSettings = {
   toastPosition: initialSettings.toastPosition
 }
 
-const THEME_SETTINGS_VERSION = 'helpdesk-vertical-light-boxed-v3'
+const THEME_SETTINGS_VERSION = 'helpdesk-vertical-light-full-v4'
 
 const restoreSettings = (): Settings | null => {
   let settings = null

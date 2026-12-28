@@ -28,16 +28,17 @@ import TicketsTableRow from './TicketsTableRow'
 import TicketDetailModal from './TicketDetailModal'
 import { TicketOrderModal, TicketEditModal, TicketQuickEditModal } from './TicketModals'
 import CancelTicketDialog from './CancelTicketDialog'
+import GenerateErpOrderDialog from './GenerateErpOrderDialog'
+import TicketPriorityStatusModal from './TicketPriorityStatusModal'
 import { AbilityContext } from 'src/layouts/components/acl/Can'
 
 const TABLE_HEADERS = [
   'Ticket / Origen',
-  'Cliente / Razón Social',
+  'Razón Social',
   'Equipo',
   'Motivo / Problema',
   'Modalidad',
-  'Prioridad',
-  'Estado',
+  'Prioridad / Estado',
   'Orden ERP'
 ]
 
@@ -58,7 +59,9 @@ const TicketsView = () => {
   const actions = useTicketActions(data.fetchData)
   const [selectedTicket, setSelectedTicket] = useState<TicketItem | null>(null)
   const [ticketToCancel, setTicketToCancel] = useState<TicketItem | null>(null)
-  const canCancelTickets = Boolean(useContext(AbilityContext)?.can('update', 'ticket-cancel'))
+  const ability = useContext(AbilityContext)
+  const canCancelTickets = Boolean(ability?.can('update', 'ticket-cancel'))
+  const canGenerateErpOrders = Boolean(ability?.can('create', 'erp-service-order'))
 
   const renderRows = () => {
     if (data.isLoading) return <MessageRow text='Cargando órdenes de servicio...' />
@@ -71,10 +74,11 @@ const TicketsView = () => {
         key={ticket.id}
         ticket={ticket}
         onOpenDetail={setSelectedTicket}
-        onQuickEdit={(t, field) => actions.setQuickEdit({ ticket: t, field, selectedValue: t[field] })}
+        onQuickEdit={actions.openQuickEdit}
         onOpenOrder={actions.openOrderModal}
         onEdit={actions.openEdit}
         onCancel={canCancelTickets ? setTicketToCancel : undefined}
+        onGenerateErpOrder={canGenerateErpOrders ? actions.openErpOrder : undefined}
       />
     ))
   }
@@ -120,6 +124,11 @@ const TicketsView = () => {
         onClose={() => setTicketToCancel(null)}
         onConfirm={actions.cancelTicket}
       />
+      <GenerateErpOrderDialog
+        ticket={actions.erpOrderTicket}
+        onClose={actions.closeErpOrder}
+        onConfirm={actions.generateErpOrder}
+      />
       <TicketOrderModal
         ticket={actions.order.ticket}
         serviceOrderInput={actions.order.serviceOrderInput}
@@ -133,7 +142,7 @@ const TicketsView = () => {
       <TicketDetailModal
         ticket={selectedTicket}
         onClose={() => setSelectedTicket(null)}
-        onQuickEdit={(ticket, field) => actions.setQuickEdit({ ticket, field, selectedValue: ticket[field] })}
+        onQuickEdit={actions.openQuickEdit}
         onMoved={() => {
           setSelectedTicket(null)
           data.fetchData()
@@ -147,6 +156,11 @@ const TicketsView = () => {
         onChangeForm={actions.setEditForm}
         onClose={actions.closeEdit}
         onSave={actions.saveEdit}
+      />
+      <TicketPriorityStatusModal
+        ticket={actions.priorityStatusTicket}
+        onClose={actions.closePriorityStatus}
+        onSave={(ticket, values) => actions.savePriorityStatus(ticket, values, () => setSelectedTicket(null))}
       />
       <TicketQuickEditModal
         quickEdit={actions.quickEdit}

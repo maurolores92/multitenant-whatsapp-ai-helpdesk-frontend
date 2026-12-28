@@ -346,13 +346,7 @@ export const TicketQuickEditModal = ({
       <>
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>
-            {quickEdit.field === 'serviceType'
-              ? 'Cambiar Modalidad'
-              : quickEdit.field === 'priority'
-              ? 'Cambiar Prioridad'
-              : quickEdit.field === 'reason'
-              ? 'Cambiar Motivo'
-              : 'Cambiar Estado'}
+            {quickEdit.field === 'serviceType' ? 'Cambiar Modalidad' : 'Cambiar Motivo'}
           </span>
           <IconButton size='small' onClick={onClose}>
             <Icon icon='tabler:x' />
@@ -374,26 +368,6 @@ export const TicketQuickEditModal = ({
                 Atención Remota por WhatsApp
               </MenuItem>
             ]}
-            {quickEdit.field === 'priority' && [
-              <MenuItem key='CRITICAL' value='CRITICAL'>
-                Crítica
-              </MenuItem>,
-              <MenuItem key='HIGH' value='HIGH'>
-                Alta
-              </MenuItem>,
-              <MenuItem key='MEDIUM' value='MEDIUM'>
-                Media
-              </MenuItem>,
-              <MenuItem key='LOW' value='LOW'>
-                Baja
-              </MenuItem>
-            ]}
-            {quickEdit.field === 'status' &&
-              (Object.keys(TICKET_STATUS_META) as TicketStatus[]).map(s => (
-                <MenuItem key={s} value={s}>
-                  {TICKET_STATUS_META[s].label}
-                </MenuItem>
-              ))}
             {quickEdit.field === 'reason' &&
               (Object.keys(TICKET_REASON_META) as TicketReason[]).map(r => (
                 <MenuItem key={r} value={r}>

@@ -18,7 +18,14 @@ interface ApiTicket {
     address?: string | null
   } | null
   equipmentId?: string | null
-  equipment?: { name?: string; brand?: string | null; model?: string | null; serialNumber?: string | null } | null
+  equipment?: {
+    name?: string
+    brand?: string | null
+    model?: string | null
+    serialNumber?: string | null
+    externalCode?: string | null
+    specifications?: unknown
+  } | null
   reportedEquipment?: string | null
   serviceType?: TicketItem['serviceType']
   priority?: TicketItem['priority']
@@ -38,6 +45,14 @@ const formatTicketCode = (id?: string) => {
   if (!id) return 'TCK-0000'
 
   return id.startsWith('TCK') ? id : `TCK-${id.slice(-4).toUpperCase()}`
+}
+
+/** ID numérico de la máquina en el ERP (los equipos cargados a mano en WhatsApp IA no tienen). Igual que el backend. */
+export const resolveEquipmentErpId = (equipment: ApiTicket['equipment']): string => {
+  const candidates = [equipment?.externalCode, (equipment?.specifications as { erpId?: unknown } | null)?.erpId]
+  const match = candidates.map(value => String(value ?? '').trim()).find(value => /^[1-9]\d*$/.test(value))
+
+  return match ?? ''
 }
 
 const formatCreatedAt = (createdAt: string) =>
@@ -60,6 +75,7 @@ export const mapApiTicket = (t: ApiTicket): TicketItem => {
     phone: t.customer?.phone || MISSING_VALUE,
     address: t.customer?.address || MISSING_VALUE,
     equipmentId: t.equipmentId || '',
+    equipmentErpId: resolveEquipmentErpId(t.equipment),
     equipmentName: t.equipment?.name || NO_EQUIPMENT_LABEL,
     equipmentModel: equipmentModel || MISSING_VALUE,
     equipmentSn: t.equipment?.serialNumber || MISSING_VALUE,
