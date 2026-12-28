@@ -124,6 +124,10 @@ const TicketsView = () => {
         ticket={selectedTicket}
         onClose={() => setSelectedTicket(null)}
         onQuickEdit={(ticket, field) => actions.setQuickEdit({ ticket, field, selectedValue: ticket[field] })}
+        onMoved={() => {
+          setSelectedTicket(null)
+          data.fetchData()
+        }}
       />
       <TicketEditModal
         ticket={actions.editingTicket}

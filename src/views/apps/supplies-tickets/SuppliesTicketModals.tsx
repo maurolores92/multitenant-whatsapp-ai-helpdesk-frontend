@@ -15,6 +15,7 @@ import DialogActions from '@mui/material/DialogActions'
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import MoveTicketButton from 'src/views/apps/tickets/MoveTicketButton'
 import UnregisteredCustomerChip from 'src/views/apps/tickets/UnregisteredCustomerChip'
 
 // ** Types
@@ -31,9 +32,10 @@ interface DetailProps {
   ticket: SuppliesTicketItem | null
   onClose: () => void
   onEdit: (ticket: SuppliesTicketItem) => void
+  onMoved: () => void
 }
 
-export const SuppliesTicketDetailModal = ({ ticket, onClose, onEdit }: DetailProps) => {
+export const SuppliesTicketDetailModal = ({ ticket, onClose, onEdit, onMoved }: DetailProps) => {
   if (!ticket) return null
 
   const statusMeta = getSuppliesStatusMeta(ticket.status)
@@ -118,7 +120,8 @@ export const SuppliesTicketDetailModal = ({ ticket, onClose, onEdit }: DetailPro
           </Paper>
         )}
       </DialogContent>
-      <DialogActions sx={{ p: 3 }}>
+      <DialogActions sx={{ p: 3, gap: 2, flexWrap: 'wrap' }}>
+        <MoveTicketButton ticketId={ticket.rawId} to='TECHNICAL_SUPPORT' onMoved={onMoved} />
         <Button color='secondary' variant='tonal' onClick={onClose}>
           Cerrar
         </Button>

@@ -36,6 +36,7 @@ interface Props {
 const ConversationListItem = ({ conv, isSelected, onSelect }: Props) => {
   const isBot = conv.status === 'BOT_HANDLING'
   const isWaiting = conv.status === 'WAITING_AGENT'
+  const isResolved = conv.status === 'RESOLVED'
   const hasUnread = conv.unreadCount > 0
   const muted = isSelected ? 'common.white' : 'text.secondary'
 
@@ -146,9 +147,11 @@ const ConversationListItem = ({ conv, isSelected, onSelect }: Props) => {
                   rounded
                   size='small'
                   skin='light'
-                  color={isBot ? 'info' : isWaiting ? 'warning' : 'success'}
+                  color={isResolved ? 'secondary' : isBot ? 'info' : isWaiting ? 'warning' : 'success'}
                   label={
-                    isBot
+                    isResolved
+                      ? 'Finalizado'
+                      : isBot
                       ? 'IA Activa'
                       : isWaiting
                       ? 'Requiere Técnico'

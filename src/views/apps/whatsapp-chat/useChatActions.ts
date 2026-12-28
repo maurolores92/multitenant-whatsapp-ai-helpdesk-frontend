@@ -28,7 +28,7 @@ const buildSystemMessage = (content: string): ChatMessage => ({
 })
 
 /**
- * Acciones del operador sobre la conversación activa (tomar, devolver a la IA, responder).
+ * Acciones del operador sobre la conversación activa (tomar, devolver a la IA, finalizar, responder).
  */
 export const useChatActions = ({ activeConv, setConversations, currentUser }: Params) => {
   const [inputMessage, setInputMessage] = useState<string>('')
@@ -66,6 +66,19 @@ export const useChatActions = ({ activeConv, setConversations, currentUser }: Pa
     toast('Conversación devuelta al asistente IA.')
   }
 
+  const handleFinish = async () => {
+    if (!activeConv) return
+    try {
+      await api.patch(`/chat/conversations/${activeConv.id}/resolve`)
+    } catch {
+      toast.error('No se pudo finalizar el chat')
+
+      return
+    }
+    updateActive(c => ({ ...c, status: 'RESOLVED' }))
+    toast.success('Chat finalizado')
+  }
+
   const handleSendMessage = async () => {
     const text = inputMessage.trim()
     if (!text || !activeConv) return
@@ -100,5 +113,5 @@ export const useChatActions = ({ activeConv, setConversations, currentUser }: Pa
     }
   }
 
-  return { inputMessage, setInputMessage, handleTakeOver, handleReleaseToBot, handleSendMessage }
+  return { inputMessage, setInputMessage, handleTakeOver, handleReleaseToBot, handleFinish, handleSendMessage }
 }

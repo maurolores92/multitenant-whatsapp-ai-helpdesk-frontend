@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 // ** Third Party Imports
 import toast from 'react-hot-toast'
@@ -12,6 +12,8 @@ import { useRemoteData } from 'src/hooks/useRemoteData'
 
 // ** Helpers & Types
 import { applyMessageStatus, mapBackendMessage, mapConversation } from './conversationMapper'
+import { keepLoadedHistory } from './conversationHistory'
+import { useConversationHistory } from './useConversationHistory'
 import { ConversationItem, MessageStatusEvent } from './types'
 
 const NO_CONVERSATIONS: ConversationItem[] = []
@@ -36,7 +38,7 @@ export const useConversations = (area: AppArea | null) => {
   const [loadedSelectedConvId, setSelectedConvId] = useState<string>('')
 
   const applyConversations = (list: ConversationItem[]) => {
-    setConversations(list)
+    setConversations(prev => keepLoadedHistory(prev, list))
     setSelectedConvId(prev => (list.some(item => item.id === prev) ? prev : list[0]?.id || ''))
   }
 
@@ -61,22 +63,8 @@ export const useConversations = (area: AppArea | null) => {
     markAsRead(convId)
   }
 
-  // Historial completo de la conversación seleccionada
-  useEffect(() => {
-    if (!selectedConvId) return
-
-    api
-      .get(`/chat/conversations/${selectedConvId}/messages`)
-      .then(res => {
-        const msgs = Array.isArray(res.data) ? res.data : []
-        setConversations(prev =>
-          prev.map(c =>
-            c.id === selectedConvId ? { ...c, messages: msgs.map(m => mapBackendMessage(m, c.customer.name)) } : c
-          )
-        )
-      })
-      .catch(() => toast.error('No se pudo cargar el historial de la conversación'))
-  }, [selectedConvId])
+  const activeConv = conversations.find(c => c.id === selectedConvId) || null
+  const history = useConversationHistory({ selectedConvId, activeConv, setConversations })
 
   useSocket({
     onNewMessage: data => {
@@ -137,7 +125,8 @@ export const useConversations = (area: AppArea | null) => {
     selectedConvId,
     setSelectedConvId,
     openConversation,
-    activeConv: conversations.find(c => c.id === selectedConvId) || null,
+    activeConv,
+    ...history,
     loadConversations,
     isRefreshing
   }

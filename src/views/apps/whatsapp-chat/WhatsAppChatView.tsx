@@ -52,7 +52,9 @@ const WhatsAppChatView = () => {
     openConversation,
     activeConv,
     loadConversations,
-    isRefreshing
+    isRefreshing,
+    isLoadingOlder,
+    loadOlderMessages
   } = useConversations(chatModules.selectedModule?.area ?? null)
   const mobileNav = useMobileChatNavigation({
     isMobile: !mdAbove,
@@ -120,6 +122,9 @@ const WhatsAppChatView = () => {
         onOpenGreeting={canSendGreeting ? greeting.openDialog : undefined}
         onTakeOver={actions.handleTakeOver}
         onReleaseToBot={actions.handleReleaseToBot}
+        onFinish={actions.handleFinish}
+        onLoadOlder={loadOlderMessages}
+        isLoadingOlder={isLoadingOlder}
         compact={!mdAbove}
         onBack={mdAbove ? undefined : mobileNav.backToList}
         onToggleRightSidebar={() => setRightSidebarOpen(!rightSidebarOpen)}

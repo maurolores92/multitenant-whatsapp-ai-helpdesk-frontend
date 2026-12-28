@@ -10,7 +10,8 @@ import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
 import CustomAvatar from 'src/@core/components/mui/avatar'
 
-// ** Types
+// ** Subcomponents & Types
+import FinishChatButton from './FinishChatButton'
 import { ConversationItem } from './types'
 
 interface Props {
@@ -24,6 +25,7 @@ interface Props {
   onBack?: () => void
   onTakeOver: () => void
   onReleaseToBot: () => void
+  onFinish: () => void
   onToggleRightSidebar: () => void
 }
 
@@ -36,8 +38,14 @@ const ChatConversationHeader = (props: Props) => {
     onBack,
     onTakeOver,
     onReleaseToBot,
+    onFinish,
     onToggleRightSidebar
   } = props
+
+  const isResolved = conversation.status === 'RESOLVED'
+  const finishButton = !isResolved && (
+    <FinishChatButton customerName={conversation.customer.name} compact={compact} onFinish={onFinish} />
+  )
 
   if (compact) {
     const isAgent = conversation.status === 'AGENT_HANDLING'
@@ -75,6 +83,8 @@ const ChatConversationHeader = (props: Props) => {
                 ? `Atiende: ${conversation.assignedUser?.name || currentUserName}`
                 : conversation.status === 'WAITING_AGENT'
                 ? 'Requiere atención'
+                : isResolved
+                ? 'Chat finalizado'
                 : 'IA respondiendo'}
             </Typography>
           </Box>
@@ -89,6 +99,7 @@ const ChatConversationHeader = (props: Props) => {
         >
           {isAgent ? 'A la IA' : 'Tomar'}
         </Button>
+        {finishButton}
         <IconButton size='small' onClick={onToggleRightSidebar} aria-label='Ficha del cliente'>
           <Icon icon='tabler:info-circle' />
         </IconButton>
@@ -155,9 +166,15 @@ const ChatConversationHeader = (props: Props) => {
             rounded
             skin='light'
             size='small'
-            color={conversation.status === 'WAITING_AGENT' ? 'warning' : 'info'}
-            icon={<Icon icon='tabler:robot' fontSize='0.95rem' />}
-            label={conversation.status === 'WAITING_AGENT' ? 'Requiere Atención Técnica' : 'IA Respondiendo en Vivo'}
+            color={isResolved ? 'secondary' : conversation.status === 'WAITING_AGENT' ? 'warning' : 'info'}
+            icon={<Icon icon={isResolved ? 'tabler:circle-check' : 'tabler:robot'} fontSize='0.95rem' />}
+            label={
+              isResolved
+                ? 'Chat Finalizado'
+                : conversation.status === 'WAITING_AGENT'
+                ? 'Requiere Atención Técnica'
+                : 'IA Respondiendo en Vivo'
+            }
           />
           <Tooltip title='Pausa la IA y toma el control directo de la conversación' arrow>
             <Button
@@ -172,6 +189,8 @@ const ChatConversationHeader = (props: Props) => {
           </Tooltip>
         </>
       )}
+
+      {finishButton}
 
       <Tooltip title='Ficha del cliente, equipos y ticket'>
         <IconButton size='small' onClick={onToggleRightSidebar}>

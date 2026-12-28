@@ -1,5 +1,5 @@
 // ** React Imports
-import { ReactNode } from 'react'
+import { ReactNode, useContext } from 'react'
 
 // ** Next Import
 import Link from 'next/link'
@@ -20,6 +20,7 @@ import DialogActions from '@mui/material/DialogActions'
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
+import { AbilityContext } from 'src/layouts/components/acl/Can'
 
 // ** Types & Subcomponents
 import {
@@ -31,11 +32,13 @@ import {
 } from './types'
 import { MISSING_VALUE } from './ticketMapper'
 import UnregisteredCustomerChip from './UnregisteredCustomerChip'
+import MoveTicketButton from './MoveTicketButton'
 
 interface Props {
   ticket: TicketItem | null
   onClose: () => void
   onQuickEdit: (ticket: TicketItem, field: TicketQuickEditField) => void
+  onMoved: () => void
 }
 
 const DetailField = ({ label, children, color }: { label: ReactNode; children: ReactNode; color?: string }) => (
@@ -68,7 +71,9 @@ const QuickEditChip = ({ label, color, onClick }: { label: string; color?: any; 
 )
 
 /** Detalle de un ticket: diagnóstico IA, datos del cliente y del equipo, con edición rápida de chips. */
-const TicketDetailModal = ({ ticket, onClose, onQuickEdit }: Props) => {
+const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onMoved }: Props) => {
+  const ability = useContext(AbilityContext)
+
   if (!ticket) return <Dialog open={false} onClose={onClose} />
 
   const isOnsite = ticket.serviceType === 'ONSITE_PHYSICAL'
@@ -160,13 +165,18 @@ const TicketDetailModal = ({ ticket, onClose, onQuickEdit }: Props) => {
 
         {ticket.resolutionNotes && <Alert severity='success'>{ticket.resolutionNotes}</Alert>}
       </DialogContent>
-      <DialogActions sx={{ p: 4, justifyContent: 'space-between' }}>
+      <DialogActions sx={{ p: 4, gap: 2, flexWrap: 'wrap', justifyContent: 'space-between' }}>
         <Button component={Link} href='/chat' variant='outlined' color='success' startIcon={<Icon icon='tabler:brand-whatsapp' />}>
           Ir a WhatsApp Chat
         </Button>
-        <Button onClick={onClose} color='secondary' variant='tonal'>
-          Cerrar
-        </Button>
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+          {ticket.rawId && ability?.can('update', 'ticket-category') && (
+            <MoveTicketButton ticketId={ticket.rawId} to='SUPPLIES' onMoved={onMoved} />
+          )}
+          <Button onClick={onClose} color='secondary' variant='tonal'>
+            Cerrar
+          </Button>
+        </Box>
       </DialogActions>
     </Dialog>
   )

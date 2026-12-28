@@ -93,4 +93,16 @@ describe('API de la demo', () => {
   it('explica lo que la demo no incluye', () => {
     expect(() => createApi()('get', '/accounting-clients/counters/export')).toThrow('La demo no incluye')
   })
+
+  it('pasa un ticket de Insumos a Soporte Técnico y al revés', () => {
+    const api = createApi()
+    const [ticket] = api('get', '/tickets/supplies')
+
+    api('patch', `/tickets/supplies/${ticket.id}/move-to-support`)
+    const inSupport = api('get', '/tickets').some((t: { id: string }) => t.id === ticket.id)
+    api('patch', `/tickets/${ticket.id}/move-to-supplies`)
+    const inSupplies = api('get', '/tickets/supplies').some((t: { id: string }) => t.id === ticket.id)
+
+    expect([inSupport, inSupplies]).toEqual([true, true])
+  })
 })

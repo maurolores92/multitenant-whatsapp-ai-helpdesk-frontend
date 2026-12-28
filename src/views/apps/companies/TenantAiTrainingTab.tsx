@@ -40,6 +40,8 @@ import {
 } from './types'
 import { AI_RULE_CATEGORIES, AiRuleDialog, AiKnowledgeDialog, AiExampleDialog } from './TenantAiModals'
 import { hasConversationMemory } from './moduleMeta'
+import SimulatorTicketAlert from './SimulatorTicketAlert'
+import HolidaysPanel from 'src/views/apps/holidays/HolidaysPanel'
 
 interface Props {
   tenant: TenantRef
@@ -101,12 +103,14 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
   } | null>(null)
   const simFileInputRef = useRef<HTMLInputElement>(null)
   const [isSimulating, setIsSimulating] = useState(false)
+  const [simPhone, setSimPhone] = useState('')
   const [simHistory, setSimHistory] = useState<
     Array<{ sender: 'user' | 'bot'; text: string; imageDataUrl?: string; timestamp?: string; meta?: any }>
   >([])
 
   const simStorageKey = `helpdesk_sim_${tenant.id}_${selectedAgentId || agentArea || 'default'}`
   const hasMemory = hasConversationMemory(aiConfig.currentAgentArea)
+  const isTechnicalSim = (aiConfig.currentAgentArea || agentArea) === 'TECHNICAL_SERVICE'
 
   const filterRecentSimHistory = (
     items: Array<{ sender: 'user' | 'bot'; text: string; imageDataUrl?: string; timestamp?: string; meta?: any }>,
@@ -392,6 +396,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
 
     try {
       const payload: any = { message: msg }
+      if (isTechnicalSim && simPhone.trim()) payload.contactPhone = simPhone.trim()
       if (attachedImage) {
         payload.imageBase64 = attachedImage.base64
         payload.imageMimeType = attachedImage.mimeType
@@ -455,6 +460,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
         <Tab label={`Conocimientos (${knowledge.length})`} />
         <Tab label={`Ejemplos (${examples.length})`} />
         <Tab label='Simulador en Vivo' />
+        <Tab label='Feriados' />
       </Tabs>
 
       {/* SUBTAB 0: IDENTIDAD & CREDENCIALES */}
@@ -904,6 +910,18 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
             <strong>{examples.length} ejemplos</strong>
             {hasMemory ? ` (memoria multi-turno activa por ${aiConfig.aiContextHours} h)` : ''}.
           </Alert>
+          {isTechnicalSim && (
+            <CustomTextField
+              size='small'
+              label='Probar como este teléfono (opcional)'
+              placeholder='+5492266123456'
+              value={simPhone}
+              onChange={e => setSimPhone(e.target.value)}
+              disabled={isSimulating}
+              helperText='La IA lee los casos previos de ese contacto. El simulador no crea ni modifica tickets.'
+              sx={{ maxWidth: 420 }}
+            />
+          )}
           <Paper variant='outlined' sx={{ height: 320, overflowY: 'auto', p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {simHistory.length === 0 ? (
               <Box sx={{ m: 'auto', textAlign: 'center', color: 'text.secondary' }}>
@@ -946,6 +964,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
                       {msg.text}
                     </Typography>
                   </Paper>
+                  {msg.meta?.ticketPreview && <SimulatorTicketAlert preview={msg.meta.ticketPreview} />}
                   {msg.meta && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.5 }}>
                       <Typography variant='caption' sx={{ color: 'text.disabled' }}>
@@ -1029,6 +1048,9 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
           </Box>
         </Box>
       )}
+
+      {/* SUBTAB 5: FERIADOS */}
+      {subTab === 5 && <HolidaysPanel tenantId={tenant.id} area={agentArea} />}
 
       <AiRuleDialog
         open={openRuleDialog}

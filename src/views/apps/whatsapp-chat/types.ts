@@ -57,6 +57,9 @@ export interface ConversationItem {
   ticket: TicketInfo | null
   equipments: EquipmentInfo[]
   messages: ChatMessage[]
+
+  /** Si quedan mensajes anteriores sin mostrar. Sin definir hasta que se carga el historial del chat. */
+  hasOlderMessages?: boolean
   lastMessageTime: string
   lastMessagePreview: string
 

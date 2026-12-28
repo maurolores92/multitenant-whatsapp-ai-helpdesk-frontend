@@ -103,6 +103,11 @@ const listTickets = (db: DemoDatabase, category: DemoTicket['category']) =>
 
 const updateTicket: Handler = ({ db, id, body }) => toTicket(db, Object.assign(findOrFail(db.tickets, id), body))
 
+const moveTicketTo =
+  (category: DemoTicket['category']): Handler =>
+  ({ db, id }) =>
+    toTicket(db, Object.assign(findOrFail(db.tickets, id), { category }))
+
 // ** Chats
 
 const lastMessageOf = (conversation: DemoConversation) => conversation.messages[conversation.messages.length - 1]
@@ -502,7 +507,10 @@ const ROUTES: [route: string, handler: Handler][] = [
   ['get /agents', listLines],
 
   ['get /chat/conversations', ({ db, params }) => listConversations(db, params.area)],
-  ['get /chat/conversations/:id/messages', ({ db, id }) => findOrFail(db.conversations, id).messages],
+  [
+    'get /chat/conversations/:id/messages',
+    ({ db, id, params }) => (params.before ? [] : findOrFail(db.conversations, id).messages)
+  ],
   ['post /chat/conversations/:id/messages', ({ db, id, body }) => replyAsAgent(db, id, body.content)],
   [
     'post /chat/conversations/:id/greeting',
@@ -521,6 +529,10 @@ const ROUTES: [route: string, handler: Handler][] = [
     }
   ],
   [
+    'patch /chat/conversations/:id/resolve',
+    ({ db, id }) => void Object.assign(findOrFail(db.conversations, id), { status: 'RESOLVED' })
+  ],
+  [
     'patch /chat/conversations/:id/release-to-bot',
     ({ db, id }) => {
       const conversation = findOrFail(db.conversations, id)
@@ -532,6 +544,8 @@ const ROUTES: [route: string, handler: Handler][] = [
   ['get /tickets', ({ db }) => listTickets(db, 'TECHNICAL_SUPPORT')],
   ['get /tickets/catalogs', ({ db }) => ({ customers: db.customers, problemTypes: DEMO_PROBLEM_TYPES })],
   ['get /tickets/supplies', ({ db }) => listTickets(db, 'SUPPLIES')],
+  ['patch /tickets/supplies/:id/move-to-support', moveTicketTo('TECHNICAL_SUPPORT')],
+  ['patch /tickets/:id/move-to-supplies', moveTicketTo('SUPPLIES')],
   ['patch /tickets/supplies/:id', updateTicket],
   ['patch /tickets/:id', updateTicket],
   ['post /tickets/:id/notify-service-order', notifyServiceOrder],

@@ -44,7 +44,7 @@ const toEditableStatus = (status: SuppliesTicketItem['status']): SuppliesStatus 
 
 /** Pantalla simplificada de Tickets de Insumos (compras de insumos de clientes TyM 1/2 y no registrados). */
 const SuppliesTicketsView = () => {
-  const { tickets, isLoading, isSaving, updateTicket } = useSuppliesTickets()
+  const { tickets, isLoading, isSaving, reload, updateTicket } = useSuppliesTickets()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [registrationFilter, setRegistrationFilter] = useState<SuppliesRegistrationFilter>('ALL')
@@ -291,7 +291,15 @@ const SuppliesTicketsView = () => {
         </Card>
       </Grid>
 
-      <SuppliesTicketDetailModal ticket={selectedTicket} onClose={() => setSelectedTicket(null)} onEdit={openEdit} />
+      <SuppliesTicketDetailModal
+        ticket={selectedTicket}
+        onClose={() => setSelectedTicket(null)}
+        onEdit={openEdit}
+        onMoved={() => {
+          setSelectedTicket(null)
+          reload()
+        }}
+      />
       <SuppliesTicketEditModal
         ticket={editingTicket}
         form={editForm}

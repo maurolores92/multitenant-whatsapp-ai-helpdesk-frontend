@@ -1,9 +1,8 @@
 // ** React Imports
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 // ** MUI Imports
 import Box from '@mui/material/Box'
-import Alert from '@mui/material/Alert'
 import Stack from '@mui/material/Stack'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
@@ -18,6 +17,8 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 
 // ** Types
 import { ConversationItem } from './types'
+import { useChatScroll } from './useChatScroll'
+import ChatStatusAlert from './ChatStatusAlert'
 import ChatMessageBubble from './ChatMessageBubble'
 import ChatConversationHeader from './ChatConversationHeader'
 
@@ -32,6 +33,11 @@ interface Props {
   onOpenGreeting?: () => void
   onTakeOver: () => void
   onReleaseToBot: () => void
+  onFinish: () => void
+
+  /** Carga la página anterior del historial. */
+  onLoadOlder: () => void
+  isLoadingOlder: boolean
 
   /** Celular: el chat ocupa toda la pantalla con controles más compactos. */
   compact: boolean
@@ -51,18 +57,16 @@ const ChatMainContent = (props: Props) => {
     onOpenGreeting,
     onTakeOver,
     onReleaseToBot,
+    onFinish,
+    onLoadOlder,
+    isLoadingOlder,
     compact,
     onBack,
     onToggleRightSidebar
   } = props
 
-  const alertSx = { py: compact ? 0 : 0.5, mb: compact ? 1.5 : 2, fontSize: compact ? '0.72rem' : '0.78rem' }
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const messagesRef = useChatScroll(activeConv)
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null)
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [activeConv?.messages])
 
   if (!activeConv) {
     return (
@@ -124,16 +128,28 @@ const ChatMainContent = (props: Props) => {
         onBack={onBack}
         onTakeOver={onTakeOver}
         onReleaseToBot={onReleaseToBot}
+        onFinish={onFinish}
         onToggleRightSidebar={onToggleRightSidebar}
       />
 
       {/* Messages Area */}
-      <Box sx={{ flex: 1, p: compact ? 3 : 4, overflowY: 'auto' }}>
+      <Box ref={messagesRef} sx={{ flex: 1, p: compact ? 3 : 4, overflowY: 'auto' }}>
         <Stack spacing={2.5}>
+          {activeConv.hasOlderMessages && (
+            <Button
+              size='small'
+              variant='tonal'
+              color='secondary'
+              onClick={onLoadOlder}
+              disabled={isLoadingOlder}
+              sx={{ alignSelf: 'center' }}
+            >
+              {isLoadingOlder ? 'Cargando...' : 'Ver anteriores'}
+            </Button>
+          )}
           {activeConv.messages.map(msg => (
             <ChatMessageBubble key={msg.id} message={msg} onPreviewImage={setPreviewImageUrl} />
           ))}
-          <div ref={messagesEndRef} />
         </Stack>
       </Box>
 
@@ -145,25 +161,7 @@ const ChatMainContent = (props: Props) => {
           borderTop: theme => `1px solid ${theme.palette.divider}`
         }}
       >
-        {activeConv.status === 'BOT_HANDLING' ? (
-          <Alert severity='info' sx={alertSx}>
-            {compact
-              ? 'La IA está respondiendo. Si escribes, tomás el control.'
-              : 'La IA está respondiendo automáticamente. Si escribes un mensaje, tomarás el control y pausarás al bot.'}
-          </Alert>
-        ) : activeConv.status === 'WAITING_AGENT' ? (
-          <Alert severity='warning' sx={alertSx}>
-            {compact
-              ? 'Espera a un operador. Si escribes, tomás el control.'
-              : 'El caso espera a un operador. Mientras nadie tome el chat, la IA habilitada puede seguir respondiendo. Si escribes un mensaje, tomarás el control.'}
-          </Alert>
-        ) : (
-          <Alert severity='success' sx={alertSx}>
-            {compact ? 'Respondés' : 'Estás en control del chat. Tu mensaje se enviará por WhatsApp firmado a nombre de'}{' '}
-            {compact ? 'como ' : ''}
-            <strong>{currentUserName}</strong>.
-          </Alert>
-        )}
+        <ChatStatusAlert status={activeConv.status} currentUserName={currentUserName} compact={compact} />
 
         {compact ? (
 

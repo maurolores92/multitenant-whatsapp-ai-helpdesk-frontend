@@ -67,6 +67,7 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
 
     if (hasTickets || hasSuppliesTickets || hasErpCustomers) can('read', 'tickets-menu')
     if (hasTickets) can('manage', 'tickets')
+    if (perms.includes(PERMISSIONS.UPDATE_TICKET)) can('update', 'ticket-category')
     if (hasSuppliesTickets) can('manage', 'supplies-tickets')
     if (hasErpCustomers) can('read', 'erp-customers')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')

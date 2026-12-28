@@ -38,4 +38,12 @@ describe('buildAbilityFor', () => {
     expect(ability.can('read', 'companies')).toBe(false)
     expect(ability.can('read', 'chat')).toBe(false)
   })
+
+  it('solo permite mover tickets a Insumos a quien puede editarlos', () => {
+    const reader = abilityFor('OPERATOR', ['READ_CHATS'], ['TECHNICAL_SERVICE'])
+    const editor = abilityFor('OPERATOR', ['READ_CHATS', 'UPDATE_TICKET'], ['TECHNICAL_SERVICE'])
+
+    expect(reader.can('update', 'ticket-category')).toBe(false)
+    expect(editor.can('update', 'ticket-category')).toBe(true)
+  })
 })
