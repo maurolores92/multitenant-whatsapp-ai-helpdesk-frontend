@@ -76,7 +76,14 @@ const paginate = <T>(items: T[], { page = 1, pageSize = 10 }: Fields) => {
 const includesText = (values: (string | null | undefined)[], search?: string) =>
   !search || values.some(value => value?.toLowerCase().includes(search.toLowerCase()))
 
-const isClosed = (ticket: DemoTicket) => ticket.status === 'RESOLVED' || ticket.status === 'CANCELLED'
+const isClosed = (ticket: DemoTicket) =>
+  ticket.status === 'ATTENDED' || ticket.status === 'RESOLVED' || ticket.status === 'CANCELLED'
+
+/** Como el backend: con su primera orden de servicio el ticket pasa a Atendida (salvo que esté cancelado). */
+const assignServiceOrder = (ticket: DemoTicket, serviceOrderNumber: string) => {
+  if (!ticket.serviceOrderNumber && serviceOrderNumber && ticket.status !== 'CANCELLED') ticket.status = 'ATTENDED'
+  ticket.serviceOrderNumber = serviceOrderNumber
+}
 
 const getUserRef = (db: DemoDatabase, id: string | null) => {
   const user = db.users.find(candidate => candidate.id === id)
@@ -102,6 +109,15 @@ const listTickets = (db: DemoDatabase, category: DemoTicket['category']) =>
   byNewest(db.tickets.filter(ticket => ticket.category === category)).map(ticket => toTicket(db, ticket))
 
 const updateTicket: Handler = ({ db, id, body }) => toTicket(db, Object.assign(findOrFail(db.tickets, id), body))
+
+const updateSupportTicket: Handler = ({ db, id, body }) => {
+  const ticket = findOrFail(db.tickets, id)
+  const { serviceOrderNumber, ...changes } = body
+  Object.assign(ticket, changes)
+  if (typeof serviceOrderNumber === 'string') assignServiceOrder(ticket, serviceOrderNumber)
+
+  return toTicket(db, ticket)
+}
 
 const moveTicketTo =
   (category: DemoTicket['category']): Handler =>
@@ -162,7 +178,7 @@ const replyAsAgent = (db: DemoDatabase, id: string, content: string) => {
 
 const notifyServiceOrder: Handler = ({ db, id, body }) => {
   const ticket = findOrFail(db.tickets, id)
-  ticket.serviceOrderNumber = body.serviceOrderNumber
+  assignServiceOrder(ticket, body.serviceOrderNumber)
   if (!ticket.conversationId) return { deliveryStatus: null }
   addMessage(db, findOrFail(db.conversations, ticket.conversationId), 'AGENT', body.customMessage)
 
@@ -174,7 +190,7 @@ const generateErpServiceOrder: Handler = ({ db, id }) => {
   const ticket = findOrFail(db.tickets, id)
   if (ticket.serviceOrderNumber) return { serviceOrderNumber: ticket.serviceOrderNumber, created: false }
   const lastNumber = Math.max(0, ...db.tickets.map(item => Number(item.serviceOrderNumber) || 0))
-  ticket.serviceOrderNumber = String(lastNumber + 1)
+  assignServiceOrder(ticket, String(lastNumber + 1))
 
   return { serviceOrderNumber: ticket.serviceOrderNumber, created: true }
 }
@@ -384,7 +400,7 @@ const getTechnicalDashboard = ({ db }: Context): TechnicalDashboardSummary => {
     tickets: {
       open: countBy(openTickets, ticket => ticket.status),
       created: tickets.length,
-      resolved: tickets.filter(ticket => ticket.status === 'RESOLVED').length,
+      resolved: tickets.filter(ticket => ticket.status === 'ATTENDED' || ticket.status === 'RESOLVED').length,
       previous: { created: tickets.length + 3, resolved: Math.max(tickets.length - 2, 0) },
       byReason: (Object.keys(byReason) as DemoTicket['reason'][]).map(reason => ({
         reason,
@@ -566,7 +582,7 @@ const ROUTES: [route: string, handler: Handler][] = [
   ['patch /tickets/supplies/:id/move-to-support', moveTicketTo('TECHNICAL_SUPPORT')],
   ['patch /tickets/:id/move-to-supplies', moveTicketTo('SUPPLIES')],
   ['patch /tickets/supplies/:id', updateTicket],
-  ['patch /tickets/:id', updateTicket],
+  ['patch /tickets/:id', updateSupportTicket],
   ['post /tickets/:id/notify-service-order', notifyServiceOrder],
   ['post /tickets/:id/erp-service-order', generateErpServiceOrder],
 

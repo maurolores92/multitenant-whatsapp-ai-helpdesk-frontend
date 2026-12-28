@@ -1,17 +1,19 @@
 // ** MUI Imports
 import Alert from '@mui/material/Alert'
 
-// ** Types
+// ** Types & Helpers
 import { ConversationItem } from './types'
+import { describeChatHandler, resolveChatHandlerKind } from './chatHandler'
 
 interface Props {
   status: ConversationItem['status']
+  assignedUser: ConversationItem['assignedUser']
   currentUserName: string
   compact: boolean
 }
 
 /** Quién está atendiendo el chat y qué pasa si el operador escribe. */
-const ChatStatusAlert = ({ status, currentUserName, compact }: Props) => {
+const ChatStatusAlert = ({ status, assignedUser, currentUserName, compact }: Props) => {
   const sx = { py: compact ? 0 : 0.5, mb: compact ? 1.5 : 2, fontSize: compact ? '0.72rem' : '0.78rem' }
 
   if (status === 'BOT_HANDLING') {
@@ -38,6 +40,23 @@ const ChatStatusAlert = ({ status, currentUserName, compact }: Props) => {
     return (
       <Alert severity='info' sx={sx}>
         {compact ? 'Chat finalizado.' : 'Chat finalizado. Si escribes un mensaje, se vuelve a abrir a tu nombre.'}
+      </Alert>
+    )
+  }
+
+  const handlerKind = resolveChatHandlerKind(assignedUser, currentUserName)
+
+  // Mirar un chat no lo toma: solo se avisa quién lo atiende y que la IA está pausada
+  if (handlerKind !== 'me') {
+    return (
+      <Alert severity='warning' sx={sx}>
+        {handlerKind === 'business-app'
+          ? compact
+            ? 'Se respondió desde el celular: la IA está pausada.'
+            : 'Se respondió desde la app WhatsApp Business del celular: la IA está pausada en este chat. Usá «Devolver a IA» para que vuelva a responder.'
+          : compact
+          ? `Lo atiende ${describeChatHandler(assignedUser)}: la IA está pausada.`
+          : `Lo atiende ${describeChatHandler(assignedUser)}: la IA está pausada en este chat. Si escribes un mensaje, saldrá a tu nombre.`}
       </Alert>
     )
   }

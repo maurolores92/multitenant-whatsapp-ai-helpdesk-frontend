@@ -1,5 +1,5 @@
 // ** Types
-import { TicketItem, TicketPriority } from './types'
+import { isClosedTicket, TicketItem, TicketPriority } from './types'
 
 /** Tipo de orden que se crea en el ERP (mismo criterio que el ERP). */
 export type ErpOrderCategoryLabel = 'Común' | 'Trabajo Remoto' | 'Sin ID'
@@ -84,4 +84,4 @@ export const buildErpOrderPreview = (ticket: TicketItem): ErpOrderPreview => {
 
 /** El botón solo aparece en tickets abiertos que todavía no tienen orden. */
 export const canGenerateErpOrder = (ticket: TicketItem): boolean =>
-  Boolean(ticket.rawId) && !ticket.serviceOrderNumber && ticket.status !== 'RESOLVED' && ticket.status !== 'CANCELLED'
+  Boolean(ticket.rawId) && !ticket.serviceOrderNumber && !isClosedTicket(ticket)

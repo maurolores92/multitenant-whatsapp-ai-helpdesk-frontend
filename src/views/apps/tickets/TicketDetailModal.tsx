@@ -93,7 +93,7 @@ const TicketDetailModal = ({ ticket, onClose, onQuickEdit, onEdit, onMoved }: Pr
   const scheduledLabel = ticket.scheduledDate ? ` • ${new Date(ticket.scheduledDate).toLocaleDateString('es-AR')}` : ''
 
   return (
-    <Dialog open onClose={onClose} maxWidth='sm' fullWidth>
+    <Dialog open onClose={onClose} maxWidth='md' fullWidth>
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Icon icon='tabler:ticket' />

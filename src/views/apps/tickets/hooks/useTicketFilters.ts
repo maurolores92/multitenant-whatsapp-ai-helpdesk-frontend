@@ -2,22 +2,23 @@
 import { useMemo, useState } from 'react'
 
 // ** Types & Helpers
-import { CustomerRegistrationFilter, TicketItem, TicketReason, TicketSource } from '../types'
+import { CustomerRegistrationFilter, isClosedTicket, TicketItem, TicketReason, TicketSource } from '../types'
 import { matchesRegistrationFilter, matchesTicketSearch } from '../ticketMapper'
 
-const isClosed = (t: TicketItem) => t.status === 'RESOLVED' || t.status === 'CANCELLED'
 const isWorkshopOrParts = (t: TicketItem) => t.status === 'WORKSHOP' || t.status === 'WAITING_PARTS'
 
 /**
- * Pestañas en orden: Todos, Pendientes, Visita, Taller/Repuestos, Remoto, Resueltos, Cancelados.
- * Los resueltos y los cancelados solo aparecen en su propia pestaña, nunca en las demás.
+ * Pestañas en orden: Todos, Pendientes, Visita, Taller/Repuestos, Remoto, Atendidos, Resueltos, Cancelados.
+ * Los atendidos, resueltos y cancelados solo aparecen en su propia pestaña, nunca en las demás:
+ * "Todos" queda con los tickets a los que todavía hay que generarles la orden en el ERP.
  */
 export const TAB_PREDICATES: ((t: TicketItem) => boolean)[] = [
-  t => !isClosed(t),
+  t => !isClosedTicket(t),
   t => t.status === 'OPEN',
-  t => !isClosed(t) && t.serviceType === 'ONSITE_PHYSICAL',
+  t => !isClosedTicket(t) && t.serviceType === 'ONSITE_PHYSICAL',
   isWorkshopOrParts,
-  t => !isClosed(t) && t.serviceType === 'REMOTE_WHATSAPP',
+  t => !isClosedTicket(t) && t.serviceType === 'REMOTE_WHATSAPP',
+  t => t.status === 'ATTENDED',
   t => t.status === 'RESOLVED',
   t => t.status === 'CANCELLED'
 ]

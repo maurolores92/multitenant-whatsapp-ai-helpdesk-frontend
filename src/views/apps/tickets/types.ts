@@ -1,5 +1,13 @@
 export type TicketStatus =
-  'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'WAITING_PARTS' | 'WORKSHOP' | 'SCHEDULED_VISIT' | 'RESOLVED' | 'CANCELLED'
+  | 'OPEN'
+  | 'ASSIGNED'
+  | 'IN_PROGRESS'
+  | 'WAITING_PARTS'
+  | 'WORKSHOP'
+  | 'SCHEDULED_VISIT'
+  | 'ATTENDED'
+  | 'RESOLVED'
+  | 'CANCELLED'
 
 export type TicketSource = 'AI_WHATSAPP' | 'WHATSAPP_AGENT' | 'MANUAL_INTERNAL'
 
@@ -106,9 +114,14 @@ export const TICKET_STATUS_META: Record<
   WAITING_PARTS: { label: 'Esp. Repuestos', color: 'error' },
   WORKSHOP: { label: 'En Taller', color: 'secondary' },
   SCHEDULED_VISIT: { label: 'Visita Programada', color: 'info' },
+  ATTENDED: { label: 'Atendida', color: 'success' },
   RESOLVED: { label: 'Resuelto', color: 'success' },
   CANCELLED: { label: 'Cancelado', color: 'secondary' }
 }
+
+/** Atendida (derivada al ERP con su orden), Resuelta y Cancelada: ya no esperan gestión en WhatsApp IA. */
+export const isClosedTicket = (ticket: { status: TicketStatus }): boolean =>
+  ticket.status === 'ATTENDED' || ticket.status === 'RESOLVED' || ticket.status === 'CANCELLED'
 
 /** Etiqueta en español y color del chip de cada prioridad (el backend guarda el valor en inglés) */
 export const TICKET_PRIORITY_META: Record<TicketPriority, { label: string; color: 'error' | 'warning' | 'secondary' }> =

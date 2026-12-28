@@ -123,7 +123,6 @@ const ChatMainContent = (props: Props) => {
     >
       <ChatConversationHeader
         conversation={activeConv}
-        currentUserName={currentUserName}
         compact={compact}
         onBack={onBack}
         onTakeOver={onTakeOver}
@@ -161,7 +160,12 @@ const ChatMainContent = (props: Props) => {
           borderTop: theme => `1px solid ${theme.palette.divider}`
         }}
       >
-        <ChatStatusAlert status={activeConv.status} currentUserName={currentUserName} compact={compact} />
+        <ChatStatusAlert
+          status={activeConv.status}
+          assignedUser={activeConv.assignedUser}
+          currentUserName={currentUserName}
+          compact={compact}
+        />
 
         {compact ? (
 

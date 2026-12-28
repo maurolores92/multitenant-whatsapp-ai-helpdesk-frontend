@@ -12,6 +12,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 
 // ** Types & Subcomponents
 import {
+  isClosedTicket,
   TicketItem,
   TicketQuickEditField,
   TICKET_PRIORITY_META,
@@ -64,7 +65,7 @@ const TicketsTableRow = ({ ticket, onOpenDetail, onQuickEdit, onCancel, onGenera
   const stopRowClick = (e: React.MouseEvent) => e.stopPropagation()
 
   // Los resueltos o ya cancelados no se eliminan (no alterar el historial de resolución)
-  const canCancel = Boolean(onCancel) && ticket.status !== 'RESOLVED' && ticket.status !== 'CANCELLED'
+  const canCancel = Boolean(onCancel) && !isClosedTicket(ticket)
   const showGenerateErpOrder = Boolean(onGenerateErpOrder) && canGenerateErpOrder(ticket)
 
   return (

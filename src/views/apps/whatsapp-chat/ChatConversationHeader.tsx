@@ -13,10 +13,10 @@ import CustomAvatar from 'src/@core/components/mui/avatar'
 // ** Subcomponents & Types
 import FinishChatButton from './FinishChatButton'
 import { ConversationItem } from './types'
+import { describeChatHandler } from './chatHandler'
 
 interface Props {
   conversation: ConversationItem
-  currentUserName: string
 
   /** Celular: cabecera de una sola línea, estilo app de mensajería. */
   compact: boolean
@@ -33,7 +33,6 @@ interface Props {
 const ChatConversationHeader = (props: Props) => {
   const {
     conversation,
-    currentUserName,
     compact,
     onBack,
     onTakeOver,
@@ -80,7 +79,7 @@ const ChatConversationHeader = (props: Props) => {
             </Typography>
             <Typography noWrap variant='caption' component='div' sx={{ color: 'text.secondary' }}>
               {isAgent
-                ? `Atiende: ${conversation.assignedUser?.name || currentUserName}`
+                ? `Atiende: ${describeChatHandler(conversation.assignedUser)}`
                 : conversation.status === 'WAITING_AGENT'
                 ? 'Requiere atención'
                 : isResolved
@@ -146,7 +145,7 @@ const ChatConversationHeader = (props: Props) => {
             size='small'
             color='success'
             icon={<Icon icon='tabler:user-check' fontSize='0.95rem' />}
-            label={`Atendido por: ${conversation.assignedUser?.name || currentUserName}`}
+            label={`Atendido por: ${describeChatHandler(conversation.assignedUser)}`}
           />
           <Tooltip title='Silencia tu control y reactiva las respuestas automáticas de la IA' arrow>
             <Button

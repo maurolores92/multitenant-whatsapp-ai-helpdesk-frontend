@@ -37,6 +37,7 @@ const TicketsFilters = ({ filters }: { filters: TicketFiltersState }) => {
         <Tab label={`Visita Presencial (${counts.onsite})`} />
         <Tab label={`Taller / Repuestos (${counts.workshopParts})`} />
         <Tab label={`Remoto WhatsApp (${counts.remote})`} />
+        <Tab label='Atendidos' />
         <Tab label='Resueltos' />
         <Tab label='Cancelados' />
       </Tabs>

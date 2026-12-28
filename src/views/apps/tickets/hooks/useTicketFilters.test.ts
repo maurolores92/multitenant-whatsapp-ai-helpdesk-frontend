@@ -12,14 +12,15 @@ const ALL_STATUSES: TicketStatus[] = [
   'WAITING_PARTS',
   'WORKSHOP',
   'SCHEDULED_VISIT',
+  'ATTENDED',
   'RESOLVED',
   'CANCELLED'
 ]
 
-const [todos, pendientes, , , , resueltos, cancelados] = TAB_PREDICATES
+const [todos, pendientes, , , , atendidos, resueltos, cancelados] = TAB_PREDICATES
 
 describe('pestañas del listado de tickets', () => {
-  it('"Todos" oculta solo los resueltos y los cancelados', () => {
+  it('"Todos" muestra solo los que esperan la orden en el ERP: oculta atendidos, resueltos y cancelados', () => {
     const visibles = ALL_STATUSES.filter(status => todos(ticketWith(status)))
 
     expect(visibles).toEqual(['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'WAITING_PARTS', 'WORKSHOP', 'SCHEDULED_VISIT'])
@@ -29,16 +30,17 @@ describe('pestañas del listado de tickets', () => {
     expect(ALL_STATUSES.filter(status => pendientes(ticketWith(status)))).toEqual(['OPEN'])
   })
 
-  it('los resueltos y los cancelados tienen cada uno su pestaña', () => {
+  it('los atendidos, los resueltos y los cancelados tienen cada uno su pestaña', () => {
+    expect(ALL_STATUSES.filter(status => atendidos(ticketWith(status)))).toEqual(['ATTENDED'])
     expect(ALL_STATUSES.filter(status => resueltos(ticketWith(status)))).toEqual(['RESOLVED'])
     expect(ALL_STATUSES.filter(status => cancelados(ticketWith(status)))).toEqual(['CANCELLED'])
   })
 
-  it('los resueltos y los cancelados no aparecen en ninguna otra pestaña', () => {
+  it('los atendidos, los resueltos y los cancelados no aparecen en ninguna otra pestaña', () => {
     const others = TAB_PREDICATES.slice(0, 5)
 
     for (const serviceType of ['ONSITE_PHYSICAL', 'REMOTE_WHATSAPP'] as const) {
-      for (const status of ['RESOLVED', 'CANCELLED'] as const) {
+      for (const status of ['ATTENDED', 'RESOLVED', 'CANCELLED'] as const) {
         const ticket = { status, serviceType } as TicketItem
 
         expect(others.some(isInTab => isInTab(ticket))).toBe(false)

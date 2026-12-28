@@ -244,7 +244,7 @@ const createTickets = (ago: (ms: number) => string): DemoTicket[] => {
       customerId: 'customer-2',
       equipmentId: 'equipment-3',
       priority: 'CRITICAL',
-      status: 'SCHEDULED_VISIT',
+      status: 'ATTENDED',
       reason: 'ELECTRICAL_ERROR',
       problemTypeId: 'problem-3',
       serviceOrderNumber: '20418',
