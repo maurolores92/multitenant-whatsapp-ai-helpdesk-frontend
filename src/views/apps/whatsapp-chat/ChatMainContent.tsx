@@ -163,6 +163,7 @@ const ChatMainContent = (props: Props) => {
         <ChatStatusAlert
           status={activeConv.status}
           assignedUser={activeConv.assignedUser}
+          isVip={activeConv.isVip}
           currentUserName={currentUserName}
           compact={compact}
         />

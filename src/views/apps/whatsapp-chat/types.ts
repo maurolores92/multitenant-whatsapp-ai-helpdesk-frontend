@@ -49,6 +49,9 @@ export interface ConversationItem {
     initials: string
   }
   status: 'BOT_HANDLING' | 'WAITING_AGENT' | 'AGENT_HANDLING' | 'RESOLVED'
+
+  /** Cliente VIP de Soporte Técnico: la IA nunca le responde, lo atiende siempre una persona. */
+  isVip: boolean
   assignedUser: {
     id: string
     name: string

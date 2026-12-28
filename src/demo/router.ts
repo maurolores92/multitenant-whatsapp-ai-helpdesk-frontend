@@ -135,6 +135,9 @@ const toConversation = (db: DemoDatabase, { messages, ...conversation }: DemoCon
   return {
     ...conversation,
     customer,
+    isVip:
+      conversation.area === 'TECHNICAL_SERVICE' &&
+      db.vipContacts.some(vip => vip.isActive && vip.phone === customer.phone),
     assignedUser: getUserRef(db, conversation.assignedUserId),
     lastReadBy: getUserRef(db, conversation.lastReadById),
     tickets: byNewest(db.tickets.filter(ticket => ticket.conversationId === conversation.id)),

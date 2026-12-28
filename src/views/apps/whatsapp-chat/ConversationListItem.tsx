@@ -15,6 +15,7 @@ import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
 
 // ** Types
 import { ConversationItem } from './types'
+import { describeConversationChip } from './chatHandler'
 
 /** Umbrales de mensajes para colorear el indicador de complejidad del chat. */
 const COMPLEXITY_LEVELS = [
@@ -34,9 +35,8 @@ interface Props {
 }
 
 const ConversationListItem = ({ conv, isSelected, onSelect }: Props) => {
-  const isBot = conv.status === 'BOT_HANDLING'
   const isWaiting = conv.status === 'WAITING_AGENT'
-  const isResolved = conv.status === 'RESOLVED'
+  const chip = describeConversationChip(conv)
   const hasUnread = conv.unreadCount > 0
   const muted = isSelected ? 'common.white' : 'text.secondary'
 
@@ -147,18 +147,8 @@ const ConversationListItem = ({ conv, isSelected, onSelect }: Props) => {
                   rounded
                   size='small'
                   skin='light'
-                  color={isResolved ? 'secondary' : isBot ? 'info' : isWaiting ? 'warning' : 'success'}
-                  label={
-                    isResolved
-                      ? 'Finalizado'
-                      : isBot
-                      ? 'IA Activa'
-                      : isWaiting
-                      ? 'Requiere Técnico'
-                      : conv.assignedUser?.name
-                      ? `Atiende: ${conv.assignedUser.name.split(' ')[0]}`
-                      : 'Operador'
-                  }
+                  color={chip.color}
+                  label={chip.label}
                   sx={{
                     height: 20,
                     fontSize: '0.68rem',

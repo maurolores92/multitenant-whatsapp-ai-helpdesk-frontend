@@ -80,6 +80,8 @@ const ChatConversationHeader = (props: Props) => {
             <Typography noWrap variant='caption' component='div' sx={{ color: 'text.secondary' }}>
               {isAgent
                 ? `Atiende: ${describeChatHandler(conversation.assignedUser)}`
+                : conversation.isVip
+                ? 'Cliente VIP · sin IA'
                 : conversation.status === 'WAITING_AGENT'
                 ? 'Requiere atención'
                 : isResolved
@@ -137,6 +139,20 @@ const ChatConversationHeader = (props: Props) => {
     </Box>
 
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+      {conversation.isVip && (
+        <Tooltip title='La IA no le responde: lo atiende siempre una persona' arrow>
+          <span>
+            <CustomChip
+              rounded
+              skin='light'
+              size='small'
+              color='primary'
+              icon={<Icon icon='tabler:crown' fontSize='0.95rem' />}
+              label='Cliente VIP'
+            />
+          </span>
+        </Tooltip>
+      )}
       {conversation.status === 'AGENT_HANDLING' ? (
         <>
           <CustomChip

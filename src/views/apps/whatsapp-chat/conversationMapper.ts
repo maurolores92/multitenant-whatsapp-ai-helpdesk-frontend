@@ -47,6 +47,7 @@ export const mapConversation = (c: any): ConversationItem => {
       initials: getInitials(customerName)
     },
     status: c.status,
+    isVip: Boolean(c.isVip),
     assignedUser: c.assignedUser || null,
     ticket: latestTicket
       ? {

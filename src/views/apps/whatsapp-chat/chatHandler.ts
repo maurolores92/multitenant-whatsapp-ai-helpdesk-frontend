@@ -19,3 +19,23 @@ export const resolveChatHandlerKind = (
 
   return assignedUser.name === currentUserName ? 'me' : 'other-user'
 }
+
+export interface ConversationChip {
+  label: string
+  color: 'secondary' | 'info' | 'warning' | 'success' | 'primary'
+}
+
+/** Chip de estado de un chat en la bandeja. Un Cliente VIP lo muestra siempre: a él la IA no le responde. */
+export const describeConversationChip = (
+  conv: Pick<ConversationItem, 'status' | 'isVip' | 'assignedUser'>
+): ConversationChip => {
+  if (conv.status === 'RESOLVED') return { label: 'Finalizado', color: 'secondary' }
+  if (conv.isVip) return { label: 'Cliente VIP', color: 'primary' }
+  if (conv.status === 'BOT_HANDLING') return { label: 'IA Activa', color: 'info' }
+  if (conv.status === 'WAITING_AGENT') return { label: 'Requiere Técnico', color: 'warning' }
+
+  return {
+    label: conv.assignedUser ? `Atiende: ${conv.assignedUser.name.split(' ')[0]}` : 'WhatsApp Business',
+    color: 'success'
+  }
+}

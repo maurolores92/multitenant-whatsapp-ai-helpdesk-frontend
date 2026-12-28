@@ -8,13 +8,25 @@ import { describeChatHandler, resolveChatHandlerKind } from './chatHandler'
 interface Props {
   status: ConversationItem['status']
   assignedUser: ConversationItem['assignedUser']
+  isVip: boolean
   currentUserName: string
   compact: boolean
 }
 
 /** Quién está atendiendo el chat y qué pasa si el operador escribe. */
-const ChatStatusAlert = ({ status, assignedUser, currentUserName, compact }: Props) => {
+const ChatStatusAlert = ({ status, assignedUser, isVip, currentUserName, compact }: Props) => {
   const sx = { py: compact ? 0 : 0.5, mb: compact ? 1.5 : 2, fontSize: compact ? '0.72rem' : '0.78rem' }
+
+  // A un Cliente VIP la IA nunca le responde: mientras nadie lo tome, espera a una persona
+  if (isVip && (status === 'BOT_HANDLING' || status === 'WAITING_AGENT')) {
+    return (
+      <Alert severity='warning' sx={sx}>
+        {compact
+          ? 'Cliente VIP: la IA no le responde.'
+          : 'Cliente VIP: la IA no le responde. Si escribes un mensaje, lo atenderás vos.'}
+      </Alert>
+    )
+  }
 
   if (status === 'BOT_HANDLING') {
     return (
