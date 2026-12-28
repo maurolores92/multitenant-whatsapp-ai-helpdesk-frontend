@@ -23,6 +23,8 @@ import { useConversations } from './useConversations'
 import { useChatActions } from './useChatActions'
 import { useSupportGreeting } from './useSupportGreeting'
 import SupportGreetingDialog from './SupportGreetingDialog'
+import ChatAiEvaluationDialog from './ChatAiEvaluationDialog'
+import { useChatAiEvaluation } from './useChatAiEvaluation'
 import { useServiceOrderNotice } from './useServiceOrderNotice'
 import { useMobileChatNavigation } from './useMobileChatNavigation'
 
@@ -73,6 +75,10 @@ const WhatsAppChatView = ({ area }: Props) => {
   const orderNotice = useServiceOrderNotice(activeConv)
   const greeting = useSupportGreeting({ activeConv, setConversations, currentUser })
   const canSendGreeting = chatModules.selectedModule?.area === 'TECHNICAL_SERVICE'
+  const aiEvaluation = useChatAiEvaluation(activeConv)
+
+  // Solo el superadministrador: no es un permiso que se pueda asignar a otro usuario
+  const canEvaluateWithAi = canSendGreeting && user?.role === 'SUPER_ADMIN'
 
   return (
     <Box
@@ -134,6 +140,7 @@ const WhatsAppChatView = ({ area }: Props) => {
         compact={!mdAbove}
         onBack={mdAbove ? undefined : mobileNav.backToList}
         onToggleRightSidebar={() => setRightSidebarOpen(!rightSidebarOpen)}
+        onEvaluateWithAi={canEvaluateWithAi ? aiEvaluation.evaluate : undefined}
       />
       )}
 
@@ -152,6 +159,8 @@ const WhatsAppChatView = ({ area }: Props) => {
         onClose={greeting.close}
         onSubmit={greeting.submit}
       />
+
+      <ChatAiEvaluationDialog evaluation={aiEvaluation} customerName={activeConv?.customer.name ?? ''} />
 
       <ServiceOrderDialog
         open={orderNotice.open}

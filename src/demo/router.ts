@@ -555,6 +555,16 @@ const ROUTES: [route: string, handler: Handler][] = [
     ({ db, id }) => replyAsAgent(db, id, 'Hola, te escribimos de Soporte Técnico. ¿Seguimos con tu consulta?')
   ],
   [
+    'post /chat/conversations/:id/ai-evaluation',
+    () => ({
+      evaluationId: null,
+      action: 'NONE',
+      explanation: 'En la demo la IA no evalúa chats: en la versión real propone el ticket que haya faltado.',
+      ticket: null,
+      existingTicket: null
+    })
+  ],
+  [
     'patch /chat/conversations/:id/read',
     ({ db, id }) => void Object.assign(findOrFail(db.conversations, id), { unreadCount: 0, lastReadById: DEMO_USER_ID })
   ],

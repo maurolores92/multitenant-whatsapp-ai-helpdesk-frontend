@@ -27,6 +27,9 @@ interface Props {
   onReleaseToBot: () => void
   onFinish: () => void
   onToggleRightSidebar: () => void
+
+  /** Soporte Técnico: la IA relee el chat y propone el ticket que faltó, sin escribirle al cliente. */
+  onEvaluateWithAi?: () => void
 }
 
 /** Cabecera del chat: datos del cliente, quién atiende y acciones para tomar la conversación o devolverla a la IA. */
@@ -38,7 +41,8 @@ const ChatConversationHeader = (props: Props) => {
     onTakeOver,
     onReleaseToBot,
     onFinish,
-    onToggleRightSidebar
+    onToggleRightSidebar,
+    onEvaluateWithAi
   } = props
 
   const isResolved = conversation.status === 'RESOLVED'
@@ -101,6 +105,11 @@ const ChatConversationHeader = (props: Props) => {
           {isAgent ? 'A la IA' : 'Tomar'}
         </Button>
         {finishButton}
+        {onEvaluateWithAi && (
+          <IconButton size='small' onClick={onEvaluateWithAi} aria-label='Evaluar chat con IA'>
+            <Icon icon='tabler:sparkles' />
+          </IconButton>
+        )}
         <IconButton size='small' onClick={onToggleRightSidebar} aria-label='Ficha del cliente'>
           <Icon icon='tabler:info-circle' />
         </IconButton>
@@ -206,6 +215,14 @@ const ChatConversationHeader = (props: Props) => {
       )}
 
       {finishButton}
+
+      {onEvaluateWithAi && (
+        <Tooltip title='La IA relee el chat y propone el ticket que haya faltado, sin escribirle al cliente' arrow>
+          <Button size='small' variant='tonal' color='primary' startIcon={<Icon icon='tabler:sparkles' />} onClick={onEvaluateWithAi}>
+            Evaluar con IA
+          </Button>
+        </Tooltip>
+      )}
 
       <Tooltip title='Ficha del cliente, equipos y ticket'>
         <IconButton size='small' onClick={onToggleRightSidebar}>

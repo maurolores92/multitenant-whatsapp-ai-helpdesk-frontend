@@ -45,6 +45,9 @@ interface Props {
   /** Celular: vuelve a la bandeja. */
   onBack?: () => void
   onToggleRightSidebar: () => void
+
+  /** Solo Soporte Técnico: la IA relee el chat y propone el ticket que faltó. */
+  onEvaluateWithAi?: () => void
 }
 
 const ChatMainContent = (props: Props) => {
@@ -62,7 +65,8 @@ const ChatMainContent = (props: Props) => {
     isLoadingOlder,
     compact,
     onBack,
-    onToggleRightSidebar
+    onToggleRightSidebar,
+    onEvaluateWithAi
   } = props
 
   const messagesRef = useChatScroll(activeConv)
@@ -129,6 +133,7 @@ const ChatMainContent = (props: Props) => {
         onReleaseToBot={onReleaseToBot}
         onFinish={onFinish}
         onToggleRightSidebar={onToggleRightSidebar}
+        onEvaluateWithAi={onEvaluateWithAi}
       />
 
       {/* Messages Area */}
