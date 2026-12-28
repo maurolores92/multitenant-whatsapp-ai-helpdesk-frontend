@@ -46,7 +46,7 @@ const TechnicalDashboardView = () => {
   const alerts = buildLineAlerts(data?.lines ?? null, { expectsAi: true })
 
   const actions: HeaderAction[] = [
-    ...(data?.chats ? [{ label: 'Chats', href: '/chat', icon: 'tabler:brand-whatsapp' }] : []),
+    ...(data?.chats ? [{ label: 'Chats', href: '/chat/technical', icon: 'tabler:brand-whatsapp' }] : []),
     ...(data?.tickets ? [{ label: 'Tickets', href: '/tickets', icon: 'tabler:ticket' }] : []),
     { label: 'Informe mensual', href: '/dashboard/report/technical-service', icon: 'tabler:file-type-pdf' }
   ]

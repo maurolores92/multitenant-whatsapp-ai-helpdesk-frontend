@@ -27,12 +27,13 @@ const fetchChatModules = async (): Promise<ChatModuleLine[]> => {
 }
 
 /**
- * Líneas de WhatsApp (módulos) visibles para el usuario en el chat.
+ * Líneas de WhatsApp del módulo de este chat (Chat Técnica o Chat Contadores).
  * El backend devuelve solo los módulos cuyos chats el usuario puede ver (área asignada + permiso del módulo).
- * Con un único módulo el selector queda fijo (isLocked).
+ * Con una única línea el selector queda fijo (isLocked).
  */
-export const useChatModules = () => {
-  const { data: modules = NO_MODULES, isLoading } = useRemoteData('chat-modules', fetchChatModules)
+export const useChatModules = (area: AppArea) => {
+  const { data: allModules = NO_MODULES, isLoading } = useRemoteData('chat-modules', fetchChatModules)
+  const modules = allModules.filter(m => m.area === area)
   const [chosenModuleId, setChosenModuleId] = useState<string>('')
 
   // La elección del usuario vale mientras el módulo siga en la lista; si no, se usa el primero

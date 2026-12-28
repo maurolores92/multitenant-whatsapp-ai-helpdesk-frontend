@@ -1,15 +1,33 @@
-import WhatsAppChatView from 'src/views/apps/whatsapp-chat/WhatsAppChatView'
+// ** React Imports
+import { useContext, useEffect } from 'react'
 
-const ChatPage = () => {
-  return <WhatsAppChatView />
+// ** Next Import
+import { useRouter } from 'next/router'
+
+// ** Components
+import Spinner from 'src/@core/components/spinner'
+import { AbilityContext } from 'src/layouts/components/acl/Can'
+
+/**
+ * Acceso general a los chats (links anteriores a la separación): lleva a Chat Técnica o a Chat Contadores
+ * según los permisos, conservando la conversación abierta (?chat=).
+ */
+const ChatRedirectPage = () => {
+  const router = useRouter()
+  const ability = useContext(AbilityContext)
+
+  useEffect(() => {
+    if (!router.isReady) return
+    const pathname = ability?.can('read', 'technical-chat') ? '/chat/technical' : '/chat/accounting'
+    void router.replace({ pathname, query: router.query })
+  }, [ability, router])
+
+  return <Spinner />
 }
 
-ChatPage.contentHeightFixed = true
-ChatPage.fullBleedOnMobile = true
-
-ChatPage.acl = {
+ChatRedirectPage.acl = {
   action: 'read',
   subject: 'chat'
 }
 
-export default ChatPage
+export default ChatRedirectPage

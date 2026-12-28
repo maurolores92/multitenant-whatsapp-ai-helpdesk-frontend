@@ -24,11 +24,18 @@ const navigation = (): HorizontalNavItemsType => {
       ]
     },
     {
-      title: 'Chats de IA',
+      title: 'Chat Técnica',
       icon: 'tabler:brand-whatsapp',
-      path: '/chat',
+      path: '/chat/technical',
       action: 'read',
-      subject: 'chat'
+      subject: 'technical-chat'
+    },
+    {
+      title: 'Chat Contadores',
+      icon: 'tabler:message-dollar',
+      path: '/chat/accounting',
+      action: 'read',
+      subject: 'accounting-chat'
     },
     {
       title: 'Tickets',

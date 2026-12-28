@@ -55,7 +55,7 @@ const VipContactsView = () => {
         <Card>
           <CardHeader
             title='Clientes VIP · Soporte Técnico'
-            subheader='La IA nunca responde a estos clientes: sus mensajes aparecen en Chats de IA esperando a un operador.'
+            subheader='La IA nunca responde a estos clientes: sus mensajes aparecen en Chat Técnica esperando a un operador.'
             action={
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 <Button component={Link} href='/companies' variant='outlined' startIcon={<Icon icon='tabler:arrow-left' />}>

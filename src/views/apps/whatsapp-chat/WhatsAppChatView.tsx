@@ -8,6 +8,7 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 
 // ** Hooks & Utils
 import { useAuth } from 'src/hooks/useAuth'
+import { AppArea } from 'src/configs/userAccess'
 import { useSettings } from 'src/@core/hooks/useSettings'
 import { getInitials } from 'src/@core/utils/get-initials'
 
@@ -25,11 +26,16 @@ import SupportGreetingDialog from './SupportGreetingDialog'
 import { useServiceOrderNotice } from './useServiceOrderNotice'
 import { useMobileChatNavigation } from './useMobileChatNavigation'
 
+/** Módulo del chat: Chat Técnica (TECHNICAL_SERVICE) o Chat Contadores (ACCOUNTING) */
+interface Props {
+  area: AppArea
+}
+
 /**
- * Chats de IA: bandeja de WhatsApp de la línea (módulo) seleccionada.
- * Cada usuario solo ve las líneas de sus módulos; con uno solo, el selector queda fijo.
+ * Bandeja de WhatsApp de un módulo (Chat Técnica o Chat Contadores).
+ * Si el módulo tiene más de una línea se elige cuál; con una sola, el selector queda fijo.
  */
-const WhatsAppChatView = () => {
+const WhatsAppChatView = ({ area }: Props) => {
   const theme = useTheme()
   const { user } = useAuth()
   const { settings } = useSettings()
@@ -43,7 +49,7 @@ const WhatsAppChatView = () => {
 
   const currentUser = { id: String(user?.id ?? ''), name: user?.name || 'Operador', role: user?.role || 'OPERATOR' }
 
-  const chatModules = useChatModules()
+  const chatModules = useChatModules(area)
   const {
     conversations,
     setConversations,

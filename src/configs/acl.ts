@@ -49,6 +49,10 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   // Cada módulo habilita sus chats con su propio permiso (igual que el backend)
   const hasTechnicalChats = hasTechnicalModule && perms.includes(PERMISSIONS.READ_CHATS)
   const hasAccountingChats = hasAccountingModule && perms.includes(PERMISSIONS.ACCESS_ACCOUNTING_CHATS)
+
+  // Un chat por módulo (Chat Técnica y Chat Contadores); 'chat' es el acceso general que redirige al que corresponda
+  if (hasTechnicalChats) can('manage', 'technical-chat')
+  if (hasAccountingChats) can('manage', 'accounting-chat')
   if (hasTechnicalChats || hasAccountingChats) can('manage', 'chat')
 
   // Contadores: clientes, WhatsApp y envíos programados (no usa IA), cada uno con su permiso
@@ -67,7 +71,10 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
 
     if (hasTickets || hasSuppliesTickets || hasErpCustomers) can('read', 'tickets-menu')
     if (hasTickets) can('manage', 'tickets')
-    if (perms.includes(PERMISSIONS.UPDATE_TICKET)) can('update', 'ticket-category')
+    if (perms.includes(PERMISSIONS.UPDATE_TICKET)) {
+      can('update', 'ticket-category')
+      can('update', 'ticket-cancel')
+    }
     if (hasSuppliesTickets) can('manage', 'supplies-tickets')
     if (hasErpCustomers) can('read', 'erp-customers')
     if (perms.includes(PERMISSIONS.MANAGE_TECHNICAL_AI)) can('manage', 'technical-ai')

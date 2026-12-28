@@ -22,7 +22,7 @@ const WaitingChatsCard = ({ chats }: { chats: WaitingChat[] }) => (
       title='Esperando a una persona'
       subheader='La IA los derivó: el más antiguo primero'
       action={
-        <Button component={Link} href='/chat' size='small' variant='tonal' endIcon={<Icon icon='tabler:arrow-right' />}>
+        <Button component={Link} href='/chat/technical' size='small' variant='tonal' endIcon={<Icon icon='tabler:arrow-right' />}>
           Ir al chat
         </Button>
       }
