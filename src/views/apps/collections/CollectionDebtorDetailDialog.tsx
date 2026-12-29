@@ -16,12 +16,21 @@ import CustomChip from 'src/@core/components/mui/chip'
 import { useCollectionDebtorDetail } from './useCollectionDebtorDetail'
 import DebtorInvoicesTable from './DebtorInvoicesTable'
 import { DebtorCompanyDetail } from './types'
-import { daysOverdueColor, formatDaysOverdue, formatExactAmount } from './debtorFormatters'
+import { COMPANY_COLORS, daysOverdueColor, formatDaysOverdue, formatExactAmount } from './debtorFormatters'
 
 const CompanySection = ({ company }: { company: DebtorCompanyDetail }) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-      <Typography variant='h6'>{company.company}</Typography>
+      <CustomChip
+        rounded
+        skin='light'
+        color={COMPANY_COLORS[company.company]}
+        icon={
+          <Icon icon={company.company === 'HC' ? 'tabler:building' : 'tabler:building-warehouse'} fontSize='1rem' />
+        }
+        label={company.company}
+        sx={{ fontWeight: 600 }}
+      />
       <Typography variant='body2' sx={{ color: 'text.secondary' }}>
         Saldo en cuenta corriente: <strong>{formatExactAmount(company.balance)}</strong>
       </Typography>

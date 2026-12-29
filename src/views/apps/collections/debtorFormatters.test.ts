@@ -6,6 +6,7 @@ import {
   formatDaysOverdue,
   formatExactAmount,
   formatShortDate,
+  formatSyncedAt,
   matchesDebtorSearch
 } from './debtorFormatters'
 
@@ -43,5 +44,12 @@ describe('debtorFormatters', () => {
     expect(matchesDebtorSearch(debtor, 'c0012')).toBe(true)
     expect(matchesDebtorSearch(debtor, '7123')).toBe(true)
     expect(matchesDebtorSearch(debtor, 'otro')).toBe(false)
+  })
+})
+
+describe('formatSyncedAt', () => {
+  it('muestra la última sincronización o que todavía no se hizo', () => {
+    expect(formatSyncedAt(null)).toBe('Sin sincronizar')
+    expect(formatSyncedAt('2026-12-29T03:30:00.000Z')).toMatch(/^Actualizado \d{2}\/\d{2}/)
   })
 })

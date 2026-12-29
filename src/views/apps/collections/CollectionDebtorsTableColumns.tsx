@@ -8,17 +8,25 @@ import { GridColDef } from '@mui/x-data-grid'
 // ** Custom Components
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
+import CustomAvatar from 'src/@core/components/mui/avatar'
+import { getInitials } from 'src/@core/utils/get-initials'
 
 // ** Helpers & Types
-import { CollectionDebtor, CompanyDebt } from './types'
-import { daysOverdueColor, formatAmount, formatDaysOverdue } from './debtorFormatters'
+import { CollectionCompany, CollectionDebtor, CompanyDebt } from './types'
+import { COMPANY_COLORS, daysOverdueColor, formatAmount, formatDaysOverdue } from './debtorFormatters'
 
-const CompanyBalance = ({ debt }: { debt: CompanyDebt | null }) =>
+/** Saldo de una empresa: chip con su color (HC azul, BK amarillo) y la cantidad de facturas debajo. */
+const CompanyBalance = ({ company, debt }: { company: CollectionCompany; debt: CompanyDebt | null }) =>
   debt ? (
-    <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%' }}>
-      <Typography variant='body2' sx={{ fontWeight: 500 }}>
-        {formatAmount(debt.balance)}
-      </Typography>
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
+      <CustomChip
+        rounded
+        skin='light'
+        size='small'
+        color={COMPANY_COLORS[company]}
+        label={formatAmount(debt.balance)}
+        sx={{ fontWeight: 600 }}
+      />
       <Typography variant='caption' sx={{ color: 'text.secondary' }}>
         {debt.invoicesCount === 1 ? '1 factura' : `${debt.invoicesCount} facturas`}
       </Typography>
@@ -29,6 +37,17 @@ const CompanyBalance = ({ debt }: { debt: CompanyDebt | null }) =>
     </Typography>
   )
 
+/** Dos letras para el avatar, ignorando palabras como "de" o "del" (Distribuidora del Sur → DS). */
+const debtorInitials = (name: string) =>
+  getInitials(
+    name
+      .split(/\s+/)
+      .filter(word => /^[A-ZÁÉÍÓÚÑ0-9]/.test(word))
+      .join(' ') || name
+  ).slice(0, 2)
+
+const byBalance = (a?: CompanyDebt | null, b?: CompanyDebt | null) => (a?.balance ?? 0) - (b?.balance ?? 0)
+
 /** Columnas del listado de clientes con deuda: lo de HC y lo de BK van por separado. */
 export const buildCollectionDebtorColumns = (
   onOpen: (debtor: CollectionDebtor) => void
@@ -37,16 +56,26 @@ export const buildCollectionDebtorColumns = (
     field: 'businessName',
     headerName: 'Razón social',
     flex: 1.6,
-    minWidth: 220,
+    minWidth: 260,
+    display: 'flex',
     renderCell: ({ row }) => (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', minWidth: 0 }}>
-        <Typography sx={{ fontWeight: 500 }} noWrap>
-          {row.businessName}
-        </Typography>
-        <Typography variant='caption' sx={{ color: 'text.secondary' }} noWrap>
-          ID {row.clientCode}
-          {row.cuit ? ` · CUIT ${row.cuit}` : ''}
-        </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, minWidth: 0 }}>
+        <CustomAvatar
+          skin='light'
+          color='primary'
+          sx={{ width: 36, height: 36, fontSize: '0.875rem', fontWeight: 600 }}
+        >
+          {debtorInitials(row.businessName)}
+        </CustomAvatar>
+        <Box sx={{ overflow: 'hidden' }}>
+          <Typography noWrap variant='body2' sx={{ fontWeight: 600, color: 'text.primary' }}>
+            {row.businessName}
+          </Typography>
+          <Typography noWrap variant='caption' sx={{ color: 'text.secondary' }}>
+            ID {row.clientCode}
+            {row.cuit ? ` · CUIT ${row.cuit}` : ''}
+          </Typography>
+        </Box>
       </Box>
     )
   },
@@ -54,25 +83,34 @@ export const buildCollectionDebtorColumns = (
     field: 'hc',
     headerName: 'Saldo HC',
     flex: 0.8,
-    minWidth: 130,
-    sortComparator: (a?: CompanyDebt | null, b?: CompanyDebt | null) => (a?.balance ?? 0) - (b?.balance ?? 0),
-    renderCell: ({ row }) => <CompanyBalance debt={row.hc} />
+    minWidth: 150,
+    display: 'flex',
+    align: 'center',
+    headerAlign: 'center',
+    sortComparator: byBalance,
+    renderCell: ({ row }) => <CompanyBalance company='HC' debt={row.hc} />
   },
   {
     field: 'bk',
     headerName: 'Saldo BK',
     flex: 0.8,
-    minWidth: 130,
-    sortComparator: (a?: CompanyDebt | null, b?: CompanyDebt | null) => (a?.balance ?? 0) - (b?.balance ?? 0),
-    renderCell: ({ row }) => <CompanyBalance debt={row.bk} />
+    minWidth: 150,
+    display: 'flex',
+    align: 'center',
+    headerAlign: 'center',
+    sortComparator: byBalance,
+    renderCell: ({ row }) => <CompanyBalance company='BK' debt={row.bk} />
   },
   {
     field: 'totalBalance',
     headerName: 'Total',
     flex: 0.8,
-    minWidth: 130,
+    minWidth: 140,
+    display: 'flex',
+    align: 'center',
+    headerAlign: 'center',
     renderCell: ({ row }) => (
-      <Typography variant='body2' sx={{ fontWeight: 600 }}>
+      <Typography variant='body1' sx={{ fontWeight: 700, color: 'text.primary' }}>
         {formatAmount(row.totalBalance)}
       </Typography>
     )
@@ -81,26 +119,40 @@ export const buildCollectionDebtorColumns = (
     field: 'daysOverdue',
     headerName: 'Atraso',
     flex: 0.6,
-    minWidth: 110,
+    minWidth: 120,
+    display: 'flex',
+    align: 'center',
+    headerAlign: 'center',
     renderCell: ({ row }) => (
       <CustomChip
         rounded
         skin='light'
         size='small'
         color={daysOverdueColor(row.daysOverdue)}
+        icon={<Icon icon='tabler:clock' fontSize='0.95rem' />}
         label={formatDaysOverdue(row.daysOverdue)}
       />
     )
   },
   {
     field: 'actions',
-    headerName: '',
-    width: 70,
+    headerName: 'Acciones',
+    width: 120,
     sortable: false,
+    display: 'flex',
+    align: 'center',
+    headerAlign: 'center',
     renderCell: ({ row }) => (
       <Tooltip title='Ver estado de cuenta'>
-        <IconButton size='small' aria-label={`Ver estado de cuenta de ${row.businessName}`} onClick={() => onOpen(row)}>
-          <Icon icon='tabler:file-invoice' />
+        <IconButton
+          size='small'
+          aria-label={`Ver estado de cuenta de ${row.businessName}`}
+          onClick={event => {
+            event.stopPropagation()
+            onOpen(row)
+          }}
+        >
+          <Icon icon='tabler:eye' />
         </IconButton>
       </Tooltip>
     )

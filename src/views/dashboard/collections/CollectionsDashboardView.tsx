@@ -30,7 +30,7 @@ const portfolioCards = (portfolio: CollectionsPortfolio) => [
     value: formatAmount(portfolio.hcBalance),
     caption: syncCaption(portfolio.syncedAt.hc),
     icon: 'tabler:building',
-    color: 'warning' as const
+    color: 'primary' as const
   },
   {
     title: 'Deuda BK',

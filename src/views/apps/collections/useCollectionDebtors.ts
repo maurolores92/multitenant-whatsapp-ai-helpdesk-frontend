@@ -38,5 +38,14 @@ export const useCollectionDebtors = () => {
 
   const debtors = useMemo(() => list.items.filter(debtor => matchesDebtorSearch(debtor, search)), [list.items, search])
 
-  return { debtors, totals: list.totals, syncedAt: list.syncedAt, isLoading, search, setSearch, reload }
+  return {
+    debtors,
+    totals: list.totals,
+    debtorsCount: list.total,
+    syncedAt: list.syncedAt,
+    isLoading,
+    search,
+    setSearch,
+    reload
+  }
 }

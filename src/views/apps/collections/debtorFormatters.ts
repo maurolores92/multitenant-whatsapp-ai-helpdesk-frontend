@@ -40,6 +40,21 @@ export const daysOverdueColor = (days: number): 'success' | 'warning' | 'error' 
   return days <= 30 ? 'warning' : 'error'
 }
 
+/** Color de cada empresa en todo el módulo: HC azul y BK amarillo. */
+export const COMPANY_COLORS: Record<'HC' | 'BK', 'primary' | 'warning'> = { HC: 'primary', BK: 'warning' }
+
+/** Fecha y hora de la última sincronización, o "Sin sincronizar". */
+export const formatSyncedAt = (value: string | null) =>
+  value
+    ? `Actualizado ${new Date(value).toLocaleString('es-AR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      })}`
+    : 'Sin sincronizar'
+
 /** Nombre de cada empresa de Tango para mostrar. */
 export const COMPANY_LABELS: Record<'HC' | 'BK', string> = { HC: 'HC', BK: 'BK' }
 
