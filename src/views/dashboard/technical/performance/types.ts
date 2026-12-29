@@ -2,14 +2,14 @@ export interface ResponseTimesSummary {
   ai: { medianSeconds: number | null; count: number }
   human: {
 
-    /** Solo derivaciones en horario laboral */
+    /** Mediana de espera desde la derivación, contando solo el horario laboral */
     medianSeconds: number | null
+
+    /** Derivaciones respondidas por una persona */
     count: number
 
-    /** Porcentaje (0-100) atendidas dentro de la meta, en horario laboral */
+    /** Porcentaje (0-100) respondidas dentro de la meta */
     withinTargetRate: number | null
-    offHoursCount: number
-    offHoursMedianSeconds: number | null
   }
 }
 

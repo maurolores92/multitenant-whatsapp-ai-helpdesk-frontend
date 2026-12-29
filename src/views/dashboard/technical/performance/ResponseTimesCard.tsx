@@ -19,14 +19,12 @@ const plural = (count: number, singular: string, pluralWord: string) =>
   `${count.toLocaleString('es-AR')} ${count === 1 ? singular : pluralWord}`
 
 /**
- * Cuánto espera el cliente: la IA al primer mensaje y un operador después de la derivación.
- * Las medianas de operadores son solo de derivaciones en horario laboral (las de la noche se informan aparte).
+ * Cuánto espera el cliente: la IA al primer mensaje y el equipo después de que la IA deriva el chat.
+ * Lo del equipo cuenta solo el horario laboral, y solo las derivaciones que respondió una persona
+ * (las que terminaron sin que hiciera falta contestar no entran).
  */
 const ResponseTimesCard = ({ responseTimes: { current, previous }, targetSeconds, comparison }: Props) => {
   const targetMinutes = Math.round(targetSeconds / 60)
-  const offHours = current.human.offHoursCount
-    ? ` · ${plural(current.human.offHoursCount, 'derivación', 'derivaciones')} fuera de horario (mediana ${formatDuration(current.human.offHoursMedianSeconds)})`
-    : ''
 
   return (
     <Card sx={{ height: '100%' }}>
@@ -49,9 +47,9 @@ const ResponseTimesCard = ({ responseTimes: { current, previous }, targetSeconds
             <PerformanceStat
               icon='tabler:user-check'
               color='warning'
-              label='Un operador atiende en'
+              label='El equipo responde una derivación en'
               value={formatDuration(current.human.medianSeconds)}
-              caption={`Desde la derivación, en horario laboral${offHours}`}
+              caption={`Desde la derivación, contando solo el horario laboral · ${plural(current.human.count, 'derivación respondida', 'derivaciones respondidas')}`}
               change={changeOrNull(current.human.medianSeconds, previous.human.medianSeconds)}
               comparison={comparison}
               lowerIsBetter
@@ -63,7 +61,7 @@ const ResponseTimesCard = ({ responseTimes: { current, previous }, targetSeconds
               color='success'
               label={`Atendidas en menos de ${targetMinutes} min`}
               value={current.human.withinTargetRate === null ? '—' : `${current.human.withinTargetRate}%`}
-              caption={`De ${plural(current.human.count, 'derivación', 'derivaciones')} en horario laboral`}
+              caption={`De ${plural(current.human.count, 'derivación respondida', 'derivaciones respondidas')}`}
               change={changeOrNull(current.human.withinTargetRate, previous.human.withinTargetRate)}
               comparison={comparison}
             />

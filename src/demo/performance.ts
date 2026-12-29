@@ -26,11 +26,11 @@ export const getDemoPerformance = (): TechnicalPerformance => {
     responseTimes: {
       current: {
         ai: { medianSeconds: 14, count: 168 },
-        human: { medianSeconds: 420, count: 39, withinTargetRate: 82, offHoursCount: 8, offHoursMedianSeconds: 41_000 }
+        human: { medianSeconds: 420, count: 39, withinTargetRate: 82 }
       },
       previous: {
         ai: { medianSeconds: 16, count: 151 },
-        human: { medianSeconds: 610, count: 35, withinTargetRate: 71, offHoursCount: 6, offHoursMedianSeconds: 39_000 }
+        human: { medianSeconds: 610, count: 35, withinTargetRate: 71 }
       }
     },
     demand: {
