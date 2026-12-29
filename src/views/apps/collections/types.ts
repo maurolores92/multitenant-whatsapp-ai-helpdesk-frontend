@@ -47,7 +47,7 @@ export interface DebtorInvoice {
   dueAt: string | null
   amount: number
   paidAmount: number
-  pendingAmount: number
+  pendingAmount: number // Negativo: saldo a favor del cliente
   status: string
   items: StatementItem[]
 }

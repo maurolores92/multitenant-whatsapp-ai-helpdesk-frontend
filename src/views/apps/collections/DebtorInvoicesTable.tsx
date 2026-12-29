@@ -57,7 +57,20 @@ const InvoiceItems = ({ invoice }: { invoice: DebtorInvoice }) =>
     </Table>
   )
 
-/** Facturas pendientes de una empresa; cada una se despliega para ver sus ítems. */
+/** Lo que falta cobrar del comprobante o, si es negativo, el saldo a favor del cliente. */
+const PendingAmount = ({ value }: { value: number }) =>
+  value < 0 ? (
+    <Box component='span' sx={{ color: 'success.main' }}>
+      A favor {formatExactAmount(-value)}
+    </Box>
+  ) : (
+    formatExactAmount(value)
+  )
+
+/**
+ * Comprobantes que forman el saldo de una empresa: facturas pendientes y saldos a favor del cliente (pagos de
+ * más, recibos o notas de crédito sin aplicar). Cada uno se despliega para ver sus ítems.
+ */
 const DebtorInvoicesTable = ({ invoices }: { invoices: DebtorInvoice[] }) => {
   const [expanded, setExpanded] = useState<string | null>(null)
 
@@ -109,7 +122,7 @@ const DebtorInvoicesTable = ({ invoices }: { invoices: DebtorInvoice[] }) => {
                   <TableCell align='right'>{formatExactAmount(invoice.amount)}</TableCell>
                   <TableCell align='right'>{formatExactAmount(invoice.paidAmount)}</TableCell>
                   <TableCell align='right' sx={{ fontWeight: 600 }}>
-                    {formatExactAmount(invoice.pendingAmount)}
+                    <PendingAmount value={invoice.pendingAmount} />
                   </TableCell>
                 </TableRow>
                 <TableRow>
