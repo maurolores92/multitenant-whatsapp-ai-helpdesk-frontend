@@ -99,7 +99,7 @@ const AuthProvider = ({ children }: Props) => {
     setUser(userData)
 
     const returnUrl = router.query.returnUrl
-    const defaultHome = getHomeRoute(userData.role)
+    const defaultHome = getHomeRoute(userData.role, userData.areas)
     const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : defaultHome
 
     router.replace(redirectURL as string)
