@@ -6,6 +6,16 @@ export interface CollectionsDashboardSummary {
   lines: ModuleLine[] | null
   chats: { waiting: number } | null
 
-  /** Cartera (deuda, clientes con deuda, recupero): llega con la sincronización de estados de cuenta */
-  portfolio: null
+  /** Cartera: deuda de HC y BK por separado y clientes con deuda (copia diaria de los estados de cuenta) */
+  portfolio: CollectionsPortfolio | null
+}
+
+export interface CollectionsPortfolio {
+  hcBalance: number
+  bkBalance: number
+  totalBalance: number
+
+  /** Clientes distintos con deuda (quien debe en HC y en BK cuenta una vez) */
+  debtorsCount: number
+  syncedAt: { hc: string | null; bk: string | null }
 }

@@ -16,6 +16,12 @@ import {
   DemoMessage,
   DemoTicket
 } from './seed'
+import {
+  findDemoCollectionDebtor,
+  getDemoCollectionDebtors,
+  getDemoCollectionsPortfolio,
+  getDemoCollectionsSync
+} from './collections'
 import { getDemoImpact, getDemoSavingsSettings, updateDemoSavingsSettings } from './impact'
 import { getDemoAccountingReport, getDemoPerformance, getDemoPrintedPages } from './performance'
 
@@ -541,12 +547,38 @@ const ROUTES: [route: string, handler: Handler][] = [
   ['get /dashboard/technical-service', getTechnicalDashboard],
   ['get /dashboard/accounting', getAccountingDashboard],
 
-  // Cobranzas está en preparación: sin línea, sin deuda sincronizada y sin chats
+  // Cobranzas: sin línea ni chats; deudores de ejemplo de HC y BK
   [
     'get /dashboard/collections',
-    () => ({ generatedAt: new Date().toISOString(), lines: [], chats: { waiting: 0 }, portfolio: null })
+    () => ({
+      generatedAt: new Date().toISOString(),
+      lines: [],
+      chats: { waiting: 0 },
+      portfolio: getDemoCollectionsPortfolio()
+    })
   ],
-  ['get /collections/debtors', () => ({ items: [], total: 0, syncedAt: null })],
+  ['get /collections/debtors', () => getDemoCollectionDebtors()],
+  [
+    'get /collections/debtors/:id',
+    ({ id }) => {
+      const detail = findDemoCollectionDebtor(id)
+      if (!detail) throw new DemoHttpError(404, 'El cliente no tiene deuda registrada')
+
+      return detail
+    }
+  ],
+  ['get /tenants/:id/collections-sync', () => getDemoCollectionsSync()],
+  [
+    'post /tenants/:id/collections-sync',
+    () => ({
+      results: getDemoCollectionsSync().companies.map(company => ({
+        company: company.company,
+        ok: true,
+        accounts: company.accountsCount
+      })),
+      companies: getDemoCollectionsSync().companies
+    })
+  ],
   ['get /dashboard/impact', ({ params }) => getDemoImpact(params.period)],
   ['get /dashboard/savings-settings', () => getDemoSavingsSettings()],
   ['patch /dashboard/savings-settings', ({ body }) => updateDemoSavingsSettings(body)],

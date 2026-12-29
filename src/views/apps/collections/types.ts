@@ -1,22 +1,96 @@
-/** Un cliente del ERP con deuda (GET /collections/debtors). */
+/** Empresa de Tango de la que viene la deuda. */
+export type CollectionCompany = 'HC' | 'BK'
+
+/** Deuda de un cliente en una empresa. */
+export interface CompanyDebt {
+  balance: number
+  invoicesCount: number
+  oldestDueAt: string | null
+}
+
+/** Un cliente con deuda (GET /collections/debtors), con lo que debe en HC y en BK por separado. */
 export interface CollectionDebtor {
-  customerId: string
-
-  /** ID del cliente en el ERP de HelpCopies */
-  erpCustomerId: string | null
+  clientCode: string // Código del cliente en el ERP (el mismo en HC y BK)
   businessName: string
-  overdueAmount: number
+  cuit: string | null
+  hc: CompanyDebt | null
+  bk: CompanyDebt | null
   totalBalance: number
+  invoicesCount: number
 
-  /** Días desde el comprobante vencido más antiguo */
+  /** Días desde el vencimiento más antiguo */
   daysOverdue: number
-  lastContactAt: string | null
 }
 
 export interface CollectionDebtorsList {
   items: CollectionDebtor[]
   total: number
+  totals: { hc: number; bk: number; total: number }
 
-  /** Última sincronización de estados de cuenta (null: todavía no se sincronizó) */
-  syncedAt: string | null
+  /** Última sincronización correcta de cada empresa (null: todavía no se sincronizó) */
+  syncedAt: { hc: string | null; bk: string | null }
+}
+
+export interface StatementItem {
+  code: string
+  description: string
+  quantity: number
+  unitPrice: number
+  discountPercent: number
+  netAmount: number
+}
+
+export interface DebtorInvoice {
+  voucherType: string
+  voucherNumber: string
+  issuedAt: string | null
+  dueAt: string | null
+  amount: number
+  paidAmount: number
+  pendingAmount: number
+  status: string
+  items: StatementItem[]
+}
+
+export interface DebtorCompanyDetail {
+  company: CollectionCompany
+  businessName: string
+  tradeName: string | null
+  phone: string | null
+  email: string | null
+  balance: number
+  pendingTotal: number
+  daysOverdue: number
+  syncedAt: string
+  invoices: DebtorInvoice[]
+}
+
+/** Estado de cuenta de un cliente (GET /collections/debtors/:clientCode). */
+export interface CollectionDebtorDetail {
+  clientCode: string
+  businessName: string
+  cuit: string | null
+  totalBalance: number
+  companies: DebtorCompanyDetail[]
+}
+
+/** Estado de la sincronización de una empresa (GET /tenants/:id/collections-sync). */
+export interface CompanySyncStatus {
+  company: CollectionCompany
+  lastAttemptAt: string | null
+  lastSuccessAt: string | null
+  lastError: string | null
+  accountsCount: number
+}
+
+export interface CollectionsSyncSnapshot {
+  running: boolean
+  companies: CompanySyncStatus[]
+}
+
+export interface CompanySyncResult {
+  company: CollectionCompany
+  ok: boolean
+  accounts: number
+  error?: string
 }

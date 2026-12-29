@@ -9,8 +9,14 @@ import api from 'src/configs/api'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { useRemoteData } from 'src/hooks/useRemoteData'
 import { CollectionDebtorsList } from './types'
+import { matchesDebtorSearch } from './debtorFormatters'
 
-const EMPTY: CollectionDebtorsList = { items: [], total: 0, syncedAt: null }
+const EMPTY: CollectionDebtorsList = {
+  items: [],
+  total: 0,
+  totals: { hc: 0, bk: 0, total: 0 },
+  syncedAt: { hc: null, bk: null }
+}
 
 const fetchDebtors = async (): Promise<CollectionDebtorsList> => {
   try {
@@ -24,21 +30,13 @@ const fetchDebtors = async (): Promise<CollectionDebtorsList> => {
   }
 }
 
-/** Clientes del ERP con deuda, con búsqueda por razón social o ID del ERP. */
+/** Clientes con deuda en HC y BK, con búsqueda por razón social, código o CUIT. */
 export const useCollectionDebtors = () => {
   const [search, setSearch] = useState('')
   const { data, isLoading, reload } = useRemoteData('collections-debtors', fetchDebtors)
   const list = data ?? EMPTY
 
-  const debtors = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    if (!term) return list.items
+  const debtors = useMemo(() => list.items.filter(debtor => matchesDebtorSearch(debtor, search)), [list.items, search])
 
-    return list.items.filter(
-      debtor =>
-        debtor.businessName.toLowerCase().includes(term) || (debtor.erpCustomerId ?? '').toLowerCase().includes(term)
-    )
-  }, [list.items, search])
-
-  return { debtors, syncedAt: list.syncedAt, isLoading, search, setSearch, reload }
+  return { debtors, totals: list.totals, syncedAt: list.syncedAt, isLoading, search, setSearch, reload }
 }

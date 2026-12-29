@@ -11,15 +11,47 @@ import { buildLineAlerts } from '../shared/lineAlerts'
 import { cardGridSizes } from '../shared/gridLayout'
 import { useDashboardSummary } from '../shared/useDashboardSummary'
 
-// ** Types
-import { CollectionsDashboardSummary } from './types'
+// ** Types & Helpers
+import { CollectionsDashboardSummary, CollectionsPortfolio } from './types'
+import { formatAmount } from 'src/views/apps/collections/debtorFormatters'
 
-const PENDING = '—'
-const PENDING_CAPTION = 'Disponible al sincronizar los estados de cuenta'
+const syncCaption = (value: string | null) =>
+  value ? `Actualizado el ${new Date(value).toLocaleDateString('es-AR')}` : 'Todavía no se sincronizó'
+
+const portfolioCards = (portfolio: CollectionsPortfolio) => [
+  {
+    title: 'Deuda total',
+    value: formatAmount(portfolio.totalBalance),
+    caption: 'HC + BK',
+    icon: 'tabler:cash',
+    color: 'error' as const
+  },
+  {
+    title: 'Deuda HC',
+    value: formatAmount(portfolio.hcBalance),
+    caption: syncCaption(portfolio.syncedAt.hc),
+    icon: 'tabler:building',
+    color: 'warning' as const
+  },
+  {
+    title: 'Deuda BK',
+    value: formatAmount(portfolio.bkBalance),
+    caption: syncCaption(portfolio.syncedAt.bk),
+    icon: 'tabler:building-warehouse',
+    color: 'warning' as const
+  },
+  {
+    title: 'Clientes con deuda',
+    value: portfolio.debtorsCount.toLocaleString('es-AR'),
+    caption: 'En HC, en BK o en las dos',
+    icon: 'tabler:users',
+    color: 'primary' as const
+  }
+]
 
 /**
- * Dashboard del módulo Cobranzas. Por ahora muestra la línea y los chats en espera; la cartera
- * (deuda, clientes con deuda y recupero) llega con la sincronización de estados de cuenta del ERP.
+ * Dashboard del módulo Cobranzas: la línea, los chats en espera y la cartera (deuda de HC y BK por
+ * separado), tomada de la copia diaria de los estados de cuenta del ERP.
  */
 const CollectionsDashboardView = () => {
   const { data, isLoading, error, reload } = useDashboardSummary<CollectionsDashboardSummary>('/dashboard/collections')
@@ -33,21 +65,7 @@ const CollectionsDashboardView = () => {
   ]
 
   const cards = [
-    { title: 'Deuda vencida', value: PENDING, caption: PENDING_CAPTION, icon: 'tabler:cash', color: 'error' as const },
-    {
-      title: 'Clientes con deuda',
-      value: PENDING,
-      caption: PENDING_CAPTION,
-      icon: 'tabler:users',
-      color: 'warning' as const
-    },
-    {
-      title: 'Recuperado',
-      value: PENDING,
-      caption: 'Cobrado en el mes después de una gestión',
-      icon: 'tabler:pig-money',
-      color: 'success' as const
-    },
+    ...(data?.portfolio ? portfolioCards(data.portfolio) : []),
     ...(data?.chats
       ? [
           {
@@ -60,7 +78,7 @@ const CollectionsDashboardView = () => {
         ]
       : [])
   ]
-  const sizes = cardGridSizes(cards.length, 4)
+  const sizes = cardGridSizes(cards.length, 5)
 
   return (
     <Grid container spacing={6}>
@@ -90,8 +108,8 @@ const CollectionsDashboardView = () => {
           )}
           <Grid size={12}>
             <Alert severity='info'>
-              El módulo está en preparación: la deuda de cada cliente llega cuando se conecte la sincronización de
-              estados de cuenta con el ERP, y la IA empieza a gestionar cobros cuando estén definidas las reglas.
+              La IA todavía no gestiona cobros: se activa cuando estén definidas la plantilla de aviso de deuda y las
+              reglas de cobranza. Por ahora los chats los atiende el equipo.
             </Alert>
           </Grid>
           {cards.map((card, index) => (

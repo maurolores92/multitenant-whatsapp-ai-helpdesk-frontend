@@ -69,7 +69,7 @@ const ModuleActionDialog = ({ active, tenant, onClose, onRefresh }: Props) => {
         {action === 'whatsapp' && <ModuleWhatsAppForm module={module} onSaved={onRefresh} />}
         {action === 'erp' && <TenantErpSyncTab tenant={tenant} onRefresh={onRefresh} />}
         {action === 'outreach' && <AccountingOutreachForm agentId={module.id} />}
-        {action === 'account-statements' && <AccountStatementsSyncPanel />}
+        {action === 'account-statements' && <AccountStatementsSyncPanel tenantId={tenant.id} />}
       </DialogContent>
       <DialogActions sx={{ p: 4 }}>
         <Button onClick={onClose} color='secondary' variant='tonal'>

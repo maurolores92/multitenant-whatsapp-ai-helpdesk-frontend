@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest'
 
-import { daysOverdueColor, formatAmount, formatDaysOverdue } from './debtorFormatters'
+import {
+  daysOverdueColor,
+  formatAmount,
+  formatDaysOverdue,
+  formatExactAmount,
+  formatShortDate,
+  matchesDebtorSearch
+} from './debtorFormatters'
 
 describe('debtorFormatters', () => {
   it('formatea el importe en pesos sin decimales', () => {
     expect(formatAmount(125000).replace(/\s/g, ' ')).toBe('$ 125.000')
+  })
+
+  it('formatea el importe exacto con centavos', () => {
+    expect(formatExactAmount(125000.5).replace(/\s/g, ' ')).toBe('$ 125.000,50')
+  })
+
+  it('muestra un guion si no hay fecha', () => {
+    expect(formatShortDate(null)).toBe('—')
   })
 
   it('describe el atraso en días', () => {
@@ -17,5 +32,15 @@ describe('debtorFormatters', () => {
     expect(daysOverdueColor(0)).toBe('success')
     expect(daysOverdueColor(30)).toBe('warning')
     expect(daysOverdueColor(31)).toBe('error')
+  })
+
+  it('busca por razón social, código o CUIT', () => {
+    const debtor = { businessName: 'Papelera SA', clientCode: 'C0012', cuit: '30-71234567-8' }
+
+    expect(matchesDebtorSearch(debtor, '')).toBe(true)
+    expect(matchesDebtorSearch(debtor, 'papel')).toBe(true)
+    expect(matchesDebtorSearch(debtor, 'c0012')).toBe(true)
+    expect(matchesDebtorSearch(debtor, '7123')).toBe(true)
+    expect(matchesDebtorSearch(debtor, 'otro')).toBe(false)
   })
 })
