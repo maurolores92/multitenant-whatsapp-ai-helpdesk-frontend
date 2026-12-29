@@ -75,6 +75,13 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'supplies-tickets'
     },
     {
+      title: 'Agenda de cobros',
+      icon: 'tabler:calendar-dollar',
+      path: '/collection-visits',
+      action: 'read',
+      subject: 'collection-visits'
+    },
+    {
       sectionTitle: 'Clientes',
       action: 'read',
       subject: 'customers-menu'

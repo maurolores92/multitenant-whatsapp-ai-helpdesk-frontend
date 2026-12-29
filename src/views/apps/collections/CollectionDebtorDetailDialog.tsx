@@ -72,6 +72,15 @@ const CollectionDebtorDetailDialog = ({ clientCode, onClose }: Props) => {
                 {detail.cuit ? ` · CUIT ${detail.cuit}` : ''} · Deuda total {formatExactAmount(detail.totalBalance)}
               </Typography>
             )}
+            {detail?.address && (
+              <Typography
+                variant='body2'
+                sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 1 }}
+              >
+                <Icon icon='tabler:map-pin' fontSize='1rem' />
+                {detail.address}
+              </Typography>
+            )}
           </Box>
           <IconButton size='small' aria-label='Cerrar' onClick={onClose}>
             <Icon icon='tabler:x' />

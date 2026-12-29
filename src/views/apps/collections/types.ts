@@ -70,6 +70,9 @@ export interface CollectionDebtorDetail {
   clientCode: string
   businessName: string
   cuit: string | null
+
+  /** Domicilio fiscal del ERP (el de HC si lo tiene); no lo traen las sincronizaciones viejas */
+  address?: string | null
   totalBalance: number
   companies: DebtorCompanyDetail[]
 }

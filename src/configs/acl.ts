@@ -70,9 +70,14 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH)) can('manage', 'accounting-outreach')
   }
 
-  // Cobranzas: clientes con deuda, WhatsApp, IA y sincronización de estados de cuenta, cada uno con su permiso
+  // Cobranzas: clientes con deuda, agenda de cobros, WhatsApp, IA y sincronización de estados de cuenta, cada uno con su permiso
   if (hasCollectionsModule) {
     if (perms.includes(PERMISSIONS.VIEW_COLLECTIONS_DEBTORS)) can('read', 'collections-debtors')
+    if (perms.includes(PERMISSIONS.MANAGE_COLLECTION_VISITS)) {
+      // La agenda de cobros va en la sección Tickets del menú, junto a Insumos
+      can('manage', 'collection-visits')
+      can('read', 'tickets-menu')
+    }
     if (perms.includes(PERMISSIONS.MANAGE_COLLECTIONS_WHATSAPP)) can('manage', 'collections-whatsapp')
     if (perms.includes(PERMISSIONS.MANAGE_COLLECTIONS_AI)) can('manage', 'collections-ai')
     if (perms.includes(PERMISSIONS.MANAGE_COLLECTIONS_SYNC)) can('manage', 'collections-sync')

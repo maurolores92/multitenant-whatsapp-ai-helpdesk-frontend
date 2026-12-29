@@ -9,11 +9,10 @@ import { GridColDef } from '@mui/x-data-grid'
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
 import CustomAvatar from 'src/@core/components/mui/avatar'
-import { getInitials } from 'src/@core/utils/get-initials'
 
 // ** Helpers & Types
 import { CollectionCompany, CollectionDebtor, CompanyDebt } from './types'
-import { COMPANY_COLORS, daysOverdueColor, formatAmount, formatDaysOverdue } from './debtorFormatters'
+import { COMPANY_COLORS, daysOverdueColor, debtorInitials, formatAmount, formatDaysOverdue } from './debtorFormatters'
 
 /** Saldo de una empresa: chip con su color (HC azul, BK amarillo) y la cantidad de facturas debajo. */
 const CompanyBalance = ({ company, debt }: { company: CollectionCompany; debt: CompanyDebt | null }) =>
@@ -36,15 +35,6 @@ const CompanyBalance = ({ company, debt }: { company: CollectionCompany; debt: C
       —
     </Typography>
   )
-
-/** Dos letras para el avatar, ignorando palabras como "de" o "del" (Distribuidora del Sur → DS). */
-const debtorInitials = (name: string) =>
-  getInitials(
-    name
-      .split(/\s+/)
-      .filter(word => /^[A-ZÁÉÍÓÚÑ0-9]/.test(word))
-      .join(' ') || name
-  ).slice(0, 2)
 
 const byBalance = (a?: CompanyDebt | null, b?: CompanyDebt | null) => (a?.balance ?? 0) - (b?.balance ?? 0)
 

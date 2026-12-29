@@ -68,6 +68,13 @@ const navigation = (): HorizontalNavItemsType => {
           path: '/supplies-tickets',
           action: 'read',
           subject: 'supplies-tickets'
+        },
+        {
+          title: 'Agenda de cobros',
+          icon: 'tabler:calendar-dollar',
+          path: '/collection-visits',
+          action: 'read',
+          subject: 'collection-visits'
         }
       ]
     },

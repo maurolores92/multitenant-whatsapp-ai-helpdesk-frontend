@@ -1,3 +1,6 @@
+// ** Utils
+import { getInitials } from 'src/@core/utils/get-initials'
+
 const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })
 const currencyWithCents = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -68,3 +71,12 @@ export const matchesDebtorSearch = (
 
   return [debtor.businessName, debtor.clientCode, debtor.cuit ?? ''].some(value => value.toLowerCase().includes(term))
 }
+
+/** Dos letras para el avatar, ignorando palabras como "de" o "del" (Distribuidora del Sur → DS). */
+export const debtorInitials = (name: string) =>
+  getInitials(
+    name
+      .split(/\s+/)
+      .filter(word => /^[A-ZÁÉÍÓÚÑ0-9]/.test(word))
+      .join(' ') || name
+  ).slice(0, 2)

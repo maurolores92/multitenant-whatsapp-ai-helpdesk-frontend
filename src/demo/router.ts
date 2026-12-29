@@ -23,6 +23,7 @@ import {
   getDemoCollectionsSync,
   updateDemoCollectionsSyncSettings
 } from './collections'
+import { getDemoCollectionVisits, updateDemoCollectionVisit } from './collectionVisits'
 import { getDemoImpact, getDemoSavingsSettings, updateDemoSavingsSettings } from './impact'
 import { getDemoAccountingReport, getDemoPerformance, getDemoPrintedPages } from './performance'
 
@@ -566,6 +567,16 @@ const ROUTES: [route: string, handler: Handler][] = [
       if (!detail) throw new DemoHttpError(404, 'El cliente no tiene deuda registrada')
 
       return detail
+    }
+  ],
+  ['get /collections/visits', () => getDemoCollectionVisits()],
+  [
+    'patch /collections/visits/:id',
+    ({ id, body }) => {
+      const visit = updateDemoCollectionVisit(id, body)
+      if (!visit) throw new DemoHttpError(404, 'Visita de cobro no encontrada')
+
+      return visit
     }
   ],
   ['get /tenants/:id/collections-sync', () => getDemoCollectionsSync()],

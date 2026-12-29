@@ -78,6 +78,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     items: [
       { label: 'Chat Cobranzas', codes: [PERMISSIONS.ACCESS_COLLECTIONS_CHATS] },
       { label: 'Clientes con deuda', codes: [PERMISSIONS.VIEW_COLLECTIONS_DEBTORS] },
+      { label: 'Agenda de cobros', codes: [PERMISSIONS.MANAGE_COLLECTION_VISITS] },
       { label: 'Configurar WhatsApp', codes: [PERMISSIONS.MANAGE_COLLECTIONS_WHATSAPP] },
       { label: 'Agente IA', codes: [PERMISSIONS.MANAGE_COLLECTIONS_AI] },
       { label: 'Sincronizar estados de cuenta', codes: [PERMISSIONS.MANAGE_COLLECTIONS_SYNC] }

@@ -17,6 +17,7 @@ const DETAILS: CollectionDebtorDetail[] = [
     clientCode: 'C0101',
     businessName: 'Distribuidora del Sur SRL',
     cuit: '30-00000001-1',
+    address: 'AV. COLÓN 2450, MAR DEL PLATA (CP 7600)',
     totalBalance: 482300,
     companies: [
       {
