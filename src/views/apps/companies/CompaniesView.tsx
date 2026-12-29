@@ -63,7 +63,7 @@ const CompaniesView = () => {
         <Card>
           <CardHeader
             title='Módulos'
-            subheader='Cada módulo tiene su propia línea de WhatsApp. Soporte Técnico se entrena desde "Agente IA"; Contadores no usa IA y se configura desde "Envíos programados".'
+            subheader='Cada módulo tiene su propia línea de WhatsApp. Soporte Técnico y Cobranzas se entrenan desde "Agente IA"; Contadores no usa IA y se configura desde "Envíos programados".'
             action={
               canCreateModule ? (
                 <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>

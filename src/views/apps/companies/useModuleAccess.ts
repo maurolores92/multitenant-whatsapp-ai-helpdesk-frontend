@@ -50,6 +50,10 @@ export const useModuleAccess = () => {
       return Boolean(ability?.can('manage', 'accounting-outreach'))
     }
 
+    if (action === 'account-statements') {
+      return Boolean(ability?.can('manage', 'collections-sync'))
+    }
+
     return false
   }
 

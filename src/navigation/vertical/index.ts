@@ -23,6 +23,13 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'accounting-dashboard'
     },
     {
+      title: 'Cobranzas',
+      icon: 'tabler:cash',
+      path: '/dashboard/collections',
+      action: 'read',
+      subject: 'collections-dashboard'
+    },
+    {
       sectionTitle: 'Chats',
       action: 'read',
       subject: 'chats-menu'
@@ -40,6 +47,13 @@ const navigation = (): VerticalNavItemsType => {
       path: '/chat/accounting',
       action: 'read',
       subject: 'accounting-chat'
+    },
+    {
+      title: 'Chat Cobranzas',
+      icon: 'tabler:message-2-dollar',
+      path: '/chat/collections',
+      action: 'read',
+      subject: 'collections-chat'
     },
     {
       sectionTitle: 'Tickets',
@@ -78,6 +92,18 @@ const navigation = (): VerticalNavItemsType => {
       path: '/accounting-clients',
       action: 'read',
       subject: 'accounting-clients'
+    },
+    {
+      sectionTitle: 'Cobranzas',
+      action: 'read',
+      subject: 'collections-debtors'
+    },
+    {
+      title: 'Clientes con deuda',
+      icon: 'tabler:receipt-2',
+      path: '/collections-debtors',
+      action: 'read',
+      subject: 'collections-debtors'
     },
     {
       sectionTitle: 'Configuración',

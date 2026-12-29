@@ -8,9 +8,16 @@ import { useRouter } from 'next/router'
 import Spinner from 'src/@core/components/spinner'
 import { AbilityContext } from 'src/layouts/components/acl/Can'
 
+/** Chats de cada módulo, en orden de preferencia. */
+const CHAT_PAGES = [
+  { subject: 'technical-chat', path: '/chat/technical' },
+  { subject: 'accounting-chat', path: '/chat/accounting' },
+  { subject: 'collections-chat', path: '/chat/collections' }
+]
+
 /**
- * Acceso general a los chats (links anteriores a la separación): lleva a Chat Técnica o a Chat Contadores
- * según los permisos, conservando la conversación abierta (?chat=).
+ * Acceso general a los chats (links anteriores a la separación): lleva al chat del primer módulo
+ * habilitado según los permisos, conservando la conversación abierta (?chat=).
  */
 const ChatRedirectPage = () => {
   const router = useRouter()
@@ -18,7 +25,7 @@ const ChatRedirectPage = () => {
 
   useEffect(() => {
     if (!router.isReady) return
-    const pathname = ability?.can('read', 'technical-chat') ? '/chat/technical' : '/chat/accounting'
+    const pathname = CHAT_PAGES.find(page => ability?.can('read', page.subject))?.path ?? '/chat/technical'
     void router.replace({ pathname, query: router.query })
   }, [ability, router])
 

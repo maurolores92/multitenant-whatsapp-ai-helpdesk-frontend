@@ -1,10 +1,11 @@
 import { AgentArea, WhatsAppAgentItem } from './types'
 
-type ChipColor = 'warning' | 'info' | 'secondary'
+type ChipColor = 'warning' | 'info' | 'success' | 'secondary'
 
 export const MODULE_AREA_META: Record<AgentArea, { label: string; color: ChipColor; icon: string }> = {
   TECHNICAL_SERVICE: { label: 'Soporte Técnico', color: 'warning', icon: 'tabler:tool' },
   ACCOUNTING: { label: 'Contadores', color: 'info', icon: 'tabler:calculator' },
+  COLLECTIONS: { label: 'Cobranzas', color: 'success', icon: 'tabler:cash' },
   GENERAL: { label: 'General', color: 'secondary', icon: 'tabler:apps' }
 }
 
@@ -12,7 +13,7 @@ export const MODULE_AREA_META: Record<AgentArea, { label: string; color: ChipCol
  * Módulos cuya IA usa memoria de conversación (ventana en horas y demora de respuesta).
  * Debe coincidir con CONVERSATION_MEMORY_AREAS del backend.
  */
-const CONVERSATION_MEMORY_AREAS: AgentArea[] = ['TECHNICAL_SERVICE', 'ACCOUNTING']
+const CONVERSATION_MEMORY_AREAS: AgentArea[] = ['TECHNICAL_SERVICE', 'ACCOUNTING', 'COLLECTIONS']
 
 export const hasConversationMemory = (area: AgentArea) => CONVERSATION_MEMORY_AREAS.includes(area)
 
@@ -23,6 +24,15 @@ export const hasErpSync = (module: WhatsAppAgentItem) => module.area === 'TECHNI
 
 /** Contadores no usa IA: solo envía plantillas de Meta y una respuesta automática fija. */
 export const usesAi = (area: AgentArea) => area !== 'ACCOUNTING'
+
+/**
+ * Módulos con IA que todavía no se puede activar: se entrena, pero no contesta hasta definir sus reglas.
+ * Debe coincidir con AI_LOCKED_AREAS del backend.
+ */
+export const isAiLocked = (area: AgentArea) => area === 'COLLECTIONS'
+
+/** La sincronización de estados de cuenta del ERP es exclusiva de Cobranzas. */
+export const hasAccountStatementsSync = (module: WhatsAppAgentItem) => module.area === 'COLLECTIONS'
 
 export const countTrainingItems = (module: WhatsAppAgentItem) =>
   !usesAi(module.area)
@@ -36,12 +46,14 @@ export const countTrainingItems = (module: WhatsAppAgentItem) =>
 export const MODULE_AI_ACCESS: Partial<
   Record<AgentArea, { path: string; action: 'read' | 'manage'; subject: string }>
 > = {
-  TECHNICAL_SERVICE: { path: '/technical-ai', action: 'read', subject: 'technical-ai' }
+  TECHNICAL_SERVICE: { path: '/technical-ai', action: 'read', subject: 'technical-ai' },
+  COLLECTIONS: { path: '/collections-ai', action: 'read', subject: 'collections-ai' }
 }
 
 /** Regla CASL que habilita "Configurar WhatsApp" en cada módulo. */
 export const MODULE_WHATSAPP_SUBJECT: Partial<Record<AgentArea, string>> = {
   TECHNICAL_SERVICE: 'technical-whatsapp',
   ACCOUNTING: 'accounting-whatsapp',
+  COLLECTIONS: 'collections-whatsapp',
   GENERAL: 'companies'
 }

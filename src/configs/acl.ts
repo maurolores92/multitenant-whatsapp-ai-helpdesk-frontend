@@ -38,6 +38,7 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   const userAreas = resolveUserAreas(role, areas)
   const hasTechnicalModule = userAreas.includes('TECHNICAL_SERVICE')
   const hasAccountingModule = userAreas.includes('ACCOUNTING')
+  const hasCollectionsModule = userAreas.includes('COLLECTIONS')
 
   // Módulos: cada usuario ve los suyos (y desde ahí, la IA de cada uno si tiene el permiso)
   if (userAreas.length > 0) can('read', 'companies')
@@ -45,16 +46,19 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
   // Un dashboard por módulo asignado (cada sección interna depende de los permisos)
   if (hasTechnicalModule) can('read', 'technical-dashboard')
   if (hasAccountingModule) can('read', 'accounting-dashboard')
-  if (hasTechnicalModule || hasAccountingModule) can('read', 'dashboards-menu')
+  if (hasCollectionsModule) can('read', 'collections-dashboard')
+  if (hasTechnicalModule || hasAccountingModule || hasCollectionsModule) can('read', 'dashboards-menu')
 
   // Cada módulo habilita sus chats con su propio permiso (igual que el backend)
   const hasTechnicalChats = hasTechnicalModule && perms.includes(PERMISSIONS.READ_CHATS)
   const hasAccountingChats = hasAccountingModule && perms.includes(PERMISSIONS.ACCESS_ACCOUNTING_CHATS)
+  const hasCollectionsChats = hasCollectionsModule && perms.includes(PERMISSIONS.ACCESS_COLLECTIONS_CHATS)
 
   // Un chat por módulo (Chat Técnica y Chat Contadores); 'chat' es el acceso general que redirige al que corresponda
   if (hasTechnicalChats) can('manage', 'technical-chat')
   if (hasAccountingChats) can('manage', 'accounting-chat')
-  if (hasTechnicalChats || hasAccountingChats) {
+  if (hasCollectionsChats) can('manage', 'collections-chat')
+  if (hasTechnicalChats || hasAccountingChats || hasCollectionsChats) {
     can('manage', 'chat')
     can('read', 'chats-menu')
   }
@@ -64,6 +68,14 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS)) can('manage', 'accounting-clients')
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_WHATSAPP)) can('manage', 'accounting-whatsapp')
     if (perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH)) can('manage', 'accounting-outreach')
+  }
+
+  // Cobranzas: clientes con deuda, WhatsApp, IA y sincronización de estados de cuenta, cada uno con su permiso
+  if (hasCollectionsModule) {
+    if (perms.includes(PERMISSIONS.VIEW_COLLECTIONS_DEBTORS)) can('read', 'collections-debtors')
+    if (perms.includes(PERMISSIONS.MANAGE_COLLECTIONS_WHATSAPP)) can('manage', 'collections-whatsapp')
+    if (perms.includes(PERMISSIONS.MANAGE_COLLECTIONS_AI)) can('manage', 'collections-ai')
+    if (perms.includes(PERMISSIONS.MANAGE_COLLECTIONS_SYNC)) can('manage', 'collections-sync')
   }
 
   // Soporte Técnico: tickets de soporte, tickets de insumos, IA, WhatsApp, ERP y Clientes VIP

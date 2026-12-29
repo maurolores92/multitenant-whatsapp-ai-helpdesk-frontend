@@ -4,7 +4,7 @@ export interface TenantRef {
   name: string
 }
 
-export type AgentArea = 'TECHNICAL_SERVICE' | 'ACCOUNTING' | 'GENERAL'
+export type AgentArea = 'TECHNICAL_SERVICE' | 'ACCOUNTING' | 'COLLECTIONS' | 'GENERAL'
 
 export interface WhatsAppAgentItem {
   id: string

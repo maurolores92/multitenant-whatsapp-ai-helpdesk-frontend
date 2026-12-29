@@ -540,6 +540,13 @@ const ROUTES: [route: string, handler: Handler][] = [
   ['get /dashboard/accounting/report', ({ db, params }) => getDemoAccountingReport(db, params.month)],
   ['get /dashboard/technical-service', getTechnicalDashboard],
   ['get /dashboard/accounting', getAccountingDashboard],
+
+  // Cobranzas está en preparación: sin línea, sin deuda sincronizada y sin chats
+  [
+    'get /dashboard/collections',
+    () => ({ generatedAt: new Date().toISOString(), lines: [], chats: { waiting: 0 }, portfolio: null })
+  ],
+  ['get /collections/debtors', () => ({ items: [], total: 0, syncedAt: null })],
   ['get /dashboard/impact', ({ params }) => getDemoImpact(params.period)],
   ['get /dashboard/savings-settings', () => getDemoSavingsSettings()],
   ['patch /dashboard/savings-settings', ({ body }) => updateDemoSavingsSettings(body)],

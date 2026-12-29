@@ -1,6 +1,6 @@
 // Roles y módulos (áreas) del sistema. Debe coincidir con backend/src/auth/area-access.helper.ts
 
-export type AppArea = 'TECHNICAL_SERVICE' | 'ACCOUNTING'
+export type AppArea = 'TECHNICAL_SERVICE' | 'ACCOUNTING' | 'COLLECTIONS'
 export type AssignableRole = 'ADMIN' | 'OPERATOR'
 
 type ChipColor = 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info'
@@ -18,6 +18,12 @@ export const ASSIGNABLE_AREAS: { value: AppArea; label: string; description: str
     label: 'Contadores',
     description: 'Chats de la línea de contadores',
     color: 'info'
+  },
+  {
+    value: 'COLLECTIONS',
+    label: 'Cobranzas',
+    description: 'Chats de la línea de cobranzas y clientes con deuda',
+    color: 'success'
   }
 ]
 

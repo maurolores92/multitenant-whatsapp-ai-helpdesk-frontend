@@ -19,6 +19,7 @@ import { getModuleAreaMeta } from './moduleMeta'
 import ModuleWhatsAppForm from './ModuleWhatsAppForm'
 import TenantErpSyncTab from './TenantErpSyncTab'
 import AccountingOutreachForm from './outreach/AccountingOutreachForm'
+import AccountStatementsSyncPanel from 'src/views/apps/collections/AccountStatementsSyncPanel'
 import brand from 'src/configs/brand'
 
 interface Props {
@@ -31,10 +32,11 @@ interface Props {
 const ACTION_META: Record<ModuleDialogAction, { title: string; icon: string; color: 'success' | 'warning' | 'info' }> = {
   whatsapp: { title: 'Línea WhatsApp', icon: 'tabler:brand-whatsapp', color: 'success' },
   erp: { title: `Sincronización ${brand.erpName}`, icon: 'tabler:database-import', color: 'warning' },
-  outreach: { title: 'Envíos programados', icon: 'tabler:calendar-time', color: 'info' }
+  outreach: { title: 'Envíos programados', icon: 'tabler:calendar-time', color: 'info' },
+  'account-statements': { title: 'Estados de cuenta', icon: 'tabler:file-dollar', color: 'warning' }
 }
 
-/** Diálogo de configuración de un módulo: línea de WhatsApp, sincronización ERP o envíos programados. */
+/** Diálogo de configuración de un módulo: línea de WhatsApp, sincronización ERP, envíos programados o estados de cuenta. */
 const ModuleActionDialog = ({ active, tenant, onClose, onRefresh }: Props) => {
   if (!active) return null
 
@@ -67,6 +69,7 @@ const ModuleActionDialog = ({ active, tenant, onClose, onRefresh }: Props) => {
         {action === 'whatsapp' && <ModuleWhatsAppForm module={module} onSaved={onRefresh} />}
         {action === 'erp' && <TenantErpSyncTab tenant={tenant} onRefresh={onRefresh} />}
         {action === 'outreach' && <AccountingOutreachForm agentId={module.id} />}
+        {action === 'account-statements' && <AccountStatementsSyncPanel />}
       </DialogContent>
       <DialogActions sx={{ p: 4 }}>
         <Button onClick={onClose} color='secondary' variant='tonal'>

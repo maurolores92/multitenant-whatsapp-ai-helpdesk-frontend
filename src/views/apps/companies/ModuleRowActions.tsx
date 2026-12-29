@@ -7,11 +7,11 @@ import Icon from 'src/@core/components/icon'
 
 // ** Types & Helpers
 import { WhatsAppAgentItem } from './types'
-import { hasErpSync, usesAi } from './moduleMeta'
+import { hasAccountStatementsSync, hasErpSync, usesAi } from './moduleMeta'
 import brand from 'src/configs/brand'
 
 /** Acciones que se configuran en un modal (ModuleActionDialog). */
-export type ModuleDialogAction = 'whatsapp' | 'erp' | 'outreach'
+export type ModuleDialogAction = 'whatsapp' | 'erp' | 'outreach' | 'account-statements'
 
 /** Todas las acciones de la fila: 'ai' y 'vip' navegan a su propia pantalla. */
 export type ModuleAction = ModuleDialogAction | 'ai' | 'vip'
@@ -61,6 +61,13 @@ const ACTIONS: ActionDefinition[] = [
     icon: 'tabler:database-import',
     color: 'warning',
     isAvailable: hasErpSync
+  },
+  {
+    action: 'account-statements',
+    label: `Sincronizar estados de cuenta (${brand.erpName})`,
+    icon: 'tabler:file-dollar',
+    color: 'warning',
+    isAvailable: hasAccountStatementsSync
   }
 ]
 

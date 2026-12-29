@@ -9,6 +9,7 @@ const getHomeRoute = (role: string, areas?: string[]) => {
 
   if (userAreas.includes('TECHNICAL_SERVICE')) return '/dashboard/technical-service'
   if (userAreas.includes('ACCOUNTING')) return '/dashboard/accounting'
+  if (userAreas.includes('COLLECTIONS')) return '/dashboard/collections'
 
   return '/dashboard'
 }

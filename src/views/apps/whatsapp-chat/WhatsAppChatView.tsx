@@ -28,7 +28,7 @@ import { useChatAiEvaluation } from './useChatAiEvaluation'
 import { useServiceOrderNotice } from './useServiceOrderNotice'
 import { useMobileChatNavigation } from './useMobileChatNavigation'
 
-/** Módulo del chat: Chat Técnica (TECHNICAL_SERVICE) o Chat Contadores (ACCOUNTING) */
+/** Módulo del chat: Chat Técnica (TECHNICAL_SERVICE), Chat Contadores (ACCOUNTING) o Chat Cobranzas (COLLECTIONS) */
 interface Props {
   area: AppArea
 }

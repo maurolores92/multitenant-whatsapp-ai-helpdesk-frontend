@@ -15,6 +15,7 @@ describe('getHomeRoute', () => {
   it('con un solo módulo va a su dashboard', () => {
     expect(getHomeRoute('OPERATOR', ['TECHNICAL_SERVICE'])).toBe('/dashboard/technical-service')
     expect(getHomeRoute('OPERATOR', ['ACCOUNTING'])).toBe('/dashboard/accounting')
+    expect(getHomeRoute('OPERATOR', ['COLLECTIONS'])).toBe('/dashboard/collections')
   })
 
   it('sin módulos va a /dashboard', () => {

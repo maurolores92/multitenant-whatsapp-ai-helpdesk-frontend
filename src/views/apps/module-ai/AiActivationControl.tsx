@@ -4,6 +4,7 @@ import { useState } from 'react'
 // ** MUI Imports
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Tooltip from '@mui/material/Tooltip'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogActions from '@mui/material/DialogActions'
@@ -17,6 +18,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 // ** Hooks & Types
 import { useModuleAiStatus } from './useModuleAiStatus'
 import { AgentArea } from 'src/views/apps/companies/types'
+import { isAiLocked } from 'src/views/apps/companies/moduleMeta'
 
 interface Props {
   tenantId: string
@@ -32,6 +34,24 @@ const AiActivationControl = ({ tenantId, area, moduleLabel }: Props) => {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 
   if (aiEnabled === null) return null
+
+  // Se entrena, pero no contesta hasta definir sus reglas (el backend también rechaza activarla)
+  if (isAiLocked(area)) {
+    return (
+      <Tooltip title='Se activa cuando estén definidas las reglas de cobro. Mientras tanto, los chats los atiende una persona.'>
+        <span>
+          <CustomChip
+            rounded
+            skin='light'
+            size='small'
+            color='secondary'
+            label='IA en preparación: no responde chats'
+            icon={<Icon icon='tabler:lock' fontSize='1rem' />}
+          />
+        </span>
+      </Tooltip>
+    )
+  }
 
   const nextEnabled = !aiEnabled
 

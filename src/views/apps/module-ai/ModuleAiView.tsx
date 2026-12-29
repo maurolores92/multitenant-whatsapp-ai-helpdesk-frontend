@@ -27,7 +27,7 @@ import AiActivationControl from './AiActivationControl'
 
 interface Props {
 
-  /** Contadores no tiene IA: solo plantillas de Meta (Módulos > Envíos programados). */
+  /** Contadores no tiene IA: solo plantillas de Meta (Módulos > Envíos programados). Cobranzas sí. */
   area: Exclude<AgentArea, 'ACCOUNTING'>
   defaultModuleName: string
 }

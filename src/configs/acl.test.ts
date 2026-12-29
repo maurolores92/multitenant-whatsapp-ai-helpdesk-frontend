@@ -99,4 +99,31 @@ describe('buildAbilityFor', () => {
     expect(technician.can('read', 'chats-menu')).toBe(true)
     expect(withoutChats.can('read', 'chats-menu')).toBe(false)
   })
+
+  it('abre Cobranzas solo con el módulo asignado y cada pantalla con su permiso', () => {
+    const operator = abilityFor('OPERATOR', ROLE_DEFAULT_PERMISSIONS.OPERATOR, ['COLLECTIONS'])
+
+    expect(operator.can('read', 'collections-dashboard')).toBe(true)
+    expect(operator.can('read', 'dashboards-menu')).toBe(true)
+    expect(operator.can('manage', 'collections-chat')).toBe(true)
+    expect(operator.can('read', 'collections-debtors')).toBe(true)
+    expect(operator.can('manage', 'collections-whatsapp')).toBe(false)
+    expect(operator.can('manage', 'collections-ai')).toBe(false)
+    expect(operator.can('manage', 'collections-sync')).toBe(false)
+    expect(operator.can('read', 'technical-chat')).toBe(false)
+
+    const configurator = abilityFor(
+      'OPERATOR',
+      [PERMISSIONS.MANAGE_COLLECTIONS_WHATSAPP, PERMISSIONS.MANAGE_COLLECTIONS_AI, PERMISSIONS.MANAGE_COLLECTIONS_SYNC],
+      ['COLLECTIONS']
+    )
+    expect(configurator.can('manage', 'collections-whatsapp')).toBe(true)
+    expect(configurator.can('manage', 'collections-ai')).toBe(true)
+    expect(configurator.can('manage', 'collections-sync')).toBe(true)
+
+    const withoutModule = abilityFor('OPERATOR', ROLE_DEFAULT_PERMISSIONS.OPERATOR, ['TECHNICAL_SERVICE'])
+    expect(withoutModule.can('read', 'collections-dashboard')).toBe(false)
+    expect(withoutModule.can('manage', 'collections-chat')).toBe(false)
+    expect(withoutModule.can('read', 'collections-debtors')).toBe(false)
+  })
 })

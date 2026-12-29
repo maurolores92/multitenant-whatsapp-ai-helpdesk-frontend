@@ -1,5 +1,6 @@
 import {
   ACCOUNTING_BUNDLE,
+  COLLECTIONS_BUNDLE,
   PERMISSIONS,
   TECHNICAL_CHAT_PERMISSIONS,
   TECHNICAL_SERVICE_BUNDLE,
@@ -64,6 +65,22 @@ export const PERMISSION_MODULES: PermissionModule[] = [
       { label: 'Clientes Contadores', codes: [PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS] },
       { label: 'Configurar WhatsApp', codes: [PERMISSIONS.MANAGE_ACCOUNTING_WHATSAPP] },
       { label: 'Envíos Programados', codes: [PERMISSIONS.MANAGE_ACCOUNTING_OUTREACH] }
+    ]
+  },
+  {
+    key: 'collections',
+    area: 'COLLECTIONS',
+    title: 'Cobranzas',
+    description: 'Chat Cobranzas, Clientes con deuda, WhatsApp, Agente IA y estados de cuenta',
+    color: 'success',
+    bundle: COLLECTIONS_BUNDLE,
+    baseCodes: [],
+    items: [
+      { label: 'Chat Cobranzas', codes: [PERMISSIONS.ACCESS_COLLECTIONS_CHATS] },
+      { label: 'Clientes con deuda', codes: [PERMISSIONS.VIEW_COLLECTIONS_DEBTORS] },
+      { label: 'Configurar WhatsApp', codes: [PERMISSIONS.MANAGE_COLLECTIONS_WHATSAPP] },
+      { label: 'Agente IA', codes: [PERMISSIONS.MANAGE_COLLECTIONS_AI] },
+      { label: 'Sincronizar estados de cuenta', codes: [PERMISSIONS.MANAGE_COLLECTIONS_SYNC] }
     ]
   }
 ]
