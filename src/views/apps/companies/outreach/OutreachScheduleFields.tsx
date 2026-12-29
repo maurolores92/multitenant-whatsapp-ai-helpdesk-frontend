@@ -18,7 +18,7 @@ interface Props {
 type NumberField = 'firstSendDay' | 'sendDays'
 
 const NUMBER_FIELDS: { name: NumberField; label: string; helper: string; max: number }[] = [
-  { name: 'firstSendDay', label: 'Día de inicio', helper: 'Día de cada mes en que empieza (1 a 28)', max: 28 },
+  { name: 'firstSendDay', label: 'Día de inicio', helper: 'Día de cada mes en que empieza (1 a 31). En los meses más cortos se adelanta para terminar el último día', max: 31 },
   { name: 'sendDays', label: 'Días de envío', helper: 'Días seguidos en que se envía, en los horarios de cada envío', max: MAX_SEND_DAYS }
 ]
 

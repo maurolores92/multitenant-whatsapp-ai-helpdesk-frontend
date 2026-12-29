@@ -25,7 +25,7 @@ const templateMessageSchema = yup.object({
  */
 export const outreachSchema = yup.object({
   isEnabled: yup.boolean().required(),
-  firstSendDay: yup.number().typeError('Ingresá un día').integer().min(1, 'Entre 1 y 28').max(28, 'Entre 1 y 28').required(),
+  firstSendDay: yup.number().typeError('Ingresá un día').integer().min(1, 'Entre 1 y 31').max(31, 'Entre 1 y 31').required(),
   sendDays: yup
     .number()
     .typeError('Ingresá los días')
@@ -33,8 +33,8 @@ export const outreachSchema = yup.object({
     .min(1, 'Mínimo 1')
     .max(MAX_SEND_DAYS, `Máximo ${MAX_SEND_DAYS}`)
     .required()
-    .test('within-month', 'La campaña debe terminar a más tardar el día 28', (value, ctx) => {
-      return !value || Number(ctx.parent.firstSendDay) + value - 1 <= 28
+    .test('within-month', 'La campaña debe terminar a más tardar el día 31', (value, ctx) => {
+      return !value || Number(ctx.parent.firstSendDay) + value - 1 <= 31
     }),
   sendTimes: yup
     .array(yup.string().matches(TIME_OF_DAY, 'Formato HH:mm').required('Obligatorio'))

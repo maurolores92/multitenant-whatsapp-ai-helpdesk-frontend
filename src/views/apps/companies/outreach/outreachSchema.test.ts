@@ -15,8 +15,12 @@ describe('outreachSchema', () => {
     expect(outreachSchema.isValidSync(campaign())).toBe(true)
   })
 
+  it('acepta una campaña que empieza a fin de mes', () => {
+    expect(outreachSchema.isValidSync(campaign({ firstSendDay: 29, sendDays: 3 }))).toBe(true)
+  })
+
   it.each([
-    ['termina después del día 28', { firstSendDay: 27, sendDays: 3 }],
+    ['termina después del día 31', { firstSendDay: 30, sendDays: 3 }],
     ['repite un horario', { sendTimes: ['09:00', '09:00'] }],
     ['tiene los horarios desordenados', { sendTimes: ['15:00', '09:00'] }],
     ['tiene un horario inexistente', { sendTimes: ['24:00'] }],
