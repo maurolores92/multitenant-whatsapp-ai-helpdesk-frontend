@@ -75,6 +75,11 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'supplies-tickets'
     },
     {
+      sectionTitle: 'Clientes',
+      action: 'read',
+      subject: 'customers-menu'
+    },
+    {
       title: 'Clientes y Equipos',
       icon: 'tabler:building-store',
       path: '/erp-customers',
@@ -82,21 +87,11 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'erp-customers'
     },
     {
-      sectionTitle: 'Contadores',
-      action: 'read',
-      subject: 'accounting-clients'
-    },
-    {
       title: 'Clientes Contadores',
       icon: 'tabler:address-book',
       path: '/accounting-clients',
       action: 'read',
       subject: 'accounting-clients'
-    },
-    {
-      sectionTitle: 'Cobranzas',
-      action: 'read',
-      subject: 'collections-debtors'
     },
     {
       title: 'Clientes con deuda',

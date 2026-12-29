@@ -85,7 +85,7 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     const hasSuppliesTickets = perms.includes(PERMISSIONS.MANAGE_SUPPLIES_TICKETS)
     const hasErpCustomers = perms.includes(PERMISSIONS.VIEW_EQUIPMENT)
 
-    if (hasTickets || hasSuppliesTickets || hasErpCustomers) can('read', 'tickets-menu')
+    if (hasTickets || hasSuppliesTickets) can('read', 'tickets-menu')
     if (hasTickets) can('manage', 'tickets')
     if (perms.includes(PERMISSIONS.UPDATE_TICKET)) {
       can('update', 'ticket-category')
@@ -104,6 +104,13 @@ const defineRulesFor = (role: string, subject: string, permissions?: string[], a
     if (perms.includes(PERMISSIONS.MANAGE_ERP_SYNC)) can('manage', 'erp-sync')
     if (perms.includes(PERMISSIONS.MANAGE_VIP_CONTACTS)) can('manage', 'vip-contacts')
   }
+
+  // Título Clientes del menú: reúne las pantallas de clientes de los tres módulos
+  const hasCustomers =
+    (hasTechnicalModule && perms.includes(PERMISSIONS.VIEW_EQUIPMENT)) ||
+    (hasAccountingModule && perms.includes(PERMISSIONS.MANAGE_ACCOUNTING_CLIENTS)) ||
+    (hasCollectionsModule && perms.includes(PERMISSIONS.VIEW_COLLECTIONS_DEBTORS))
+  if (hasCustomers) can('read', 'customers-menu')
 
   if (role === 'ADMIN' || perms.includes(PERMISSIONS.MANAGE_USERS_ROLES)) {
     can('manage', 'users')

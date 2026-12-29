@@ -68,29 +68,35 @@ const navigation = (): HorizontalNavItemsType => {
           path: '/supplies-tickets',
           action: 'read',
           subject: 'supplies-tickets'
-        },
+        }
+      ]
+    },
+    {
+      title: 'Clientes',
+      icon: 'tabler:address-book',
+      children: [
         {
           title: 'Clientes y Equipos',
           icon: 'tabler:building-store',
           path: '/erp-customers',
           action: 'read',
           subject: 'erp-customers'
+        },
+        {
+          title: 'Clientes Contadores',
+          icon: 'tabler:address-book',
+          path: '/accounting-clients',
+          action: 'read',
+          subject: 'accounting-clients'
+        },
+        {
+          title: 'Clientes con deuda',
+          icon: 'tabler:receipt-2',
+          path: '/collections-debtors',
+          action: 'read',
+          subject: 'collections-debtors'
         }
       ]
-    },
-    {
-      title: 'Clientes Contadores',
-      icon: 'tabler:address-book',
-      path: '/accounting-clients',
-      action: 'read',
-      subject: 'accounting-clients'
-    },
-    {
-      title: 'Clientes con deuda',
-      icon: 'tabler:receipt-2',
-      path: '/collections-debtors',
-      action: 'read',
-      subject: 'collections-debtors'
     },
     {
       title: 'Configuración',

@@ -100,6 +100,22 @@ describe('buildAbilityFor', () => {
     expect(withoutChats.can('read', 'chats-menu')).toBe(false)
   })
 
+  it('muestra los títulos Tickets y Clientes del menú solo a quien tiene algo debajo', () => {
+    const onlyEquipment = abilityFor('OPERATOR', ['VIEW_EQUIPMENT'], ['TECHNICAL_SERVICE'])
+    const onlySupplies = abilityFor('OPERATOR', ['MANAGE_SUPPLIES_TICKETS'], ['TECHNICAL_SERVICE'])
+    const accounting = abilityFor('OPERATOR', ['MANAGE_ACCOUNTING_CLIENTS'], ['ACCOUNTING'])
+    const collections = abilityFor('OPERATOR', ['VIEW_COLLECTIONS_DEBTORS'], ['COLLECTIONS'])
+    const otherModule = abilityFor('OPERATOR', ['VIEW_EQUIPMENT'], ['ACCOUNTING'])
+
+    expect(onlyEquipment.can('read', 'customers-menu')).toBe(true)
+    expect(onlyEquipment.can('read', 'tickets-menu')).toBe(false)
+    expect(onlySupplies.can('read', 'tickets-menu')).toBe(true)
+    expect(onlySupplies.can('read', 'customers-menu')).toBe(false)
+    expect(accounting.can('read', 'customers-menu')).toBe(true)
+    expect(collections.can('read', 'customers-menu')).toBe(true)
+    expect(otherModule.can('read', 'customers-menu')).toBe(false)
+  })
+
   it('abre Cobranzas solo con el módulo asignado y cada pantalla con su permiso', () => {
     const operator = abilityFor('OPERATOR', ROLE_DEFAULT_PERMISSIONS.OPERATOR, ['COLLECTIONS'])
 
