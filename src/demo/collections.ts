@@ -1,6 +1,7 @@
 import {
   CollectionDebtorDetail,
   CollectionDebtorsList,
+  CollectionsSyncSettings,
   CollectionsSyncSnapshot
 } from 'src/views/apps/collections/types'
 
@@ -208,8 +209,18 @@ export const getDemoCollectionsPortfolio = () => {
   }
 }
 
+let demoSyncSettings: CollectionsSyncSettings = { autoSyncEnabled: true, syncTime: '00:30' }
+
+/** En la demo, la configuración automática se guarda en memoria. */
+export const updateDemoCollectionsSyncSettings = (changes: Partial<CollectionsSyncSettings>) => {
+  demoSyncSettings = { ...demoSyncSettings, ...changes }
+
+  return demoSyncSettings
+}
+
 export const getDemoCollectionsSync = (): CollectionsSyncSnapshot => ({
   running: false,
+  settings: demoSyncSettings,
   companies: (['HC', 'BK'] as const).map(company => ({
     company,
     lastAttemptAt: SYNCED_AT,

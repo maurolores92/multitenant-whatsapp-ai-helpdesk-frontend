@@ -83,9 +83,16 @@ export interface CompanySyncStatus {
   accountsCount: number
 }
 
+/** Sincronización automática diaria: si está activa y a qué hora corre (hora argentina, "HH:mm"). */
+export interface CollectionsSyncSettings {
+  autoSyncEnabled: boolean
+  syncTime: string
+}
+
 export interface CollectionsSyncSnapshot {
   running: boolean
   companies: CompanySyncStatus[]
+  settings: CollectionsSyncSettings
 }
 
 export interface CompanySyncResult {

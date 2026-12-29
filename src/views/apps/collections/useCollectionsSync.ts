@@ -8,9 +8,17 @@ import toast from 'react-hot-toast'
 import api from 'src/configs/api'
 import { getErrorMessage } from 'src/configs/apiErrorMessage'
 import { useRemoteData } from 'src/hooks/useRemoteData'
-import { CollectionsSyncSnapshot, CompanySyncResult } from './types'
+import { CollectionsSyncSettings, CollectionsSyncSnapshot, CompanySyncResult } from './types'
 
-const EMPTY: CollectionsSyncSnapshot = { running: false, companies: [] }
+export const DEFAULT_SYNC_SETTINGS: CollectionsSyncSettings = { autoSyncEnabled: true, syncTime: '00:30' }
+
+const EMPTY: CollectionsSyncSnapshot = { running: false, companies: [], settings: DEFAULT_SYNC_SETTINGS }
+
+/** Cuándo corre sola la sincronización, para mostrar debajo del formulario. */
+export const describeAutoSync = (settings: CollectionsSyncSettings) =>
+  settings.autoSyncEnabled
+    ? `Se sincroniza sola todos los días a las ${settings.syncTime} hs (hora argentina).`
+    : 'La sincronización automática está desactivada: solo se actualiza con "Sincronizar ahora".'
 
 /** Resumen del resultado para el aviso: "HC: 120 clientes · BK: no se pudo sincronizar". */
 export const describeSyncResults = (results: CompanySyncResult[]) =>
@@ -54,7 +62,29 @@ export const useCollectionsSync = (tenantId: string) => {
     }
   }
 
+  const saveSettings = async (settings: CollectionsSyncSettings) => {
+    try {
+      await api.patch(`/tenants/${tenantId}/collections-sync/settings`, settings)
+      toast.success('Sincronización automática guardada')
+      await reload()
+
+      return true
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'No se pudo guardar la sincronización automática'))
+
+      return false
+    }
+  }
+
   const snapshot = data ?? EMPTY
 
-  return { companies: snapshot.companies, running: snapshot.running || syncing, isLoading, syncing, syncNow }
+  return {
+    companies: snapshot.companies,
+    settings: snapshot.settings ?? DEFAULT_SYNC_SETTINGS,
+    running: snapshot.running || syncing,
+    isLoading,
+    syncing,
+    syncNow,
+    saveSettings
+  }
 }

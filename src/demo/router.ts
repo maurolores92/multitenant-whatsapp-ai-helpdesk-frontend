@@ -20,7 +20,8 @@ import {
   findDemoCollectionDebtor,
   getDemoCollectionDebtors,
   getDemoCollectionsPortfolio,
-  getDemoCollectionsSync
+  getDemoCollectionsSync,
+  updateDemoCollectionsSyncSettings
 } from './collections'
 import { getDemoImpact, getDemoSavingsSettings, updateDemoSavingsSettings } from './impact'
 import { getDemoAccountingReport, getDemoPerformance, getDemoPrintedPages } from './performance'
@@ -568,6 +569,7 @@ const ROUTES: [route: string, handler: Handler][] = [
     }
   ],
   ['get /tenants/:id/collections-sync', () => getDemoCollectionsSync()],
+  ['patch /tenants/:id/collections-sync/settings', ({ body }) => updateDemoCollectionsSyncSettings(body)],
   [
     'post /tenants/:id/collections-sync',
     () => ({

@@ -11,6 +11,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 import brand from 'src/configs/brand'
 
 // ** Hooks & Types
+import AutoSyncSettingsForm from './AutoSyncSettingsForm'
 import { useCollectionsSync } from './useCollectionsSync'
 import { CompanySyncStatus } from './types'
 
@@ -49,18 +50,23 @@ const CompanyStatus = ({ status }: { status: CompanySyncStatus }) => {
 
 /**
  * Sincronización de estados de cuenta (Módulos > Cobranzas): trae del ERP los clientes con
- * deuda de HC y de BK, con sus facturas pendientes e ítems. Corre sola todas las noches; acá se ve el
- * estado de cada empresa y se puede sincronizar a mano. Solo lectura: no modifica el ERP.
+ * deuda de HC y de BK, con sus facturas pendientes e ítems. Corre sola todos los días a la hora elegida;
+ * acá se configura, se ve el estado de cada empresa y se puede sincronizar a mano. Solo lectura: no modifica el ERP.
  */
 const AccountStatementsSyncPanel = ({ tenantId }: { tenantId: string }) => {
-  const { companies, running, isLoading, syncNow } = useCollectionsSync(tenantId)
+  const { companies, settings, running, isLoading, syncNow, saveSettings } = useCollectionsSync(tenantId)
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <Typography variant='body2' sx={{ color: 'text.secondary' }}>
         Trae del {brand.erpName} los clientes con deuda de HC y de BK, con sus facturas pendientes y los ítems de cada
-        una. Se sincroniza sola todas las noches (00:30). Solo lectura: no modifica nada en el ERP.
+        una. Solo lectura: no modifica nada en el ERP.
       </Typography>
+      <AutoSyncSettingsForm
+        key={`${settings.autoSyncEnabled}-${settings.syncTime}`}
+        settings={settings}
+        onSave={saveSettings}
+      />
       {isLoading && companies.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
           <CircularProgress size={28} />
