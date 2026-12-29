@@ -1,6 +1,5 @@
 // ** MUI Imports
 import Grid from '@mui/material/Grid'
-import Alert from '@mui/material/Alert'
 
 // ** Shared
 import DashboardHeader, { HeaderAction } from '../shared/DashboardHeader'
@@ -56,8 +55,7 @@ const portfolioCards = (portfolio: CollectionsPortfolio) => [
 const CollectionsDashboardView = () => {
   const { data, isLoading, error, reload } = useDashboardSummary<CollectionsDashboardSummary>('/dashboard/collections')
 
-  // La IA de Cobranzas todavía no se activa: no se avisa que esté apagada
-  const alerts = data ? buildLineAlerts(data.lines, { expectsAi: false }) : []
+  const alerts = data ? buildLineAlerts(data.lines, { expectsAi: true }) : []
 
   const actions: HeaderAction[] = [
     { label: 'Clientes con deuda', href: '/collections-debtors', icon: 'tabler:receipt-2' },
@@ -106,12 +104,6 @@ const CollectionsDashboardView = () => {
               <AttentionAlerts alerts={alerts} />
             </Grid>
           )}
-          <Grid size={12}>
-            <Alert severity='info'>
-              La IA todavía no gestiona cobros: se activa cuando estén definidas la plantilla de aviso de deuda y las
-              reglas de cobranza. Por ahora los chats los atiende el equipo.
-            </Alert>
-          </Grid>
           {cards.map((card, index) => (
             <Grid key={card.title} size={sizes[index]}>
               <MetricCard {...card} />

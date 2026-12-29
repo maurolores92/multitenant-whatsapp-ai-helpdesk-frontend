@@ -27,9 +27,11 @@ export const usesAi = (area: AgentArea) => area !== 'ACCOUNTING'
 
 /**
  * Módulos con IA que todavía no se puede activar: se entrena, pero no contesta hasta definir sus reglas.
- * Debe coincidir con AI_LOCKED_AREAS del backend.
+ * Debe coincidir con AI_LOCKED_AREAS del backend. Hoy no hay ninguno (Cobranzas ya tiene su protocolo).
  */
-export const isAiLocked = (area: AgentArea) => area === 'COLLECTIONS'
+const AI_LOCKED_AREAS: readonly AgentArea[] = []
+
+export const isAiLocked = (area: AgentArea) => AI_LOCKED_AREAS.includes(area)
 
 /** La sincronización de estados de cuenta del ERP es exclusiva de Cobranzas. */
 export const hasAccountStatementsSync = (module: WhatsAppAgentItem) => module.area === 'COLLECTIONS'

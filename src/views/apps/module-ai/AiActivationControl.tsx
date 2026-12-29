@@ -38,7 +38,7 @@ const AiActivationControl = ({ tenantId, area, moduleLabel }: Props) => {
   // Se entrena, pero no contesta hasta definir sus reglas (el backend también rechaza activarla)
   if (isAiLocked(area)) {
     return (
-      <Tooltip title='Se activa cuando estén definidas las reglas de cobro. Mientras tanto, los chats los atiende una persona.'>
+      <Tooltip title='La IA de este módulo todavía no se puede activar. Mientras tanto, los chats los atiende una persona.'>
         <span>
           <CustomChip
             rounded

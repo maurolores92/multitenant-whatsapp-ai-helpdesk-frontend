@@ -41,6 +41,7 @@ import {
 import { AI_RULE_CATEGORIES, AiRuleDialog, AiKnowledgeDialog, AiExampleDialog } from './TenantAiModals'
 import { hasConversationMemory } from './moduleMeta'
 import SimulatorTicketAlert from './SimulatorTicketAlert'
+import SimulatorDebtorPicker, { SimulatorDebtor } from './SimulatorDebtorPicker'
 import HolidaysPanel from 'src/views/apps/holidays/HolidaysPanel'
 
 interface Props {
@@ -104,6 +105,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
   const simFileInputRef = useRef<HTMLInputElement>(null)
   const [isSimulating, setIsSimulating] = useState(false)
   const [simPhone, setSimPhone] = useState('')
+  const [simDebtor, setSimDebtor] = useState<SimulatorDebtor | null>(null)
   const [simHistory, setSimHistory] = useState<
     Array<{ sender: 'user' | 'bot'; text: string; imageDataUrl?: string; timestamp?: string; meta?: any }>
   >([])
@@ -111,6 +113,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
   const simStorageKey = `helpdesk_sim_${tenant.id}_${selectedAgentId || agentArea || 'default'}`
   const hasMemory = hasConversationMemory(aiConfig.currentAgentArea)
   const isTechnicalSim = (aiConfig.currentAgentArea || agentArea) === 'TECHNICAL_SERVICE'
+  const isCollectionsSim = (aiConfig.currentAgentArea || agentArea) === 'COLLECTIONS'
 
   const filterRecentSimHistory = (
     items: Array<{ sender: 'user' | 'bot'; text: string; imageDataUrl?: string; timestamp?: string; meta?: any }>,
@@ -397,6 +400,7 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
     try {
       const payload: any = { message: msg }
       if (isTechnicalSim && simPhone.trim()) payload.contactPhone = simPhone.trim()
+      if (isCollectionsSim && simDebtor) payload.collectionClientCode = simDebtor.clientCode
       if (attachedImage) {
         payload.imageBase64 = attachedImage.base64
         payload.imageMimeType = attachedImage.mimeType
@@ -920,6 +924,20 @@ const TenantAiTrainingTab = ({ tenant, agentArea }: Props) => {
               disabled={isSimulating}
               helperText='La IA lee los casos previos de ese contacto. El simulador no crea ni modifica tickets.'
               sx={{ maxWidth: 420 }}
+            />
+          )}
+          {isCollectionsSim && (
+            <SimulatorDebtorPicker
+              tenantId={tenant.id}
+              withScope={withScope}
+              value={simDebtor}
+              disabled={isSimulating}
+              onChange={debtor => {
+                // Otro cliente es otra conversación: no se mezcla el historial
+                setSimDebtor(debtor)
+                setSimHistory([])
+                if (typeof window !== 'undefined') window.localStorage.removeItem(simStorageKey)
+              }}
             />
           )}
           <Paper variant='outlined' sx={{ height: 320, overflowY: 'auto', p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>

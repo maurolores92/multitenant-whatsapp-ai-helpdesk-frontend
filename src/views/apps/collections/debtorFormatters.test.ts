@@ -18,7 +18,8 @@ describe('debtorFormatters', () => {
     expect(formatExactAmount(125000.5).replace(/\s/g, ' ')).toBe('$ 125.000,50')
   })
 
-  it('muestra un guion si no hay fecha', () => {
+  it('muestra el día del comprobante sin correrlo por la zona horaria', () => {
+    expect(formatShortDate('2026-11-01T00:00:00.000Z')).toBe('01/11/2026')
     expect(formatShortDate(null)).toBe('—')
   })
 
