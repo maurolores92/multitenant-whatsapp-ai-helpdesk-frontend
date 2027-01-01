@@ -18,11 +18,22 @@ interface Props {
 type NumberField = 'firstSendDay' | 'sendDays'
 
 const NUMBER_FIELDS: { name: NumberField; label: string; helper: string; max: number }[] = [
-  { name: 'firstSendDay', label: 'Día de inicio', helper: 'Día de cada mes en que empieza (1 a 31). En los meses más cortos se adelanta para terminar el último día', max: 31 },
-  { name: 'sendDays', label: 'Días de envío', helper: 'Días seguidos en que se envía, en los horarios de cada envío', max: MAX_SEND_DAYS }
+  {
+    name: 'firstSendDay',
+    label: 'Día de inicio',
+    helper:
+      'Día de cada mes en que empieza (1 a 31). Si cae fin de semana arranca el próximo lunes; en meses cortos se adelanta para entrar en el mes',
+    max: 31
+  },
+  {
+    name: 'sendDays',
+    label: 'Días de envío (hábiles)',
+    helper: 'Días hábiles seguidos (lunes a viernes): sábados y domingos se saltean y no consumen días',
+    max: MAX_SEND_DAYS
+  }
 ]
 
-/** Programación de la campaña mensual: desde qué día y cuántos días. Las horas van en cada envío. */
+/** Programación de la campaña mensual: desde qué día y cuántos días hábiles. Las horas van en cada envío. */
 const OutreachScheduleFields = ({ control, errors }: Props) => (
   <Grid container spacing={4}>
     {NUMBER_FIELDS.map(field => (

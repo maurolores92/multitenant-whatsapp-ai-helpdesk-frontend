@@ -88,7 +88,8 @@ const AccountingOutreachForm = ({ agentId }: { agentId: string }) => {
       <Alert severity='info'>
         En cada horario de envío se manda el mensaje siguiente a cada cliente que todavía no mandó el contador: primero
         el inicial, después las insistencias, un mensaje por cada horario configurado (desde el 4.º envío se repite la
-        insistencia nivel 2). Como inician la conversación, WhatsApp exige que sean{' '}
+        insistencia nivel 2). Los envíos solo se realizan en días hábiles (lunes a viernes): sábados y domingos se
+        saltean y no cuentan dentro de los días de envío. Como inician la conversación, WhatsApp exige que sean{' '}
         <strong>plantillas aprobadas en Meta</strong>: creálas en WhatsApp Manager y elegílas acá. Cuando el cliente
         manda el contador se le confirma el número y no se le escribe más en el mes. Si responde sin el contador, no se
         le contesta y se le vuelve a escribir al día siguiente. Al principio de cada mes se reinicia el seguimiento de

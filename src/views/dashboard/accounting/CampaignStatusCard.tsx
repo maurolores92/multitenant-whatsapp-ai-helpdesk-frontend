@@ -39,7 +39,12 @@ const CampaignStatusCard = ({ status }: { status: CampaignStatus }) => {
           <Alert severity='info'>Todavía no se configuraron los envíos programados.</Alert>
         ) : (
           <>
-            <Row label='Días de envío' value={`Del ${status.firstSendDay} al ${status.lastDay} de cada mes`} />
+            <Row
+              label='Días de envío'
+              value={`Del ${status.firstSendDay} al ${status.lastDay} de cada mes (${status.sendDays} ${
+                status.sendDays === 1 ? 'día hábil' : 'días hábiles'
+              }, lun–vie)`}
+            />
             <Row label='Horarios' value={(status.sendTimes ?? []).join(' y ') || '—'} />
             <Row label='Próximo envío' value={status.nextSendAt ? formatDateTime(status.nextSendAt) : '—'} />
             <Row label='Último envío' value={status.lastRunAt ? formatDateTime(status.lastRunAt) : 'Sin envíos todavía'} />
